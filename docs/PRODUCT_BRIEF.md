@@ -109,7 +109,7 @@ Community features should be designed as part of the wider product, but must not
 - A client selects a service/package, any available extras, and a preferred date.
 - If a client changes the selected date during an active hold, release the old date immediately and attempt to place a hold on the newly selected date. The new date must pass a fresh availability check; the old date is not kept reserved.
 - A date change does not restart or extend the original 15-minute hold. The new hold expires at the original hold's deadline. If the new date is unavailable, no new hold is created and the client must select another available date.
-- GTECH allows **one confirmed booking per calendar day**, measured using the **Africa/Lagos (WAT)** business timezone, regardless of the client's location.
+- GTECH allows multiple bookings on the same business date when time-slot capacity, assigned staff, required equipment, service combinations, and administrator availability rules permit. Availability must be enforced atomically across overlapping bookings and resource allocations. Africa/Lagos (WAT) is the authoritative business timezone.
 - Before payment, the system checks whether the selected date is booked, blocked, or temporarily held.
 - If available, the system places a **15-minute temporary hold** while the client pays the required deposit.
 - A booking is confirmed only after the required 60% deposit has been successfully verified.
@@ -148,7 +148,7 @@ Golden supplied the official GTECH Creative Media Booking & Cancellation Policy.
 
 ### Payments and finance
 
-- Launch payment methods: **bank transfer and debit card**.
+- Launch payment methods: **bank transfer, debit card, and cash**. Bank transfers require a unique booking/payment reference and proof-of-payment upload; uploads are evidence only and do not verify payment. Golden manually verifies bank transfers. Golden can manually record cash payments and issue payment records.
 - KoraPay and Flutterwave are candidate payment providers to evaluate; the provider has not yet been selected.
 - Support automatic payment verification through the gateway and manual bank-transfer verification by Golden.
 - Clients can upload bank-transfer receipts as proof of payment. Manual verification must be recorded in an admin audit trail.
@@ -195,7 +195,7 @@ Golden supplied the official GTECH Creative Media Booking & Cancellation Policy.
 ### Deferred operations
 
 - Equipment and inventory management is deferred to a later stage.
-- Staff scheduling and shoot assignments are deferred to Stage 2 or 3, when GTECH has a team.
+- Staff account creation and management are required in the platform's administration design. Individual staff dashboards, schedules, assignments, responsibilities, deadlines, and task updates are confirmed business requirements; phase their delivery deliberately based on launch staffing and operational readiness.
 - Golden is the sole administrator at launch; future staff accounts and permissions will be added when needed.
 
 ## 6. Experience and approved visual direction
@@ -262,3 +262,62 @@ Stage 2 community decisions—including moderation details and collaboration app
 ## 9. Product quality bar
 
 The platform should be cohesive, secure, reliable, easy to use, and genuinely useful to GTECH's daily operations. Visual polish must support working features, not substitute for them.
+
+
+## 9. Official business responses — 8 December 2026
+
+Golden's completed **Stage 1 — Business Requirements Questionnaire** is the authoritative source for the additional business decisions below. Where older planning text conflicts with these responses, this section and Golden's official booking policy take precedence.
+
+### Booking capacity and scheduling
+
+- Multiple bookings may occur on the same Africa/Lagos business date when service schedules, time slots, staff, equipment, and administrator-defined availability permit.
+- Multi-day events reserve every date from the event start date through its end date. Capture start date, end date, and event duration.
+- Clients may combine multiple available services in one booking.
+- Clients select a preferred date and available time slot; GTECH reviews and confirms the final schedule.
+- Provide a waitlist/date-request flow for fully booked dates.
+- Golden can block dates and time slots. Availability must account for overlapping time slots and resource capacity, not just date-level uniqueness.
+
+### Payment exceptions and cash
+
+- Bank transfers require a unique booking/payment reference and proof-of-payment upload. An uploaded receipt is not proof of verification; an administrator must verify the transfer.
+- Duplicate payments are flagged for Golden. Subject to Golden's approval and the client's preference, the excess may be refunded or credited towards another booking. Any credit must be explicitly approved and recorded; do not silently create automatic credit.
+- Unmatched payments remain unidentified/pending verification and must never be automatically assigned to a booking.
+- Payments above the full booking total are flagged for manual handling. Golden approves any refund or credit after verification.
+- Supported methods are bank transfer, debit card, and cash. Golden can manually record cash payments and generate payment records.
+- Clients may make multiple payments towards the 60% deposit, provided the full required amount is received and verified before the original 15-minute hold expires. The hold is not extended by partial payments.
+
+### Services, packages, revisions, and media conditions
+
+- Standard birthday photography starting packages: Basic ₦20,000; Standard ₦30,000; Premium ₦40,000; Elite ₦55,000. The detailed inclusions are recorded in the business questionnaire and must be entered into the editable service catalogue. These are starting prices; Golden can edit prices, inclusions, and availability.
+- Golden can create personalised quotations and packages for weddings, birthdays, corporate events, brand shoots, outdoor sessions, and other projects, including custom services, deliverables, prices, and payment arrangements. Preserve a price/terms snapshot when the client accepts.
+- Only one promotional discount applies by default; Golden can explicitly override this. Promo codes support configurable per-client reuse, overall usage limits, package/service restrictions, discounts, and free extras.
+- Clients can request revisions per individual media item or submit general project feedback. Basic and Standard include one revision round; Premium and Elite include two. Included revisions cover reasonable adjustments within the original agreement, not entirely new edits or out-of-scope changes. Golden sets additional revision fees and communicates them before approval/payment.
+- Final media is delivered digitally through private galleries/download links. Raw unedited files are excluded unless explicitly included or separately agreed and paid for. Delivery timelines depend on service/package. GTECH may use selected work for portfolio/promotional purposes subject to a client's agreed privacy arrangement; obtain and record the appropriate client permission/opt-out before publishing identifiable client work.
+
+### Business records, finance, and staff
+
+- Retain client/contact details, booking and service history, payment references, invoices/receipts, contracts/quotations, delivery records, revision requests/feedback, and staff/operational records in accordance with applicable Nigerian legal requirements and an approved retention schedule.
+- Golden can create, edit, suspend, and manage staff accounts without developer involvement. Staff dashboards are required as the team grows, with role-appropriate schedules, assignments, responsibilities, deadlines, and task updates.
+- Expense tracking covers transport, equipment rental/maintenance, internet/subscriptions, staff payments, production, location/logistics, and other operating costs.
+- Financial reporting includes revenue, verified payments, outstanding balances, expenses, estimated profit, refunds, and additional payments, with project and date/month/year filters. Define report formulas and recognition rules before implementation.
+
+### Communications and launch content
+
+- Golden requests admin alerts for new bookings, received/failed/incomplete payments, enquiries, cancellation and rescheduling requests, issue reports, gallery activity, revision requests, overpayments, upcoming bookings, and new client registrations.
+- Automated WhatsApp notifications are a future upgrade, not a zero-budget launch dependency. Email marketing is permitted only for clients who explicitly opt in, with unsubscribe support.
+- Domain and professional business email are not yet confirmed. Business phone, WhatsApp, email, and full address must be editable. Current stated business location: New Nyanya, Abuja/Nasarawa axis, Nigeria.
+- Use the approved GTECH logo and the black/white/gold premium cinematic identity. Portfolio categories include portraits, birthdays, weddings, events, brands, fashion, and videography; Golden manages portfolio content through GTECH Studio.
+
+### Community scope conflict
+
+Golden requests a community area where clients and creatives can interact, comment, and share experiences. Earlier project planning deferred the full creative network to Stage 2. Treat this as a confirmed product desire but an unresolved release-scope decision: do not add a public social feed to Stage 1 without an explicit scope/budget decision, moderation rules, privacy controls, and abuse-reporting design. A limited Stage 1 reviews/testimonials feature remains distinct from the full Stage 2 community.
+
+### Still requiring confirmation or validation
+
+- Whether bookings reserve staff/equipment for the entire requested duration and how travel/setup/buffer time is represented.
+- Exact available time-slot rules, service durations, resource requirements, and who is qualified/available for each service.
+- Full pricing/catalogue for services beyond the four birthday photography starting packages.
+- Whether the duplicate-payment credit option means a reusable client account credit or a credit restricted to a named future booking; require Golden's approval and a full audit trail either way.
+- Payment provider, business settlement account, fee treatment, and cash-payment evidence requirements.
+- Supported upload formats, file-size limits, video duration, processing and storage cost limits.
+- Domain, official email, full business address/contact details, privacy notice approval, and retention schedule.
