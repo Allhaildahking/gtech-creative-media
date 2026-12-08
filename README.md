@@ -34,7 +34,7 @@ Work will be delivered in stages, prioritising the core business workflow before
 
 ## Current status
 
-**Planning and foundation.** The product vision and initial visual direction are recorded. Detailed workflows, responsive behaviour, technical architecture, and implementation scope still need to be confirmed.
+**Discovery and architecture documented; Stage 1 audit completed.** Core booking, payment, media, client, admin, and notification requirements are recorded. A requirements audit identifies the remaining payment/booking/privacy decisions and launch-readiness work. Implementation has not started.
 
 ## Repository principles
 
