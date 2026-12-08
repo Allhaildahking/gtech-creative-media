@@ -159,3 +159,34 @@ These choices are not final until tested against GTECH's Nigerian business requi
 7. Launch Stage 1; plan the creative community and other deferred capabilities for Stage 2.
 
 This document records the recommended architecture. It does not mean infrastructure has been provisioned or implementation has started.
+
+
+## Official business requirements update — 8 December 2026
+
+Golden's completed Stage 1 questionnaire supersedes any conflicting assumptions elsewhere in this architecture document.
+
+### Booking and resource allocation
+
+The system must **not** enforce one booking per calendar day. Multiple bookings may occur on the same Africa/Lagos business date when their time slots and required resources do not conflict. Model availability using:
+
+- Service duration and any setup, teardown, travel, or buffer time.
+- Time-slot overlap and administrator-blocked dates/time ranges.
+- Staff capability, assignment, and availability.
+- Equipment/resource requirements and capacity.
+- Multi-service bookings and multi-day events, reserving all required date/time intervals and resources.
+- A client-selected preferred slot followed by GTECH review and final schedule confirmation.
+- A waitlist/date-request record for unavailable dates.
+
+Use transactional database constraints/locking or an equivalent serializable allocation operation to prevent overlapping resource allocations under concurrent booking attempts. The 15-minute checkout hold remains, but it must reserve the relevant slot/resource allocations, not an entire calendar date. A multi-payment deposit may satisfy the 60% threshold only when the full amount is verified before the original hold deadline.
+
+### Payment methods and reconciliation
+
+Support bank transfer, debit card, and cash. Bank transfers require a unique booking/payment reference plus receipt upload, but the receipt is evidence only; Golden manually verifies the transfer. Cash is recorded by an authorised administrator and creates a payment record. Unmatched transfers remain unallocated pending investigation. Duplicate and over-total payments are flagged for administrator resolution; refunds or credits require explicit approval and immutable records. Do not automatically assign unidentified payments or silently create client credit.
+
+### Financial and operational modules
+
+Include expense categories and reporting for revenue, verified payments, outstanding balances, expenses, refunds, additional payments, and estimated profit. Report definitions must specify treatment of partial payments, refunds, unpaid bookings, and recognition dates. Staff accounts must be manageable by Golden; staff dashboards and resource scheduling should use least-privilege roles and assignment-scoped access.
+
+### Release-scope caution
+
+Golden requested a community section in Stage 1 responses, while the prior roadmap deferred the full creative network to Stage 2. Keep the architecture modular so community can be added, but obtain an explicit scope and moderation decision before including a social feed in the first release. Do not let it delay booking, payment, and media delivery.
