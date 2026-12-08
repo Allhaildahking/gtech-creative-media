@@ -82,7 +82,10 @@ The confirmed booking rules are:
 - If the deposit payment is successfully verified within the hold period, the booking is automatically confirmed and the date becomes unavailable.
 - If payment fails or the 15-minute hold expires without verified payment, the hold is released and the date becomes available again.
 - Availability checks and temporary holds must be handled atomically so two clients cannot reserve the same date at the same time.
-- The proposed payment split is **60% deposit and 40% balance**, but this percentage still needs final approval from GTECH.
+- The approved payment split is **60% deposit and 40% balance**.
+- The 60% deposit is non-refundable once the booking is confirmed.
+- Clients must contact Golden directly to request a cancellation. Cancellation requests and any rescheduling or refund decisions are handled manually by Golden; the platform does not automatically cancel bookings or issue refunds.
+- GTECH administrators can manually block dates when the business is unavailable. Blocked dates cannot be selected or temporarily held by clients.
 - After the shoot and editing are complete, the client can view watermarked previews of the finished photos/videos.
 - The client must pay the outstanding balance before the platform unlocks the original, full-quality files for download.
 - Clients should be able to view their booking status, payment status, and media-delivery status.
@@ -91,8 +94,8 @@ The following details still need confirmation:
 
 - Final deposit percentage and when the remaining balance is due
 - Supported payment methods and payment verification provider
-- Cancellation, rescheduling, refund, and no-show policies
-- Whether GTECH can manually block dates for internal work or personal commitments
+- Detailed rescheduling, exceptional refund, and no-show handling
+- Which GTECH team roles are allowed to block dates
 - Booking time zone and date cut-off rules
 - Preview access details, including whether previews can be viewed only inside the client account
 
@@ -147,7 +150,6 @@ The following need confirmation before the related features are implemented:
 - Community moderation and reporting rules
 - Whether collaboration opportunities need applications, direct messaging, or both
 - Notification channels and user preferences
-- Whether GTECH can manually block dates
 - Final responsive layouts, detailed design tokens, and approved production brand assets
 
 ## 9. Product quality bar
