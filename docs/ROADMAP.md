@@ -7,9 +7,10 @@ This roadmap is an initial planning document. Scope and sequencing will be refin
 - [x] Create project repository
 - [x] Record initial product vision and requirements
 - [x] Separate confirmed requirements from open decisions
-- [ ] Confirm preferred visual direction with GTECH
+- [x] Confirm preferred visual direction with GTECH
 - [ ] Confirm booking, payment, team-access, and media-delivery rules
 - [ ] Agree on architecture and deployment approach
+- [ ] Define responsive layouts and detailed design tokens from the selected visual reference
 
 ## Stage 1 — Core GTECH platform
 
