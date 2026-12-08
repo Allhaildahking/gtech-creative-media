@@ -1,0 +1,153 @@
+# GTECH Creative Media — Technical Architecture
+
+## 1. Architecture goals
+
+Build one maintainable platform for GTECH's Stage 1 business workflows, with a foundation that can support the Stage 2 creative community without a rewrite.
+
+Priorities:
+
+- Mobile-first performance on ordinary Android devices.
+- Secure booking, payment, client-data, and private-media workflows.
+- Low operating cost during development, with a clear production upgrade path.
+- A modular codebase that one developer can build and maintain.
+- Avoid premature microservices and unnecessary infrastructure.
+
+## 2. Recommended stack
+
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Web application | Next.js + TypeScript | Public website, booking flow, client dashboard, GTECH Studio |
+| UI | React + accessible component system | Responsive interface and reusable interactions |
+| Main application backend | Next.js server-side routes and services, TypeScript | Business rules, integrations, privileged operations |
+| Database | Supabase PostgreSQL | Bookings, clients, payments, packages, reports, notifications, audit records |
+| Authentication | Supabase Auth | Client and staff sign-in, password recovery, sessions |
+| Authorisation | PostgreSQL Row Level Security plus server-side permission checks | Enforce access to client, staff, financial, and media records |
+| Media object storage | Cloudflare R2 | Private original files, watermarked previews, archives |
+| Edge / hosting | Cloudflare Workers with the supported Next.js OpenNext adapter, subject to compatibility testing | Application hosting and edge delivery |
+| Email | Resend | Transactional email and configurable operational alerts |
+| Payments | Provider selected after evaluation of Flutterwave and KoraPay | Card checkout, payment verification, refunds |
+| Source control and CI | GitHub | Version history, reviews, automated checks and deployment workflow |
+| Specialised high-performance services | Rust, when justified | Isolated CPU-heavy or performance-sensitive services |
+
+Pin dependency versions and commit lockfiles. Verify current platform compatibility, quotas, and pricing before production deployment.
+
+## 3. Application structure
+
+Use a **modular monolith**: one deployable application with clearly separated domain modules. Do not split the system into microservices at launch.
+
+Suggested application modules:
+
+- Public site: homepage, services, packages, portfolio, announcements, reviews, enquiries.
+- Booking: date availability, temporary holds, booking confirmation, cancellation requests.
+- Payments: deposits, balances, receipts, invoices, manual transfer verification, refunds.
+- Clients: accounts, profiles, booking history, preferences, deletion requests.
+- Galleries: private media, previews, download permissions, sharing, revisions, archives.
+- GTECH Studio: dashboard, calendar, client records, portfolio management, reports.
+- Team: staff accounts, role-based permissions, assignments, staff notification preferences.
+- Notifications: in-app notification centres, email preferences, transactional email.
+- Support: issue reports, attachments, replies, status tracking.
+- Audit: protected records of sensitive administrative actions.
+
+Keep business logic in server-side domain services rather than scattering it across UI components or database access code.
+
+## 4. Core data and booking integrity
+
+PostgreSQL is the source of truth for business records.
+
+The booking flow must enforce the one-booking-per-calendar-day rule under concurrency:
+
+1. Check that the date is not confirmed, blocked, or held by another active checkout.
+2. Create a 15-minute temporary hold atomically.
+3. Require the 60% deposit.
+4. Confirm the booking only after a verified payment event.
+5. Release expired holds and holds associated with failed or abandoned payments.
+
+Use database transactions and appropriate constraints/locking so two simultaneous requests cannot reserve the same date. Store timestamps consistently and apply the business timezone (Africa/Lagos) when interpreting calendar dates and deadlines.
+
+Payment webhooks must be authenticated, idempotent, and verified server-side. Never trust a browser redirect or client-submitted payment status as proof of payment.
+
+## 5. Security and access control
+
+- Enable Row Level Security on exposed application tables and write policies for each access pattern.
+- Treat role and permission data as trusted server-managed data; never authorise access from user-editable profile metadata.
+- Keep service-role credentials, payment secrets, email API keys, and storage credentials server-side only.
+- Use least-privilege staff roles. Golden retains full control; staff see only records and actions required by their role and assignments.
+- Enforce gallery view/download permissions on the server for individual files and ZIP downloads.
+- Keep R2 buckets private. Issue short-lived, scoped access links only after authorisation.
+- Validate uploads server-side, restrict file types and sizes, and safely process attachments.
+- Rate-limit authentication, booking, payment, enquiry, and upload endpoints.
+- Maintain an append-only or otherwise protected audit trail for sensitive administrative actions.
+- Provide secure password recovery and session revocation for account suspension or deletion workflows.
+- Essential transactional and security messages cannot be disabled by marketing or operational email preferences.
+
+## 6. Media workflow
+
+Store original photos, videos, watermarked previews, and archived assets in private Cloudflare R2 storage.
+
+The application database stores metadata and ownership/permission records, not large media binaries.
+
+Media delivery flow:
+
+1. Upload through a controlled server-authorised flow.
+2. Validate file type, size, and ownership.
+3. Generate or store watermarked previews separately from originals.
+4. Serve previews through authorised, time-limited access.
+5. Unlock original downloads only after the outstanding 40% balance is verified.
+6. Enforce share-link permissions and expiry on every access route.
+7. Archive media after the 30-day gallery access period rather than deleting it.
+
+Before launch, test realistic upload sizes, video playback, ZIP generation, storage use, and download bandwidth. Confirm current R2 pricing and limits.
+
+## 7. Notifications and email
+
+In-app notifications and email delivery are separate channels.
+
+- Clients have a notification centre for booking, payment, gallery, and support updates.
+- Golden has a separate GTECH Studio notification centre.
+- Golden chooses which operational events trigger email alerts.
+- Future staff can manage personal notification preferences, subject to role restrictions and organisation-wide mandatory settings.
+- Essential account, security, and transactional messages remain enabled where required.
+- Resend is the preferred email provider, subject to verified current limits, domain setup, and deliverability.
+- WhatsApp at launch is a direct WhatsApp Business contact link; automated WhatsApp messaging is deferred.
+
+## 8. Rust policy
+
+Rust is part of the approved technology stack, but it is not required for the first release.
+
+Use Rust only for a clearly isolated service when profiling or operational evidence justifies it—for example, CPU-intensive media processing or another workload where it offers a meaningful benefit.
+
+Do not introduce a separate Rust API merely for novelty. The main application remains TypeScript to keep the core product straightforward to build and maintain.
+
+## 9. Deployment, environments, and reliability
+
+Maintain separate development, preview/staging, and production environments.
+
+- Never use production client or payment data in development.
+- Keep environment secrets out of Git and client bundles.
+- Run type checks, linting, unit tests, and relevant integration tests in CI.
+- Test booking concurrency, payment webhook replay, permission boundaries, private media access, and expiry jobs before launch.
+- Configure database backups and test restoration before production.
+- Monitor application errors, failed emails, payment webhook failures, storage usage, and scheduled-job execution.
+- Confirm Cloudflare Workers/OpenNext compatibility for the chosen Next.js features before committing to production hosting.
+- Free tiers are suitable for development and evaluation, not a guarantee of production reliability. Upgrade services as needed before accepting real customer bookings.
+
+## 10. Integrations still to evaluate
+
+These choices are not final until tested against GTECH's Nigerian business requirements:
+
+- Payment gateway: Flutterwave versus KoraPay, including NGN settlement, fees, refunds, webhook reliability, and onboarding requirements.
+- Email: Resend account limits, sender-domain verification, and deliverability.
+- Hosting: Cloudflare Workers/OpenNext compatibility with the selected Next.js version and required runtime features.
+- Storage: current R2 pricing, free allowances, request costs, and expected media bandwidth.
+
+## 11. Delivery sequence
+
+1. Confirm the Stage 1 product scope and unresolved business rules.
+2. Validate provider accounts, limits, pricing, and deployment compatibility.
+3. Establish the application skeleton, environments, CI, and database security baseline.
+4. Build and test the core booking and payment workflows.
+5. Build client accounts, GTECH Studio, media delivery, notifications, and support workflows.
+6. Complete security, accessibility, performance, backup, and operational testing.
+7. Launch Stage 1; plan the creative community and other deferred capabilities for Stage 2.
+
+This document records the recommended architecture. It does not mean infrastructure has been provisioned or implementation has started.
