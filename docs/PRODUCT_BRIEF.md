@@ -64,7 +64,6 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Record private-gallery access events so Golden can see which client or authorised guest accessed a gallery and when. Show relevant access history in GTECH Studio while minimising the collection and retention of personal/device data.
 - Clients can create secure share links for their private galleries to share previews or delivered work with family and friends. Links must be access-controlled, time-limited, and revocable by the client or Golden; access events should identify shared-link access where possible.
 - When creating a shared gallery link, the client or Golden can choose **view only** or **view and download** permissions. Enforce the selected permission for every file and ZIP-download route, not merely by hiding download controls in the interface.
-- Creative profiles and community participation
 
 - Clients can request account deletion and deletion of eligible personal data. The process must explain that certain transaction, invoice, payment, and booking records may need to be retained for legal, accounting, fraud-prevention, or dispute-resolution purposes. Where full deletion is not permitted, personal data should be deleted or anonymised where possible, and the client should be told what must be retained and why.
 
@@ -83,14 +82,13 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Service and package management
 - Portfolio and media management
 - Announcement publishing
-- Community and comment moderation
 - A GTECH Studio overview dashboard showing today's shoots, upcoming bookings, pending payments, new enquiries, and recent activity, with clear links to the relevant records.
 - Provide a separate GTECH Studio notification centre for Golden (and authorised staff when staff accounts are introduced), covering new bookings, enquiries, payments, cancellation requests, issue reports, and other operational updates. Notifications should link to the relevant admin record, support read/unread status, and complement rather than replace email alerts.
 - Golden can choose which operational events trigger email alerts from GTECH Studio, with clear per-event controls. In-app admin notifications remain available independently of email-alert preferences; essential security and account messages must not be disabled by operational alert settings.
 - When staff accounts are introduced, Golden can configure notification preferences separately for each staff member, including which relevant operational events they receive in-app and by email. Preferences must respect the staff member's role and permissions; essential security and account messages remain mandatory. Staff members can also manage their own notification preferences; Golden retains the ability to set or override organisation-level defaults and enforce mandatory notifications.
 - Operational statistics and reporting
 
-### D. Creative community
+### D. Creative community (Stage 2 — excluded from Stage 1 launch)
 
 - Profiles for photographers, models, videographers, designers, content creators, and brands
 - Sharing creative work and projects
@@ -99,7 +97,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Challenges, activities, and announcements
 - Collaboration opportunities
 
-Community features should be designed as part of the wider product, but must not delay the core business workflows.
+The full creative community is explicitly deferred to Stage 2 and is excluded from the Stage 1 launch scope. Stage 2 includes creative profiles, community feed, project sharing, likes, comments, discovery, collaboration opportunities, and moderation. Stage 1 reviews and testimonials remain separate and are not a social feed.
 
 ## 5. Booking, policy, payment, and delivery requirements
 
@@ -238,7 +236,7 @@ The selected mockup is a desktop visual reference. Mobile and tablet layouts mus
 
 1. Establish the public brand experience and core business workflows.
 2. Add client accounts, booking visibility, and private media delivery.
-3. Expand into creative profiles, discovery, and collaboration.
+3. Stage 2: expand into creative profiles, discovery, community interaction, and collaboration.
 4. Add further automation, notifications, loyalty, and analytics as requirements become clear.
 
 See [ROADMAP.md](ROADMAP.md) for the staged plan.
@@ -310,7 +308,7 @@ Golden's completed **Stage 1 — Business Requirements Questionnaire** is the au
 
 ### Community scope conflict
 
-Golden requests a community area where clients and creatives can interact, comment, and share experiences. Earlier project planning deferred the full creative network to Stage 2. Treat this as a confirmed product desire but an unresolved release-scope decision: do not add a public social feed to Stage 1 without an explicit scope/budget decision, moderation rules, privacy controls, and abuse-reporting design. A limited Stage 1 reviews/testimonials feature remains distinct from the full Stage 2 community.
+**Decision confirmed:** the full creative community is Stage 2 and is excluded from the Stage 1 launch. Stage 1 includes only the separately approved reviews/testimonials feature. Stage 2 community functionality will require its own scope, moderation rules, privacy controls, abuse reporting, and budget review.
 
 ### Still requiring confirmation or validation
 
@@ -321,3 +319,8 @@ Golden requests a community area where clients and creatives can interact, comme
 - Payment provider, business settlement account, fee treatment, and cash-payment evidence requirements.
 - Supported upload formats, file-size limits, video duration, processing and storage cost limits.
 - Domain, official email, full business address/contact details, privacy notice approval, and retention schedule.
+
+
+### Release-scope decision — confirmed
+
+The user has explicitly approved keeping the full creative community in **Stage 2**. Do not build or include a community feed, creative social profiles, likes, comments, or community collaboration features in the Stage 1 release. Keep only Stage 1 reviews and testimonials.
