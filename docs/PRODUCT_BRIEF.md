@@ -233,18 +233,22 @@ The selected mockup is a desktop visual reference. Mobile and tablet layouts mus
 
 See [ROADMAP.md](ROADMAP.md) for the staged plan.
 
-## 8. Open product decisions
+## 8. Remaining decisions and validation
 
-The following need confirmation before the related features are implemented:
+The following remain open for Stage 1 and are tracked in [STAGE_1_AUDIT.md](STAGE_1_AUDIT.md):
 
-- Final payment split, methods, and payment verification provider
-- Cancellation, rescheduling, and refund policy
-- Staff roles and permission levels to define when the team is formed
-- Media storage, delivery, download permissions, and retention
-- Community moderation and reporting rules
-- Whether collaboration opportunities need applications, direct messaging, or both
-- Client notification preferences and Golden's configurable operational email-alert events
+- Bank-transfer hold expiry and handling of late, duplicate, or unmatched transfers
+- Confirm the authoritative business timezone (Africa/Lagos is the current architecture assumption)
+- Payment provider selection and production account/webhook verification
+- Guest booking identity, secure lookup, and gallery-access recovery details
+- Media upload limits, supported formats, processing, and large-gallery ZIP handling
+- Privacy notice, data-retention schedule, and applicable legal review
+- Production hosting compatibility, service quotas, backups, and operating costs
 - Final responsive layouts, detailed design tokens, and approved production brand assets
+
+The following are already confirmed and should not be treated as open decisions: 60% deposit / 40% balance, official cancellation and rescheduling policy, bank transfer and debit card as intended launch methods, private media delivery and archive requirements, client/admin notification centres, Golden's configurable email alerts, and least-privilege future staff access.
+
+Stage 2 community decisions—including moderation details and collaboration application/messaging behaviour—will be addressed during Stage 2 planning.
 
 ## 9. Product quality bar
 
