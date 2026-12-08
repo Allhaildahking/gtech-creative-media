@@ -51,6 +51,8 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 
 ### C. GTECH Studio (administration)
 
+- Golden is the sole administrator at launch.
+- The system should allow Golden to add staff accounts with assigned permissions when GTECH builds its team.
 - Booking review, approval, and status management
 - Client records and communication context
 - Payment tracking
@@ -145,7 +147,7 @@ The following need confirmation before the related features are implemented:
 
 - Final payment split, methods, and payment verification provider
 - Cancellation, rescheduling, and refund policy
-- Who on the GTECH team can access and manage each area
+- Staff roles and permission levels to define when the team is formed
 - Media storage, delivery, download permissions, and retention
 - Community moderation and reporting rules
 - Whether collaboration opportunities need applications, direct messaging, or both
