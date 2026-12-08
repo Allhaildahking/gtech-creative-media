@@ -199,7 +199,7 @@ Golden has now completed all 38 questions in the Stage 1 Business Requirements Q
 
 ### Scope conflict requiring an explicit decision
 
-Golden requests a community section with client/creative interaction, comments, and shared experiences as part of the desired platform. Earlier planning intentionally deferred the full creative community to Stage 2. This is not a technical contradiction; it is a release-scope and budget decision. Keep the full social feed out of the Stage 1 committed build until the user and Golden explicitly approve its launch priority, moderation workload, privacy rules, and cost. Reviews/testimonials remain a separate Stage 1 feature.
+Golden requested a community section, and the user has explicitly decided that the full creative community belongs in Stage 2. This is now settled: exclude the social feed, creative social profiles, likes, comments, and community collaboration features from Stage 1. Reviews/testimonials remain a separate Stage 1 feature.
 
 ### Remaining questions before implementation
 
@@ -210,6 +210,11 @@ Golden requests a community section with client/creative interaction, comments, 
 5. Full catalogue/pricing for non-birthday services.
 6. Media upload limits, formats, video duration, processing, and cost caps.
 7. Privacy/portfolio consent, retention schedule, official domain/email, and full contact/address details.
-8. Explicit Stage 1 versus Stage 2 decision for the community feed and staff dashboards.
+8. Staff self-service dashboard release phase and permissions; the community feed release decision is settled as Stage 2.
 
 **Updated audit conclusion:** The business questionnaire is complete, but the project is not yet implementation-ready. The biggest newly identified blocker is resource-aware scheduling. The previous single-booking-per-day model must be removed from all specs and replaced with atomic time-slot and resource allocation. Provider, privacy, media, and production validation also remain open.
+
+
+### Release-scope decision — closed
+
+The user has confirmed that the full creative community is Stage 2. Remove this item from the unresolved-decision list. Stage 1 retains reviews/testimonials only; no social feed, creative social profiles, likes, comments, or community collaboration features are to be built for the first release.
