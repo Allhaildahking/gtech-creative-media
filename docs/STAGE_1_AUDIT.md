@@ -40,12 +40,13 @@ No application code or infrastructure was changed as part of this audit.
 
 ### P0 — Resolve before implementing the affected workflow
 
-**A. Bank-transfer hold and reconciliation**
-- A 15-minute hold may expire before a manual bank transfer can be seen and verified.
-- Define what the client sees when they initiate a transfer but payment is not verified before the hold expires.
-- Define how late-arriving transfers are reconciled when the date has since been booked by someone else.
-- Never silently confirm an expired booking or double-book the date. Provide an admin exception workflow and a documented refund/alternative-date process for unmatched or late payments.
-- Decide whether bank-transfer checkout has a distinct pending-payment process or follows the same strict 15-minute expiry. This is a business decision still required.
+**A. Late bank-transfer verification — business rule now confirmed**
+- The 15-minute hold expires strictly and releases the date if payment has not been verified.
+- A transfer verified after expiry triggers a fresh, atomic availability check.
+- If the date remains available, the booking may be confirmed against the verified deposit.
+- If the date has since been booked or blocked, the late payment is flagged for Golden. The client contacts GTECH to arrange a refund or reschedule.
+- A late payment must never displace another client's confirmed booking or create a double booking.
+- Remaining implementation details: define payment matching, duplicate/under/overpayment handling, and the admin reconciliation interface.
 
 **B. Date, timezone, and calendar semantics**
 - Confirm Africa/Lagos as the authoritative business timezone for calendar-day uniqueness, booking cutoffs, 24-hour reminders, quote/promo expiry, and scheduled publishing.
@@ -139,14 +140,13 @@ Recommended refinements before implementation:
 
 These are the important remaining product decisions; community questions stay deferred to Stage 2.
 
-1. **Bank transfer:** Should a transfer started within the 15-minute hold be allowed extra time for manual verification, or must the hold expire strictly after 15 minutes?
-2. **Business timezone:** Confirm Africa/Lagos as the official timezone for all booking and scheduling rules.
-3. **Late/duplicate payments:** If money arrives after a hold expires and the date has been taken, should GTECH offer another date first or initiate a refund?
-4. **Media limits:** What are the maximum upload sizes and supported video formats/durations? These can be set by technical defaults after sample files are reviewed.
-5. **Privacy and retention:** Golden should approve the privacy notice and retention schedule before launch.
+1. **Business timezone:** Confirm Africa/Lagos as the official timezone for all booking and scheduling rules.
+2. **Payment matching and exceptions:** Define handling for duplicate, underpaid, overpaid, and unmatched transfers, and whether refund or reschedule is offered first when a late payment arrives after the date has been taken.
+3. **Media limits:** What are the maximum upload sizes and supported video formats/durations? These can be set by technical defaults after sample files are reviewed.
+4. **Privacy and retention:** Golden should approve the privacy notice and retention schedule before launch.
 
 ## 8. Audit conclusion
 
-**Planning status: substantially defined, not implementation-ready yet.**
+**Planning status: substantially defined, not implementation-ready yet.** The late-payment rule is now confirmed; the remaining P0 and provider-validation items still need resolution before their affected workflows are built.
 
 The existing documents provide a strong foundation. Fix the documentation drift and resolve the P0 payment/booking/privacy decisions before building those flows. The remaining P1 details can be finalised just before their respective modules are implemented, without reopening Stage 2 community scope.
