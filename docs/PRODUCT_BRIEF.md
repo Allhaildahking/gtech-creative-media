@@ -164,6 +164,7 @@ Golden supplied the official GTECH Creative Media Booking & Cancellation Policy.
 - After that access period, media is archived rather than deleted.
 - Clients can request access to archived media; Golden must approve the request before access is restored.
 - Clients can view booking, payment, and media-delivery status.
+- Clients can submit edit or revision requests against delivered photo/video items from their private gallery. Golden can set the allowed revision limit and manage each request's status; the platform must show clients how many revisions remain and retain the request history.
 
 ### Reviews and communication
 
