@@ -85,6 +85,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Announcement publishing
 - Community and comment moderation
 - A GTECH Studio overview dashboard showing today's shoots, upcoming bookings, pending payments, new enquiries, and recent activity, with clear links to the relevant records.
+- Provide a separate GTECH Studio notification centre for Golden (and authorised staff when staff accounts are introduced), covering new bookings, enquiries, payments, cancellation requests, issue reports, and other operational updates. Notifications should link to the relevant admin record, support read/unread status, and complement rather than replace email alerts.
 - Operational statistics and reporting
 
 ### D. Creative community
