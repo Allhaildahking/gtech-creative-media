@@ -42,7 +42,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 
 ### B. Client and member experience
 
-- Account registration and sign-in
+- Optional account registration and sign-in; clients may also complete bookings as guests.
 - Booking history and status
 - Payment status and shoot details
 - Updates and notifications
@@ -77,7 +77,7 @@ Community features should be designed as part of the wider product, but must not
 
 The confirmed booking rules are:
 
-- A client selects a service/package and a preferred booking date.
+- A client, including a guest, selects a service/package and a preferred booking date.
 - Before accepting payment, the system checks whether that date is already booked or temporarily held.
 - GTECH allows **one booking per calendar day**. Once a booking is confirmed, that date is unavailable to other clients.
 - If the date is available, the system places a temporary hold for **15 minutes** while the client completes the required deposit payment.
