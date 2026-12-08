@@ -119,6 +119,7 @@ Community features should be designed as part of the wider product, but must not
 - Availability checks, holds, late-payment rechecks, and booking confirmation must be atomic to prevent two clients from reserving the same date.
 - Africa/Lagos (WAT, UTC+1) is the authoritative timezone for booking dates, calendar-day uniqueness, the 15-minute hold deadline, 24-hour shoot reminders, quotation and promotion expiry, and scheduled portfolio/announcement publishing. Display dates and times clearly in this timezone.
 - Golden can manually block dates when GTECH is unavailable.
+- Golden can move a confirmed booking to another date from GTECH Studio. The new date must pass an atomic availability check against confirmed bookings, active holds, and blocked dates. The move must be recorded in the protected audit log with the administrator, original date, new date, timestamp, and reason. Notify the client of the approved change by email and in-app notification where available. The original date is released only when the move succeeds; a failed move leaves the original booking unchanged. The move must not alter recorded payments or the policy acceptance history.
 - GTECH Studio includes monthly, weekly, and daily calendar views for bookings, holds, blocked dates, and relevant deadlines.
 
 ### Official booking and cancellation policy
