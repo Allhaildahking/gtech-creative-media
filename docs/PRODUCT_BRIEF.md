@@ -74,6 +74,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Portfolio and media management
 - Announcement publishing
 - Community and comment moderation
+- A GTECH Studio overview dashboard showing today's shoots, upcoming bookings, pending payments, new enquiries, and recent activity, with clear links to the relevant records.
 - Operational statistics and reporting
 
 ### D. Creative community
