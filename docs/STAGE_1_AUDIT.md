@@ -47,6 +47,7 @@ No application code or infrastructure was changed as part of this audit.
 - If the date has since been booked or blocked, the late payment is flagged for Golden. The client contacts GTECH to arrange a refund or reschedule.
 - A late payment must never displace another client's confirmed booking or create a double booking.
 - Remaining implementation details: define payment matching, duplicate/under/overpayment handling, and the admin reconciliation interface.
+- Underpayment handling is now defined: record a verified transfer below the required 60% deposit as partial; allow the client to pay the difference; do not confirm until the full deposit is verified. The original 15-minute hold is not extended. If it expires before the full deposit is verified, release the date; a later top-up requires a fresh atomic availability check. If unavailable, flag the payment for Golden's resolution.
 
 **B. Date and calendar semantics — timezone confirmed**
 - Africa/Lagos (WAT, UTC+1) is the authoritative business timezone for calendar-day uniqueness, booking cutoffs, the 15-minute hold, 24-hour reminders, quote/promo expiry, and scheduled publishing.
