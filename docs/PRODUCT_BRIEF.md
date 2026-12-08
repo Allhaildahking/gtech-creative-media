@@ -57,6 +57,8 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Private galleries for delivered photos and videos
 - Creative profiles and community participation
 
+- Clients can request account deletion and deletion of eligible personal data. The process must explain that certain transaction, invoice, payment, and booking records may need to be retained for legal, accounting, fraud-prevention, or dispute-resolution purposes. Where full deletion is not permitted, personal data should be deleted or anonymised where possible, and the client should be told what must be retained and why.
+
 ### C. GTECH Studio (administration)
 
 - Golden is the sole administrator at launch.
