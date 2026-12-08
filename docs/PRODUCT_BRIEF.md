@@ -58,6 +58,8 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Updates and notifications
 - Private galleries for delivered photos and videos
 - Record private-gallery access events so Golden can see which client or authorised guest accessed a gallery and when. Show relevant access history in GTECH Studio while minimising the collection and retention of personal/device data.
+- Clients can create secure share links for their private galleries to share previews or delivered work with family and friends. Links must be access-controlled, time-limited, and revocable by the client or Golden; access events should identify shared-link access where possible.
+- When creating a shared gallery link, the client or Golden can choose **view only** or **view and download** permissions. Enforce the selected permission for every file and ZIP-download route, not merely by hiding download controls in the interface.
 - Creative profiles and community participation
 
 - Clients can request account deletion and deletion of eligible personal data. The process must explain that certain transaction, invoice, payment, and booking records may need to be retained for legal, accounting, fraud-prevention, or dispute-resolution purposes. Where full deletion is not permitted, personal data should be deleted or anonymised where possible, and the client should be told what must be retained and why.
