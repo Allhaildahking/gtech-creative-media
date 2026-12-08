@@ -57,6 +57,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Payment status and shoot details
 - Updates and notifications
 - Clients can report issues related to bookings, payments, or delivered media from their dashboard and track the status of each report. Golden can review, respond to, and manage reports in GTECH Studio.
+- Clients can attach screenshots or supporting files to issue reports. Restrict allowed file types and file sizes, validate uploads server-side, scan or safely process files where supported, and store attachments privately with access limited to the client and authorised GTECH staff.
 - Email clients whenever Golden updates an issue report, including a status change or response. The email should link back to the report in the client's dashboard without exposing sensitive details in the message.
 - Private galleries for delivered photos and videos
 - Record private-gallery access events so Golden can see which client or authorised guest accessed a gallery and when. Show relevant access history in GTECH Studio while minimising the collection and retention of personal/device data.
