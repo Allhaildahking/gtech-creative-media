@@ -69,6 +69,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Golden retains full administrative control. Future staff accounts must use role-based, least-privilege permissions so each team member can access only the areas needed for their work.
 - Booking review, approval, and status management
 - Client records and communication context
+- Maintain a protected audit log of important administrative actions, including booking changes, payment verification, refund processing, client-record edits, permission changes, and data exports. Each entry records the actor, action, affected record, and timestamp; ordinary admin users cannot alter or delete audit entries.
 - Golden can export client lists and booking records in CSV and Excel-compatible formats for backup and offline use. Exports must respect admin permissions and avoid exposing unnecessary sensitive data.
 - Payment tracking
 - Service and package management
