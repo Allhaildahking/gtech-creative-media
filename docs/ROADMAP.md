@@ -66,7 +66,7 @@ This roadmap reflects the confirmed product decisions as of 8 December 2026. Det
 ## Stage 2 — Creative network
 
 - [ ] Creative member profiles
-- [ ] Community feed and project sharing (release scope requires explicit Stage 1 vs Stage 2 approval)
+- [ ] Community feed and project sharing (Stage 2 confirmed; excluded from Stage 1 launch)
 - [ ] Likes and comments
 - [ ] Creative discovery
 - [ ] Collaboration opportunities
@@ -95,4 +95,7 @@ Stage 2 product questions will be handled when Stage 2 planning begins.
 
 Golden's 38 official responses are now recorded in the product brief and Stage 1 audit. The previous one-confirmed-booking-per-day assumption is withdrawn. Stage 1 booking work must support multiple non-conflicting bookings per day, service combinations, multi-day events, client-selected preferred time slots, admin schedule approval, waitlists, and atomic staff/equipment allocation. Payment methods include bank transfer, card, and manually recorded cash. The full requirements and remaining blockers are in [STAGE_1_AUDIT.md](STAGE_1_AUDIT.md).
 
-**Scope gate:** Golden requested a community area in the questionnaire, while the existing roadmap defers the full community feed to Stage 2. Obtain an explicit release-scope decision before committing that feature to Stage 1. Staff account management is confirmed; staff self-service dashboards need a release-phase decision.
+**Scope decision confirmed:** the full community feed is Stage 2 and excluded from the first launch. Stage 1 includes reviews and testimonials only. Staff account management is confirmed; staff self-service dashboards need a release-phase decision.
+
+
+The user has explicitly confirmed Stage 2 for the full creative community. Do not include social-feed functionality in the Stage 1 launch scope.
