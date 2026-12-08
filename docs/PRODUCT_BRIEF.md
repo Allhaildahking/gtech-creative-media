@@ -153,6 +153,7 @@ Golden supplied the official GTECH Creative Media Booking & Cancellation Policy.
 - Client communication remains on WhatsApp for the initial release; no built-in chat is required at launch.
 - Clients can submit a rating and review after a completed shoot.
 - Reviews require Golden's approval before appearing publicly.
+- Display approved client reviews publicly, and let Golden handpick featured testimonials for prominent placement on the homepage. Keep featured testimonials linked to their approved review records.
 
 ### Deferred operations
 
