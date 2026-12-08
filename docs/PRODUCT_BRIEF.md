@@ -117,7 +117,9 @@ Golden supplied the official GTECH Creative Media Booking & Cancellation Policy.
 - KoraPay and Flutterwave are candidate payment providers to evaluate; the provider has not yet been selected.
 - Support automatic payment verification through the gateway and manual bank-transfer verification by Golden.
 - Clients can upload bank-transfer receipts as proof of payment. Manual verification must be recorded in an admin audit trail.
-- Automatically send booking confirmations, payment receipts, shoot reminders, balance reminders, and media-delivery notifications through the selected email/WhatsApp channels.
+- Send booking confirmations, payment receipts, shoot reminders, balance reminders, and media-delivery notifications by email using a free-tier email provider (Resend is the current preferred option, subject to account limits and deliverability).
+- At launch, WhatsApp is a direct WhatsApp Business contact link for client-initiated communication with Golden. Do not depend on the paid WhatsApp Business Platform/API for automated messages in the zero-budget launch.
+- Keep the notification architecture extensible so automated WhatsApp messaging can be added later when the budget allows.
 - Clients can download PDF invoices showing package, extras, total, deposit, outstanding balance, and payment history.
 - GTECH Studio includes financial reporting for revenue, expenses, outstanding balances, and bookings, with date filters and PDF export.
 - Golden can manually record expenses with category, amount, date, description, and supporting receipt/proof.
