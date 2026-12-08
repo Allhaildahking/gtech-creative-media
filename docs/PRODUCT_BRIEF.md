@@ -72,6 +72,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Golden is the sole administrator at launch.
 - Two-factor authentication is not required for the initial launch, per the current product decision. Protect the admin account with a strong password, secure password recovery, rate limiting, and login monitoring; revisit 2FA if the platform or risk profile grows.
 - The system should allow Golden to add staff accounts with assigned permissions when GTECH builds its team.
+- When staff accounts are introduced, Golden can assign issue reports to specific staff members. Assignment changes and handling history must be recorded in the administrative audit log.
 - Golden retains full administrative control. Future staff accounts must use role-based, least-privilege permissions so each team member can access only the areas needed for their work.
 - Booking review, approval, and status management
 - Client records and communication context
