@@ -84,22 +84,36 @@ The planned booking experience should support:
 
 Exact cancellation, rescheduling, deposit, and payment rules are still to be confirmed with GTECH.
 
-## 6. Experience and design principles
+## 6. Experience and approved visual direction
 
-The interface should feel responsive and tactile, not like a static template.
+GTECH selected the cinematic dark concept shown in the approved homepage mockup.
 
-Desired interaction qualities include:
+### Visual language
+
+- Near-black and deep charcoal foundations
+- Dramatic red lighting and restrained red accents
+- Gold/yellow for primary calls to action and important highlights
+- White typography for strong contrast
+- Frosted-glass navigation, floating panels, and layered surfaces
+- Large, cinematic photography and video-led storytelling
+- Bold, editorial typography and clear content hierarchy
+
+The GTECH logo and brand identity should remain prominent. The reference mockup is the visual direction, not a requirement to copy every desktop layout literally.
+
+### Interaction language
+
+The platform should feel responsive and tactile, not like a static template.
 
 - Clear feedback on taps, clicks, and form actions
 - Thoughtful hover states on pointer devices
 - Smooth transitions and restrained motion
 - Responsive galleries and media previews
 - Layered surfaces and glass-style effects where they improve clarity
-- Mobile-first interaction patterns
+- Mobile-first interaction patterns that translate the visual direction to touch screens
 - Strong performance on everyday mobile devices
 - Accessibility, readable contrast, and reduced-motion support
 
-**Visual direction is pending GTECH's choice.** The concepts shared so far are explorations, not an approved design system. Do not lock colours, typography, layout, or visual tokens until the direction is selected.
+The selected mockup is a desktop visual reference. Mobile and tablet layouts must be deliberately designed rather than compressed versions of the desktop screen.
 
 ## 7. Delivery priorities
 
@@ -121,7 +135,7 @@ The following need confirmation before the related features are implemented:
 - Community moderation and reporting rules
 - Whether collaboration opportunities need applications, direct messaging, or both
 - Notification channels and user preferences
-- Final visual direction and brand assets
+- Final responsive layouts, detailed design tokens, and approved production brand assets
 
 ## 9. Product quality bar
 
