@@ -34,7 +34,9 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 
 - Brand introduction and GTECH story
 - Services and package information
-- Portfolio and featured projects
+- A live public portfolio with category-based photo and video galleries, featured projects, and project detail pages.
+- Golden can upload, organise, reorder, publish, unpublish, and feature portfolio media through GTECH Studio.
+- Portfolio uploads must be optimised for mobile performance while preserving appropriate display quality.
 - Announcements, promotions, and upcoming activities
 - Team and collaborator information
 - Contact channels and frequently asked questions
