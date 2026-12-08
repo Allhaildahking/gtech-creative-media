@@ -41,6 +41,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - A public announcements section for promotions, upcoming events, new services, and important updates.
 - Visitors can subscribe to GTECH updates by email to receive news, announcements, and promotions, with a clear unsubscribe option. Golden can manage the subscriber list and campaigns through GTECH Studio.
 - Golden can create, edit, schedule, publish, and unpublish announcements through GTECH Studio.
+- Golden can send custom email messages to individual clients or selected client groups from GTECH Studio. Include safeguards against accidental bulk sends, clear recipient selection, and a record of sent messages.
 - Team and collaborator information
 - Contact channels and frequently asked questions
 - A contact/enquiry form for visitors who are not ready to book, with submissions delivered to Golden's email and retained in GTECH Studio for follow-up.
