@@ -73,16 +73,24 @@ Community features should be designed as part of the wider product, but must not
 
 ## 5. Booking workflow requirements
 
-The planned booking experience should support:
+The confirmed booking rules are:
 
-- Choosing a service and package
-- Providing preferred date, time, location, and project requirements
-- Submitting an enquiry or booking request
-- Receiving confirmation and status updates
-- Viewing payment or deposit instructions
-- Tracking booking and payment status from an account
+- A client selects a service/package and a preferred booking date.
+- Before accepting payment, the system checks whether that date is already booked or temporarily held.
+- GTECH allows **one booking per calendar day**. Once a booking is confirmed, that date is unavailable to other clients.
+- If the date is available, the system places a temporary hold for **15 minutes** while the client completes payment.
+- If payment is successfully verified within the hold period, the booking is automatically confirmed and the date becomes unavailable.
+- If payment fails or the 15-minute hold expires without verified payment, the hold is released and the date becomes available again.
+- Availability checks and temporary holds must be handled atomically so two clients cannot reserve the same date at the same time.
+- Clients should be able to view their booking status and payment status.
 
-Exact cancellation, rescheduling, deposit, and payment rules are still to be confirmed with GTECH.
+The following details still need confirmation:
+
+- Whether the payment is a full payment or a deposit
+- Supported payment methods and payment verification provider
+- Cancellation, rescheduling, refund, and no-show policies
+- Whether GTECH can manually block dates for internal work or personal commitments
+- Booking time zone and date cut-off rules
 
 ## 6. Experience and approved visual direction
 
@@ -128,13 +136,14 @@ See [ROADMAP.md](ROADMAP.md) for the staged plan.
 
 The following need confirmation before the related features are implemented:
 
-- Booking cancellation and rescheduling policy
-- Deposit amounts, payment methods, and payment confirmation process
+- Payment type, methods, and payment verification provider
+- Cancellation, rescheduling, and refund policy
 - Who on the GTECH team can access and manage each area
 - Media storage, delivery, download permissions, and retention
 - Community moderation and reporting rules
 - Whether collaboration opportunities need applications, direct messaging, or both
 - Notification channels and user preferences
+- Whether GTECH can manually block dates
 - Final responsive layouts, detailed design tokens, and approved production brand assets
 
 ## 9. Product quality bar
