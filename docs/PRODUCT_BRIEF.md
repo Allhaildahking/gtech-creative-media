@@ -130,6 +130,7 @@ Golden supplied the official GTECH Creative Media Booking & Cancellation Policy.
 - Support automatic payment verification through the gateway and manual bank-transfer verification by Golden.
 - Clients can upload bank-transfer receipts as proof of payment. Manual verification must be recorded in an admin audit trail.
 - Send booking confirmations, payment receipts, shoot reminders, balance reminders, and media-delivery notifications by email using a free-tier email provider (Resend is the current preferred option, subject to account limits and deliverability).
+- Automatically email clients a shoot reminder **24 hours before** their scheduled session. The reminder should include the session date/time and relevant booking details.
 - Notify Golden by email when a new booking, enquiry, cancellation request, or payment is received. These operational alerts should include enough context to identify the item and link back to the relevant GTECH Studio record.
 - At launch, WhatsApp is a direct WhatsApp Business contact link for client-initiated communication with Golden. Do not depend on the paid WhatsApp Business Platform/API for automated messages in the zero-budget launch.
 - Keep the notification architecture extensible so automated WhatsApp messaging can be added later when the budget allows.
