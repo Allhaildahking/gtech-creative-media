@@ -66,6 +66,8 @@ Use database transactions and appropriate constraints/locking so two simultaneou
 
 Payment webhooks must be authenticated, idempotent, and verified server-side. Never trust a browser redirect or client-submitted payment status as proof of payment. Late verified payments must use the same atomic date-availability constraint as normal confirmation; a late payment must never override another confirmed booking.
 
+Golden may move a confirmed booking through a privileged server-side operation. In one database transaction, validate the destination Africa/Lagos business date against confirmed bookings, active holds, and blocked dates, then update the booking date. If validation fails, make no change and retain the original reservation. Record the actor, original and destination dates, timestamp, and reason in the protected audit log. Preserve payment transactions and policy-acceptance evidence unchanged. After a successful commit, enqueue a client notification. Client-requested rescheduling remains subject to the official 72-hour policy and GTECH approval; this admin operation represents a GTECH-initiated change.
+
 ## 5. Security and access control
 
 - Enable Row Level Security on exposed application tables and write policies for each access pattern.
