@@ -189,4 +189,7 @@ Include expense categories and reporting for revenue, verified payments, outstan
 
 ### Release-scope caution
 
-Golden requested a community section in Stage 1 responses, while the prior roadmap deferred the full creative network to Stage 2. Keep the architecture modular so community can be added, but obtain an explicit scope and moderation decision before including a social feed in the first release. Do not let it delay booking, payment, and media delivery.
+The full creative community is confirmed for Stage 2 and excluded from Stage 1. Keep the architecture modular enough to add it later, but do not build a community feed, creative social profiles, likes, comments, or community collaboration features in the first release. Stage 1 reviews and testimonials remain in scope.
+
+
+The user has explicitly confirmed that the full creative community belongs in Stage 2. This is a settled release decision, not an open scope question.
