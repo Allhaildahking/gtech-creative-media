@@ -39,6 +39,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Golden can schedule portfolio projects or media to publish automatically at a selected future date and time, and edit or cancel scheduled publication before it goes live.
 - Portfolio uploads must be optimised for mobile performance while preserving appropriate display quality.
 - A public announcements section for promotions, upcoming events, new services, and important updates.
+- Visitors can subscribe to GTECH updates by email to receive news, announcements, and promotions, with a clear unsubscribe option. Golden can manage the subscriber list and campaigns through GTECH Studio.
 - Golden can create, edit, schedule, publish, and unpublish announcements through GTECH Studio.
 - Team and collaborator information
 - Contact channels and frequently asked questions
