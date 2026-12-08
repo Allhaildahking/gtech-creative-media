@@ -64,7 +64,7 @@ The booking flow must enforce the one-booking-per-calendar-day rule under concur
 
 Use database transactions and appropriate constraints/locking so two simultaneous requests cannot reserve the same date. Store timestamps consistently and apply the business timezone (Africa/Lagos) when interpreting calendar dates and deadlines.
 
-Payment webhooks must be authenticated, idempotent, and verified server-side. Never trust a browser redirect or client-submitted payment status as proof of payment.
+Payment webhooks must be authenticated, idempotent, and verified server-side. Never trust a browser redirect or client-submitted payment status as proof of payment. Late verified payments must use the same atomic date-availability constraint as normal confirmation; a late payment must never override another confirmed booking.
 
 ## 5. Security and access control
 
