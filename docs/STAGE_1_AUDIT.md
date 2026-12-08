@@ -48,11 +48,11 @@ No application code or infrastructure was changed as part of this audit.
 - A late payment must never displace another client's confirmed booking or create a double booking.
 - Remaining implementation details: define payment matching, duplicate/under/overpayment handling, and the admin reconciliation interface.
 
-**B. Date, timezone, and calendar semantics**
-- Confirm Africa/Lagos as the authoritative business timezone for calendar-day uniqueness, booking cutoffs, 24-hour reminders, quote/promo expiry, and scheduled publishing.
-- Define what happens if a client changes the selected date while a hold is active.
+**B. Date and calendar semantics — timezone confirmed**
+- Africa/Lagos (WAT, UTC+1) is the authoritative business timezone for calendar-day uniqueness, booking cutoffs, the 15-minute hold, 24-hour reminders, quote/promo expiry, and scheduled publishing.
+- The one-booking-per-day rule is enforced against the Africa/Lagos calendar date.
+- Still define what happens if a client changes the selected date while a hold is active.
 - Specify admin actions for moving a confirmed booking, including conflict checks, client notification, and audit history.
-- Define whether the one-booking-per-day rule applies across all services and booking types. Current interpretation is global across GTECH.
 
 **C. Guest identity and access recovery**
 - Specify how guest bookings are linked to a client account if the guest later registers.
@@ -140,10 +140,9 @@ Recommended refinements before implementation:
 
 These are the important remaining product decisions; community questions stay deferred to Stage 2.
 
-1. **Business timezone:** Confirm Africa/Lagos as the official timezone for all booking and scheduling rules.
-2. **Payment matching and exceptions:** Define handling for duplicate, underpaid, overpaid, and unmatched transfers, and whether refund or reschedule is offered first when a late payment arrives after the date has been taken.
-3. **Media limits:** What are the maximum upload sizes and supported video formats/durations? These can be set by technical defaults after sample files are reviewed.
-4. **Privacy and retention:** Golden should approve the privacy notice and retention schedule before launch.
+1. **Payment matching and exceptions:** Define handling for duplicate, underpaid, overpaid, and unmatched transfers, and whether refund or reschedule is offered first when a late payment arrives after the date has been taken.
+2. **Media limits:** What are the maximum upload sizes and supported video formats/durations? These can be set by technical defaults after sample files are reviewed.
+3. **Privacy and retention:** Golden should approve the privacy notice and retention schedule before launch.
 
 ## 8. Audit conclusion
 
