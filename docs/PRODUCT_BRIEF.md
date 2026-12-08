@@ -186,6 +186,11 @@ The platform should feel responsive and tactile, not like a static template.
 
 The selected mockup is a desktop visual reference. Mobile and tablet layouts must be deliberately designed rather than compressed versions of the desktop screen.
 
+## 6A. Launch language
+
+- Stage 1 launches in **English only**.
+- Keep the product structure extensible so additional languages can be introduced later if GTECH expands.
+
 ## 7. Delivery priorities
 
 1. Establish the public brand experience and core business workflows.
