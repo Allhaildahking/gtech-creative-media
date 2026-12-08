@@ -107,7 +107,7 @@ Community features should be designed as part of the wider product, but must not
 
 - Clients may book as guests; account registration is optional.
 - A client selects a service/package, any available extras, and a preferred date.
-- GTECH allows **one confirmed booking per calendar day**.
+- GTECH allows **one confirmed booking per calendar day**, measured using the **Africa/Lagos (WAT)** business timezone, regardless of the client's location.
 - Before payment, the system checks whether the selected date is booked, blocked, or temporarily held.
 - If available, the system places a **15-minute temporary hold** while the client pays the required deposit.
 - A booking is confirmed only after the required 60% deposit has been successfully verified.
@@ -115,6 +115,7 @@ Community features should be designed as part of the wider product, but must not
 - A payment verified after the hold expires must trigger a fresh availability check. If the date is still available and not blocked or held by another client, the booking may be confirmed after the verified deposit is matched to the booking.
 - If the date has since been confirmed for another client or is otherwise unavailable, the late payment must not displace that booking. Flag the payment for Golden's manual resolution; the client must contact GTECH to arrange a refund or reschedule. Golden handles the outcome in line with the official policy and records the action.
 - Availability checks, holds, late-payment rechecks, and booking confirmation must be atomic to prevent two clients from reserving the same date.
+- Africa/Lagos (WAT, UTC+1) is the authoritative timezone for booking dates, calendar-day uniqueness, the 15-minute hold deadline, 24-hour shoot reminders, quotation and promotion expiry, and scheduled portfolio/announcement publishing. Display dates and times clearly in this timezone.
 - Golden can manually block dates when GTECH is unavailable.
 - GTECH Studio includes monthly, weekly, and daily calendar views for bookings, holds, blocked dates, and relevant deadlines.
 
@@ -241,7 +242,6 @@ See [ROADMAP.md](ROADMAP.md) for the staged plan.
 The following remain open for Stage 1 and are tracked in [STAGE_1_AUDIT.md](STAGE_1_AUDIT.md):
 
 - Handling of duplicate, underpaid, overpaid, or unmatched transfers (late-payment behaviour is now defined)
-- Confirm the authoritative business timezone (Africa/Lagos is the current architecture assumption)
 - Payment provider selection and production account/webhook verification
 - Guest booking identity, secure lookup, and gallery-access recovery details
 - Media upload limits, supported formats, processing, and large-gallery ZIP handling
