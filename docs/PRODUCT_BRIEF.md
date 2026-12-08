@@ -49,6 +49,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 ### B. Client and member experience
 
 - Optional account registration and sign-in; clients may also complete bookings as guests.
+- Registered clients sign in using email and password. Provide a secure email-based password-reset flow. Guest booking remains available without an account.
 - The public website, services, packages, portfolio, announcements, testimonials, and contact information are browsable without creating an account. Registration is only required for features that genuinely need a user identity.
 - Booking history and status
 - Payment status and shoot details
