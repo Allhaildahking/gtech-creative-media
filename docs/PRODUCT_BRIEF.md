@@ -71,26 +71,30 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 
 Community features should be designed as part of the wider product, but must not delay the core business workflows.
 
-## 5. Booking workflow requirements
+## 5. Booking and payment workflow requirements
 
 The confirmed booking rules are:
 
 - A client selects a service/package and a preferred booking date.
 - Before accepting payment, the system checks whether that date is already booked or temporarily held.
 - GTECH allows **one booking per calendar day**. Once a booking is confirmed, that date is unavailable to other clients.
-- If the date is available, the system places a temporary hold for **15 minutes** while the client completes payment.
-- If payment is successfully verified within the hold period, the booking is automatically confirmed and the date becomes unavailable.
+- If the date is available, the system places a temporary hold for **15 minutes** while the client completes the required deposit payment.
+- If the deposit payment is successfully verified within the hold period, the booking is automatically confirmed and the date becomes unavailable.
 - If payment fails or the 15-minute hold expires without verified payment, the hold is released and the date becomes available again.
 - Availability checks and temporary holds must be handled atomically so two clients cannot reserve the same date at the same time.
-- Clients should be able to view their booking status and payment status.
+- The proposed payment split is **60% deposit and 40% balance**, but this percentage still needs final approval from GTECH.
+- After the shoot and editing are complete, the client can view watermarked previews of the finished photos/videos.
+- The client must pay the outstanding balance before the platform unlocks the original, full-quality files for download.
+- Clients should be able to view their booking status, payment status, and media-delivery status.
 
 The following details still need confirmation:
 
-- Whether the payment is a full payment or a deposit
+- Final deposit percentage and when the remaining balance is due
 - Supported payment methods and payment verification provider
 - Cancellation, rescheduling, refund, and no-show policies
 - Whether GTECH can manually block dates for internal work or personal commitments
 - Booking time zone and date cut-off rules
+- Preview access details, including whether previews can be viewed only inside the client account
 
 ## 6. Experience and approved visual direction
 
@@ -136,7 +140,7 @@ See [ROADMAP.md](ROADMAP.md) for the staged plan.
 
 The following need confirmation before the related features are implemented:
 
-- Payment type, methods, and payment verification provider
+- Final payment split, methods, and payment verification provider
 - Cancellation, rescheduling, and refund policy
 - Who on the GTECH team can access and manage each area
 - Media storage, delivery, download permissions, and retention
