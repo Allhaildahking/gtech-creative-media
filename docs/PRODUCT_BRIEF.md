@@ -73,33 +73,77 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 
 Community features should be designed as part of the wider product, but must not delay the core business workflows.
 
-## 5. Booking and payment workflow requirements
+## 5. Booking, policy, payment, and delivery requirements
 
-The confirmed booking rules are:
+### Booking and availability
 
-- A client, including a guest, selects a service/package and a preferred booking date.
-- Before accepting payment, the system checks whether that date is already booked or temporarily held.
-- GTECH allows **one booking per calendar day**. Once a booking is confirmed, that date is unavailable to other clients.
-- If the date is available, the system places a temporary hold for **15 minutes** while the client completes the required deposit payment.
-- If the deposit payment is successfully verified within the hold period, the booking is automatically confirmed and the date becomes unavailable.
-- If payment fails or the 15-minute hold expires without verified payment, the hold is released and the date becomes available again.
-- Availability checks and temporary holds must be handled atomically so two clients cannot reserve the same date at the same time.
-- The approved payment split is **60% deposit and 40% balance**.
-- The 60% deposit is non-refundable once the booking is confirmed.
-- Clients must contact Golden directly to request a cancellation. Cancellation requests and any rescheduling or refund decisions are handled manually by Golden; the platform does not automatically cancel bookings or issue refunds.
-- GTECH administrators can manually block dates when the business is unavailable. Blocked dates cannot be selected or temporarily held by clients.
-- After the shoot and editing are complete, the client can view watermarked previews of the finished photos/videos.
-- The client must pay the outstanding balance before the platform unlocks the original, full-quality files for download.
-- Clients should be able to view their booking status, payment status, and media-delivery status.
+- Clients may book as guests; account registration is optional.
+- A client selects a service/package, any available extras, and a preferred date.
+- GTECH allows **one confirmed booking per calendar day**.
+- Before payment, the system checks whether the selected date is booked, blocked, or temporarily held.
+- If available, the system places a **15-minute temporary hold** while the client pays the required deposit.
+- A booking is confirmed only after the required 60% deposit has been successfully verified.
+- If payment fails or the hold expires without verified payment, the hold is released.
+- Availability checks and holds must be atomic to prevent two clients from reserving the same date.
+- Golden can manually block dates when GTECH is unavailable.
+- GTECH Studio includes monthly, weekly, and daily calendar views for bookings, holds, blocked dates, and relevant deadlines.
 
-The following details still need confirmation:
+### Official booking and cancellation policy
 
-- Final deposit percentage and when the remaining balance is due
-- Supported payment methods and payment verification provider
-- Detailed rescheduling, exceptional refund, and no-show handling
-- Which GTECH team roles are allowed to block dates
-- Booking time zone and date cut-off rules
-- Preview access details, including whether previews can be viewed only inside the client account
+Golden supplied the official GTECH Creative Media Booking & Cancellation Policy. It is the source of truth where it differs from earlier planning discussions.
+
+- A **60% upfront deposit** is required to confirm every booking.
+- The deposit is **non-refundable** once payment has been made and the booking confirmed. A client cancellation does not automatically qualify for a deposit refund.
+- Clients who need to reschedule must contact GTECH at least **72 hours before** the scheduled session. Rescheduling is subject to GTECH availability and must be approved by GTECH. A new date is not confirmed until approved.
+- If GTECH cannot fulfil a confirmed booking and no suitable alternative date can be agreed, the client is entitled to a **full refund of all payments made**. The client may instead choose to reschedule by mutual agreement.
+- The remaining **40% balance must be paid before final edited deliverables are released**.
+- The platform must display the full policy during booking and require an unchecked-by-default acknowledgement checkbox before payment can proceed.
+- Record the client's policy acceptance against the booking, including the policy version and acceptance timestamp.
+- Clients contact Golden/GTECH directly for cancellation requests. The platform does not automatically cancel bookings or issue refunds; Golden handles the decision and any refund process.
+
+### Pricing, quotations, and promotions
+
+- The standard payment split is 60% deposit and 40% balance.
+- Prices and payments are in **Nigerian naira (₦)**.
+- The system calculates the deposit and balance from the selected package and any approved extras.
+- Clients can add optional extras during booking.
+- Golden can create custom packages and quotations, set quotation expiry dates, and allow clients to accept and pay the 60% deposit through the platform.
+- Golden can create promo codes with validity periods and usage limits, restrict them to selected packages/services, and offer either discounts or free extras.
+- Clients receive reminders before quotations and promotional offers expire.
+
+### Payments and finance
+
+- Launch payment methods: **bank transfer and debit card**.
+- KoraPay and Flutterwave are candidate payment providers to evaluate; the provider has not yet been selected.
+- Support automatic payment verification through the gateway and manual bank-transfer verification by Golden.
+- Clients can upload bank-transfer receipts as proof of payment. Manual verification must be recorded in an admin audit trail.
+- Automatically send booking confirmations, payment receipts, shoot reminders, balance reminders, and media-delivery notifications through the selected email/WhatsApp channels.
+- Clients can download PDF invoices showing package, extras, total, deposit, outstanding balance, and payment history.
+- GTECH Studio includes financial reporting for revenue, expenses, outstanding balances, and bookings, with date filters and PDF export.
+- Golden can manually record expenses with category, amount, date, description, and supporting receipt/proof.
+
+### Media previews, delivery, and archive
+
+- After the shoot and editing are complete, clients can view watermarked previews.
+- The remaining 40% balance must be paid and verified before original/full-quality files are unlocked.
+- Clients can download individual files or the complete gallery as a ZIP.
+- Guest clients receive a private gallery link through email or WhatsApp, protected by a verification code.
+- Private gallery access remains active for **30 days after final delivery**.
+- After that access period, media is archived rather than deleted.
+- Clients can request access to archived media; Golden must approve the request before access is restored.
+- Clients can view booking, payment, and media-delivery status.
+
+### Reviews and communication
+
+- Client communication remains on WhatsApp for the initial release; no built-in chat is required at launch.
+- Clients can submit a rating and review after a completed shoot.
+- Reviews require Golden's approval before appearing publicly.
+
+### Deferred operations
+
+- Equipment and inventory management is deferred to a later stage.
+- Staff scheduling and shoot assignments are deferred to Stage 2 or 3, when GTECH has a team.
+- Golden is the sole administrator at launch; future staff accounts and permissions will be added when needed.
 
 ## 6. Experience and approved visual direction
 
