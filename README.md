@@ -22,15 +22,19 @@ The planned product has three connected areas:
 2. **Member experience** — client accounts, private media galleries, creative profiles, and community features.
 3. **GTECH Studio** — administration for bookings, clients, payments, services, media, community moderation, and reporting.
 
+## Approved visual direction
+
+GTECH selected a cinematic dark visual concept: near-black foundations, dramatic red lighting, gold/yellow highlights and calls to action, white typography, glass-style surfaces, and large photography-led compositions.
+
+The approved mockup guides the visual language. Responsive layouts and detailed design tokens still need to be worked out before implementation.
+
 ## Development approach
 
 Work will be delivered in stages, prioritising the core business workflow before expanding the community features. See [the product brief](docs/PRODUCT_BRIEF.md) and [the roadmap](docs/ROADMAP.md).
 
 ## Current status
 
-**Planning and foundation.** The product requirements are being shaped with GTECH before implementation begins.
-
-The visual direction is not yet approved. No final design system, colour tokens, page styling, or interface implementation should be treated as decided until GTECH selects a direction.
+**Planning and foundation.** The product vision and initial visual direction are recorded. Detailed workflows, responsive behaviour, technical architecture, and implementation scope still need to be confirmed.
 
 ## Repository principles
 
