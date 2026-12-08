@@ -62,7 +62,7 @@ The booking flow must enforce the one-booking-per-calendar-day rule under concur
 4. Confirm the booking only after a verified payment event.
 5. Release expired holds and holds associated with failed or abandoned payments.
 
-Use database transactions and appropriate constraints/locking so two simultaneous requests cannot reserve the same date. Store timestamps consistently and apply the business timezone (Africa/Lagos) when interpreting calendar dates and deadlines.
+Use database transactions and appropriate constraints/locking so two simultaneous requests cannot reserve the same date. **Africa/Lagos (WAT, UTC+1) is the confirmed authoritative business timezone.** Enforce the one-booking-per-day rule against the Africa/Lagos calendar date; do not derive the booking date from the client's device timezone. Store instants as timezone-aware timestamps, store the business booking date explicitly, and apply Africa/Lagos when calculating hold expiry, shoot reminders, quote/promo expiry, and scheduled publishing.
 
 Payment webhooks must be authenticated, idempotent, and verified server-side. Never trust a browser redirect or client-submitted payment status as proof of payment. Late verified payments must use the same atomic date-availability constraint as normal confirmation; a late payment must never override another confirmed booking.
 
