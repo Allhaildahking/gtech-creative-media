@@ -56,6 +56,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Booking history and status
 - Payment status and shoot details
 - Updates and notifications
+- Provide a client notification centre that brings together booking, payment, gallery, and support-report updates. Clients can mark notifications as read; essential updates remain available in the notification history even if an email is missed.
 - Clients can report issues related to bookings, payments, or delivered media from their dashboard and track the status of each report. Golden can review, respond to, and manage reports in GTECH Studio.
 - Clients can attach screenshots or supporting files to issue reports. Restrict allowed file types and file sizes, validate uploads server-side, scan or safely process files where supported, and store attachments privately with access limited to the client and authorised GTECH staff.
 - Email clients whenever Golden updates an issue report, including a status change or response. The email should link back to the report in the client's dashboard without exposing sensitive details in the message.
