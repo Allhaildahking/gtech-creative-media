@@ -124,6 +124,14 @@ Golden supplied the official GTECH Creative Media Booking & Cancellation Policy.
 - GTECH Studio includes financial reporting for revenue, expenses, outstanding balances, and bookings, with date filters and PDF export.
 - Golden can manually record expenses with category, amount, date, description, and supporting receipt/proof.
 
+### Media storage and cost approach
+
+- Use **Cloudflare R2** as the preferred object-storage option for client photos, videos, watermarked previews, and archived media.
+- Start on the available free allowance/lowest-cost configuration; monitor usage and storage/egress costs.
+- Upgrade capacity or plan only when GTECH has revenue to support it.
+- Keep storage access private by default. Use time-limited or otherwise access-controlled delivery links; never expose raw storage credentials or unrestricted bucket access to clients.
+- Confirm current pricing, free-tier limits, file-size constraints, and expected delivery bandwidth before production launch.
+
 ### Media previews, delivery, and archive
 
 - After the shoot and editing are complete, clients can view watermarked previews.
