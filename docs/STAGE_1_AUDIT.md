@@ -151,3 +151,65 @@ These are the important remaining product decisions; community questions stay de
 **Planning status: substantially defined, not implementation-ready yet.** The late-payment rule is now confirmed; the remaining P0 and provider-validation items still need resolution before their affected workflows are built.
 
 The existing documents provide a strong foundation. Fix the documentation drift and resolve the P0 payment/booking/privacy decisions before building those flows. The remaining P1 details can be finalised just before their respective modules are implemented, without reopening Stage 2 community scope.
+
+
+## 9. Official business response review — 8 December 2026
+
+Golden has now completed all 38 questions in the Stage 1 Business Requirements Questionnaire. These responses are authoritative business requirements and supersede conflicting assumptions in earlier sections of this audit.
+
+### Decisions now settled
+
+- Multiple bookings per day are allowed when time slots, services, staff, equipment, and administrator availability permit; the former one-booking-per-day rule is withdrawn.
+- Multi-day events reserve all dates in the event period.
+- Clients can combine services, choose preferred available time slots, and request fully booked dates through a waitlist/date-request feature. GTECH reviews and confirms the final schedule.
+- Bank transfers require a unique booking/payment reference and proof-of-payment upload, but an administrator must verify them. Unmatched payments remain pending/unidentified.
+- Duplicate payments and payments above the full booking total are flagged. Refunds or credits require Golden's approval and must be recorded. Golden can manually record cash payments. Supported methods are bank transfer, card, and cash.
+- Multiple partial payments can contribute to the 60% deposit, but the full verified deposit must arrive before the original 15-minute hold expires.
+- Birthday photography starting prices are Basic ₦20,000, Standard ₦30,000, Premium ₦40,000, Elite ₦55,000, with package-specific inclusions and editable catalogue values. These are not a complete price list for every service.
+- Custom quotations, configurable promotion stacking override, per-client promo usage controls, free extras, item-level/general revision requests, and package revision allowances are confirmed.
+- Expense tracking, estimated profit reporting, staff account management, future staff dashboards, broad admin email alerts, marketing opt-in/unsubscribe, and future WhatsApp automation are confirmed.
+- The official brand direction is black, white, and gold, premium/minimal/cinematic. Business location is New Nyanya, Abuja/Nasarawa axis; domain and business email remain unconfirmed.
+
+### New P0/P1 requirements created by these answers
+
+**P0 — Resource-aware booking engine**
+- Replace date uniqueness with conflict detection for time intervals and resource allocations.
+- Define service durations, staff skills/availability, equipment requirements, setup/teardown/travel buffers, and capacity rules.
+- Multi-service bookings and multi-day events must reserve all relevant time intervals and resources atomically.
+- Model client preferred time separately from GTECH's final schedule approval.
+- Add waitlist/date-request workflow and administrator-controlled blocked time ranges.
+
+**P0 — Payment reconciliation and approvals**
+- Define duplicate-payment refund/credit workflow, approval permissions, client preference capture, and audit trail.
+- Define whether approved credits are general account credits or restricted to a specific future booking.
+- Define cash receipt/reference evidence and who can record/void cash entries; all manual payment entries require audit history.
+- Maintain an unidentified-payment queue and safe matching workflow.
+
+**P1 — Staff/resource scheduling**
+- Golden must be able to create, edit, suspend, and manage staff accounts. Staff dashboards are confirmed as a business requirement; define their release phase and exact permissions.
+- Resource allocation requires staff/equipment availability and assignment history, even if full staff self-service dashboards are released later.
+
+**P1 — Financial reporting definitions**
+- Define revenue recognition, partial payment treatment, refund treatment, unpaid booking treatment, expense dates, and estimated-profit formula before implementing reports.
+
+**P1 — Media and privacy**
+- Confirm client permission/opt-out handling before using identifiable client work in public portfolio/promotional material. Golden's portfolio-use right is subject to any different privacy arrangement agreed with the client.
+- Confirm upload limits/formats/durations and media-processing/storage budget.
+- Approve privacy notice and retention schedule against applicable Nigerian requirements before production launch.
+
+### Scope conflict requiring an explicit decision
+
+Golden requests a community section with client/creative interaction, comments, and shared experiences as part of the desired platform. Earlier planning intentionally deferred the full creative community to Stage 2. This is not a technical contradiction; it is a release-scope and budget decision. Keep the full social feed out of the Stage 1 committed build until the user and Golden explicitly approve its launch priority, moderation workload, privacy rules, and cost. Reviews/testimonials remain a separate Stage 1 feature.
+
+### Remaining questions before implementation
+
+1. Service durations, time-slot definitions, staff skills/availability, equipment requirements, and setup/travel buffers.
+2. Whether resource reservations for multi-day events cover full days or specified event time windows.
+3. Credit treatment after duplicate payments: general account credit or a named future booking only.
+4. Cash payment evidence, receipt numbering, and void/correction process.
+5. Full catalogue/pricing for non-birthday services.
+6. Media upload limits, formats, video duration, processing, and cost caps.
+7. Privacy/portfolio consent, retention schedule, official domain/email, and full contact/address details.
+8. Explicit Stage 1 versus Stage 2 decision for the community feed and staff dashboards.
+
+**Updated audit conclusion:** The business questionnaire is complete, but the project is not yet implementation-ready. The biggest newly identified blocker is resource-aware scheduling. The previous single-booking-per-day model must be removed from all specs and replaced with atomic time-slot and resource allocation. Provider, privacy, media, and production validation also remain open.
