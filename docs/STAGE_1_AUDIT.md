@@ -1,0 +1,152 @@
+# Stage 1 Requirements Audit
+
+**Audit date:** 8 December 2026  
+**Repository:** `Allhaildahking/gtech-creative-media`  
+**Scope reviewed:** `README.md`, `docs/PRODUCT_BRIEF.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, and `CONTRIBUTING.md`.
+
+## 1. Executive result
+
+The product brief captures a substantial amount of the agreed Stage 1 scope. The architecture is a sensible starting direction, but the project is **not yet ready for implementation or production launch**.
+
+The main risks are not missing pages. They are unresolved operational edge cases around bank-transfer timing, payment reconciliation, guest identity and gallery access, media processing, scheduled jobs, privacy/retention, and production operations. Several planning documents also still describe decisions as unconfirmed even though they have since been agreed.
+
+No application code or infrastructure was changed as part of this audit.
+
+## 2. Confirmed decisions that should be treated as settled
+
+- Official booking policy: 60% deposit; deposit non-refundable after payment and booking confirmation, subject to the official policy's GTECH-failure refund provision; remaining 40% due before full-quality delivery.
+- Rescheduling requires contacting GTECH at least 72 hours before the session and is subject to GTECH approval and availability.
+- One confirmed booking per calendar day.
+- A 15-minute temporary checkout hold; confirmation only after verified deposit.
+- Guest booking remains available; client accounts use email and password.
+- Bank transfer and debit card are launch payment methods. Flutterwave and KoraPay remain candidates, not selected providers.
+- Clients can preview watermarked media; originals unlock after verified balance payment.
+- Gallery access lasts 30 days after final delivery, then media is archived rather than deleted.
+- Client communication at launch is WhatsApp contact plus the platform's issue-reporting workflow; no live chat.
+- Client and admin notification centres are required. Golden chooses operational email alerts; future staff can manage their own preferences within Golden's controls.
+- Golden is sole administrator at launch. Future staff access is least-privilege and role-based.
+- Stage 2 community decisions are intentionally deferred.
+- Main stack: Next.js/TypeScript, Supabase/PostgreSQL, Cloudflare R2, Resend, GitHub; Rust only for justified specialised workloads.
+
+## 3. Documentation inconsistencies to fix
+
+1. `docs/PRODUCT_BRIEF.md` still lists the payment split, cancellation policy, and media storage/delivery rules as open decisions even though these have been confirmed. The provider choice and production pricing/limits remain open.
+2. `docs/ROADMAP.md` still marks booking, payment, team-access, and media-delivery rules as unconfirmed. It also puts reminders in Stage 3 even though the 24-hour shoot reminder and other transactional email are Stage 1 requirements.
+3. `README.md` says detailed workflows and technical architecture still need confirmation, which is now outdated.
+4. The roadmap does not enumerate the full Stage 1 scope: finance/expenses, custom quotations and promotions, issue reports, notifications, email preferences, media sharing/revisions, exports, audit log, and reporting.
+5. The architecture is a recommendation, not a verified deployment design. Cloudflare Workers/OpenNext compatibility, scheduled-job strategy, database backup/restore, and provider accounts still need validation.
+
+## 4. High-priority product and operational gaps
+
+### P0 — Resolve before implementing the affected workflow
+
+**A. Bank-transfer hold and reconciliation**
+- A 15-minute hold may expire before a manual bank transfer can be seen and verified.
+- Define what the client sees when they initiate a transfer but payment is not verified before the hold expires.
+- Define how late-arriving transfers are reconciled when the date has since been booked by someone else.
+- Never silently confirm an expired booking or double-book the date. Provide an admin exception workflow and a documented refund/alternative-date process for unmatched or late payments.
+- Decide whether bank-transfer checkout has a distinct pending-payment process or follows the same strict 15-minute expiry. This is a business decision still required.
+
+**B. Date, timezone, and calendar semantics**
+- Confirm Africa/Lagos as the authoritative business timezone for calendar-day uniqueness, booking cutoffs, 24-hour reminders, quote/promo expiry, and scheduled publishing.
+- Define what happens if a client changes the selected date while a hold is active.
+- Specify admin actions for moving a confirmed booking, including conflict checks, client notification, and audit history.
+- Define whether the one-booking-per-day rule applies across all services and booking types. Current interpretation is global across GTECH.
+
+**C. Guest identity and access recovery**
+- Specify how guest bookings are linked to a client account if the guest later registers.
+- Define secure verification for guest booking lookup and private gallery access; avoid relying on guessable booking IDs or email-only access.
+- Define lost/expired verification-code recovery and link revocation.
+- Ensure a shared gallery link can be revoked without invalidating the client's own access.
+
+**D. Payment lifecycle**
+- Define payment states for initiated, pending, verified, failed, expired, refunded, and disputed transactions.
+- Define idempotency and reconciliation for duplicate, delayed, missing, and out-of-order provider webhooks.
+- Define partial/under/overpayments, duplicate transfers, and payment reference matching.
+- Ensure refunds are tracked independently from the original payment and only marked complete after provider/bank confirmation.
+- Define who can manually verify transfers and approve refunds; at launch Golden is the only admin.
+- Confirm gateway support for NGN, settlement account, card processing, transfer proof, webhook signing, refunds, and reconciliation before selecting a provider.
+
+**E. Privacy, legal, and data retention**
+- Publish a privacy notice explaining data collected, purposes, retention, sharing with providers, user rights, and contact route.
+- Review compliance with applicable Nigerian data-protection requirements before public launch.
+- Set retention periods for enquiries, abandoned holds, uploaded transfer receipts, support attachments, access logs, email subscribers, and audit records.
+- Define how account deletion requests affect guest bookings, galleries, shared links, marketing subscriptions, and legally retained financial records.
+- Obtain explicit marketing consent where required and store consent evidence, source, timestamp, and unsubscribe events.
+
+### P1 — Define before the relevant module is built
+
+**F. Media processing and delivery**
+- Define supported image/video formats, maximum file sizes, upload limits, and video duration.
+- Choose image resizing/watermarking and video preview/streaming/transcoding approach.
+- Define upload retry/resume behaviour for unreliable mobile connections.
+- ZIP generation for large galleries should be asynchronous, permission-checked, and time-limited rather than blocking a web request.
+- Define storage lifecycle for originals, previews, archives, failed uploads, and deleted content.
+- Clarify who uploads final client media and how clients are notified when previews are ready.
+
+**G. Scheduled work and background jobs**
+- The platform needs reliable jobs for hold expiry, 24-hour reminders, quotation/promo expiry reminders, scheduled portfolio/announcement publication, gallery archive, email retries, and ZIP generation.
+- Choose a durable scheduler/queue and define retries, idempotency, monitoring, and dead-letter/manual recovery. Do not rely on an in-process timer in a serverless deployment.
+- Decide how the system behaves when a job is delayed or the provider is unavailable.
+
+**H. Admin operations**
+- Define booking status transitions and who may trigger each one.
+- Define required fields for enquiries and issue reports, issue categories, priorities, and statuses.
+- Define whether admin exports are logged and how exported files are secured and expired.
+- Define financial report calculation rules: revenue recognition date, refunds, expenses, outstanding balances, and treatment of unpaid bookings.
+- Add admin MFA to the production security review even though it was declined for initial planning; document the risk acceptance if it remains disabled.
+- Define backup frequency, restore objectives, and a tested recovery procedure.
+
+**I. Client communications**
+- Define email sender domain, templates, delivery-failure handling, retry policy, and message history.
+- Distinguish essential transactional messages from optional marketing and general updates.
+- Define whether custom group emails are marketing or service messages and enforce consent/unsubscribe rules accordingly.
+- Add anti-spam protection and rate limits to public enquiry, review, newsletter, and issue-report forms.
+
+**J. Accessibility and quality**
+- Add keyboard navigation, visible focus, semantic headings/forms, accessible validation/error messages, sufficient contrast, and reduced-motion behaviour to acceptance criteria.
+- Define supported mobile browsers and a minimum practical device/performance target.
+- Test slow networks, low-memory Android devices, interrupted uploads, and poor connectivity.
+
+## 5. Architecture review
+
+The modular-monolith direction is appropriate for the team and current scope. Keep it.
+
+Recommended refinements before implementation:
+- Use explicit domain modules and database migrations from the start.
+- Keep all privileged actions in server-side services; RLS is a second enforcement layer, not a substitute for application authorisation.
+- Use a durable job mechanism for scheduled and retryable work.
+- Store money as integer minor units with an explicit currency code; never use floating-point arithmetic for payment totals.
+- Store immutable payment events and separate payment transactions from booking status.
+- Record the policy version and exact acceptance timestamp on each booking, as already required.
+- Use unique provider event IDs and idempotency keys to make payment processing safe under retries.
+- Add observability for booking holds, webhook failures, email delivery, background jobs, media upload/ZIP failures, and storage consumption.
+- Treat R2 signed URLs as short-lived bearer credentials; minimise lifetime and scope.
+- Test Next.js deployment adapter compatibility with the actual features chosen before committing to Cloudflare Workers as the production host.
+- Keep Rust out of the critical path until a measured workload justifies a separate service.
+
+## 6. Suggested Stage 1 build order
+
+1. **Foundation:** repository setup, environments, CI, database schema/migrations, auth, RLS, audit primitives, logging.
+2. **Business catalogue:** services, packages, extras, prices, portfolio, announcements, enquiries.
+3. **Booking and payments:** calendar, atomic holds, policy acceptance, checkout, transfer proof/manual verification, gateway webhooks, receipts, refunds.
+4. **Client experience:** guest lookup, accounts, booking history, notifications, issue reports.
+5. **GTECH Studio:** dashboard, calendar, clients, booking management, finance, expenses, exports, audit history, notification settings.
+6. **Media delivery:** private upload, previews, balance-gated originals, sharing, download/ZIP, revisions, archive/restore.
+7. **Launch hardening:** privacy review, accessibility, performance, security tests, backup/restore drill, payment reconciliation and operational runbook.
+
+## 7. Decisions still needed from GTECH
+
+These are the important remaining product decisions; community questions stay deferred to Stage 2.
+
+1. **Bank transfer:** Should a transfer started within the 15-minute hold be allowed extra time for manual verification, or must the hold expire strictly after 15 minutes?
+2. **Business timezone:** Confirm Africa/Lagos as the official timezone for all booking and scheduling rules.
+3. **Late/duplicate payments:** If money arrives after a hold expires and the date has been taken, should GTECH offer another date first or initiate a refund?
+4. **Media limits:** What are the maximum upload sizes and supported video formats/durations? These can be set by technical defaults after sample files are reviewed.
+5. **Privacy and retention:** Golden should approve the privacy notice and retention schedule before launch.
+
+## 8. Audit conclusion
+
+**Planning status: substantially defined, not implementation-ready yet.**
+
+The existing documents provide a strong foundation. Fix the documentation drift and resolve the P0 payment/booking/privacy decisions before building those flows. The remaining P1 details can be finalised just before their respective modules are implemented, without reopening Stage 2 community scope.
