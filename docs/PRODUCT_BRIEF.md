@@ -60,6 +60,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 ### C. GTECH Studio (administration)
 
 - Golden is the sole administrator at launch.
+- Two-factor authentication is not required for the initial launch, per the current product decision. Protect the admin account with a strong password, secure password recovery, rate limiting, and login monitoring; revisit 2FA if the platform or risk profile grows.
 - The system should allow Golden to add staff accounts with assigned permissions when GTECH builds its team.
 - Booking review, approval, and status management
 - Client records and communication context
