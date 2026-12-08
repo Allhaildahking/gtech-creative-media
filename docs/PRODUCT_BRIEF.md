@@ -111,8 +111,10 @@ Community features should be designed as part of the wider product, but must not
 - Before payment, the system checks whether the selected date is booked, blocked, or temporarily held.
 - If available, the system places a **15-minute temporary hold** while the client pays the required deposit.
 - A booking is confirmed only after the required 60% deposit has been successfully verified.
-- If payment fails or the hold expires without verified payment, the hold is released.
-- Availability checks and holds must be atomic to prevent two clients from reserving the same date.
+- If payment fails or the 15-minute hold expires without verified payment, the hold is released and the date becomes available again.
+- A payment verified after the hold expires must trigger a fresh availability check. If the date is still available and not blocked or held by another client, the booking may be confirmed after the verified deposit is matched to the booking.
+- If the date has since been confirmed for another client or is otherwise unavailable, the late payment must not displace that booking. Flag the payment for Golden's manual resolution; the client must contact GTECH to arrange a refund or reschedule. Golden handles the outcome in line with the official policy and records the action.
+- Availability checks, holds, late-payment rechecks, and booking confirmation must be atomic to prevent two clients from reserving the same date.
 - Golden can manually block dates when GTECH is unavailable.
 - GTECH Studio includes monthly, weekly, and daily calendar views for bookings, holds, blocked dates, and relevant deadlines.
 
@@ -145,6 +147,7 @@ Golden supplied the official GTECH Creative Media Booking & Cancellation Policy.
 - KoraPay and Flutterwave are candidate payment providers to evaluate; the provider has not yet been selected.
 - Support automatic payment verification through the gateway and manual bank-transfer verification by Golden.
 - Clients can upload bank-transfer receipts as proof of payment. Manual verification must be recorded in an admin audit trail.
+- A 15-minute checkout hold expires independently of bank-transfer processing time. A transfer verified after expiry is not automatically rejected: recheck the date atomically and confirm the booking only if it remains available. If the date is no longer available, flag the verified payment for Golden; the client contacts GTECH to arrange a refund or reschedule. Never double-book or take an existing confirmed booking away from another client.
 - Send booking confirmations, payment receipts, shoot reminders, balance reminders, and media-delivery notifications by email using a free-tier email provider (Resend is the current preferred option, subject to account limits and deliverability).
 - Automatically email clients a shoot reminder **24 hours before** their scheduled session. The reminder should include the session date/time and relevant booking details.
 - Notify Golden by email when a new booking, enquiry, cancellation request, or payment is received. These operational alerts should include enough context to identify the item and link back to the relevant GTECH Studio record.
@@ -237,7 +240,7 @@ See [ROADMAP.md](ROADMAP.md) for the staged plan.
 
 The following remain open for Stage 1 and are tracked in [STAGE_1_AUDIT.md](STAGE_1_AUDIT.md):
 
-- Bank-transfer hold expiry and handling of late, duplicate, or unmatched transfers
+- Handling of duplicate, underpaid, overpaid, or unmatched transfers (late-payment behaviour is now defined)
 - Confirm the authoritative business timezone (Africa/Lagos is the current architecture assumption)
 - Payment provider selection and production account/webhook verification
 - Guest booking identity, secure lookup, and gallery-access recovery details
