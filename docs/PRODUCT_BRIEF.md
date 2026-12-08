@@ -86,6 +86,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Community and comment moderation
 - A GTECH Studio overview dashboard showing today's shoots, upcoming bookings, pending payments, new enquiries, and recent activity, with clear links to the relevant records.
 - Provide a separate GTECH Studio notification centre for Golden (and authorised staff when staff accounts are introduced), covering new bookings, enquiries, payments, cancellation requests, issue reports, and other operational updates. Notifications should link to the relevant admin record, support read/unread status, and complement rather than replace email alerts.
+- Golden can choose which operational events trigger email alerts from GTECH Studio, with clear per-event controls. In-app admin notifications remain available independently of email-alert preferences; essential security and account messages must not be disabled by operational alert settings.
 - Operational statistics and reporting
 
 ### D. Creative community
@@ -241,7 +242,7 @@ The following need confirmation before the related features are implemented:
 - Media storage, delivery, download permissions, and retention
 - Community moderation and reporting rules
 - Whether collaboration opportunities need applications, direct messaging, or both
-- Notification channels and user preferences
+- Client notification preferences and Golden's configurable operational email-alert events
 - Final responsive layouts, detailed design tokens, and approved production brand assets
 
 ## 9. Product quality bar
