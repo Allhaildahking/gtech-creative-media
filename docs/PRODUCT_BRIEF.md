@@ -56,6 +56,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Booking history and status
 - Payment status and shoot details
 - Updates and notifications
+- Clients can report issues related to bookings, payments, or delivered media from their dashboard and track the status of each report. Golden can review, respond to, and manage reports in GTECH Studio.
 - Private galleries for delivered photos and videos
 - Record private-gallery access events so Golden can see which client or authorised guest accessed a gallery and when. Show relevant access history in GTECH Studio while minimising the collection and retention of personal/device data.
 - Clients can create secure share links for their private galleries to share previews or delivered work with family and friends. Links must be access-controlled, time-limited, and revocable by the client or Golden; access events should identify shared-link access where possible.
