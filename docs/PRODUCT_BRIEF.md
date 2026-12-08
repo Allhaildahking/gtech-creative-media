@@ -43,6 +43,7 @@ Client discovery and communication currently happen mainly through Instagram, Ti
 - Golden can create, edit, schedule, publish, and unpublish announcements through GTECH Studio.
 - Team and collaborator information
 - Contact channels and frequently asked questions
+- A contact/enquiry form for visitors who are not ready to book, with submissions delivered to Golden's email and retained in GTECH Studio for follow-up.
 - Booking and enquiry entry points
 
 ### B. Client and member experience
