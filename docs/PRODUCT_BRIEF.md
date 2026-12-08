@@ -107,6 +107,8 @@ Community features should be designed as part of the wider product, but must not
 
 - Clients may book as guests; account registration is optional.
 - A client selects a service/package, any available extras, and a preferred date.
+- If a client changes the selected date during an active hold, release the old date immediately and attempt to place a hold on the newly selected date. The new date must pass a fresh availability check; the old date is not kept reserved.
+- A date change does not restart or extend the original 15-minute hold. The new hold expires at the original hold's deadline. If the new date is unavailable, no new hold is created and the client must select another available date.
 - GTECH allows **one confirmed booking per calendar day**, measured using the **Africa/Lagos (WAT)** business timezone, regardless of the client's location.
 - Before payment, the system checks whether the selected date is booked, blocked, or temporarily held.
 - If available, the system places a **15-minute temporary hold** while the client pays the required deposit.
