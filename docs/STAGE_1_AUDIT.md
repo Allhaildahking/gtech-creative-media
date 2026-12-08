@@ -51,7 +51,7 @@ No application code or infrastructure was changed as part of this audit.
 **B. Date and calendar semantics — timezone confirmed**
 - Africa/Lagos (WAT, UTC+1) is the authoritative business timezone for calendar-day uniqueness, booking cutoffs, the 15-minute hold, 24-hour reminders, quote/promo expiry, and scheduled publishing.
 - The one-booking-per-day rule is enforced against the Africa/Lagos calendar date.
-- Still define what happens if a client changes the selected date while a hold is active.
+- Date changes during an active hold are defined: release the old date immediately, attempt a fresh availability check for the new date, and hold it only until the original 15-minute deadline. A date change does not restart or extend the timer. If the new date is unavailable, no new hold is created.
 - Specify admin actions for moving a confirmed booking, including conflict checks, client notification, and audit history.
 
 **C. Guest identity and access recovery**
