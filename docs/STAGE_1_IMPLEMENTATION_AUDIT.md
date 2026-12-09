@@ -6,7 +6,7 @@
 
 ## Current implementation inventory
 
-The branch contains a Next.js 15 / React 19 / TypeScript application, Supabase SSR authentication, public service and booking pages, client account/project screens, management and staff screens, API routes for core operations, and 31 ordered SQL migration files (`202612090001` through `202612090023`).
+The branch contains a Next.js 15 / React 19 / TypeScript application, Supabase SSR authentication, public service and booking pages, client account/project screens, management and staff screens, API routes for core operations, and 32 ordered SQL migration files (`202612090001` through `202612090023`).
 
 The migrations cover the initial domain schema, quotes/invoices/payment ledger, RLS and resource availability, hardened booking RPCs, automatic staff/equipment allocation, guest enquiry support, catalogue seed data, management/finance guards, private storage, atomic finance operations, booking management, notifications, client requests/complaints, event duration confirmation, payment receipts, consent/guardian controls, basic expenses, finance-role scoping, baseline equipment requirements legacy booking-RPC removal managed portfolio library client-consent withdrawal safeguards and private portfolio media.
 
@@ -17,6 +17,7 @@ The local Supabase config enables anonymous sign-in. The booking page uses Supab
 - The booking request flow accepts multiple service/package lines and multiple non-overlapping event-day windows, each with its own location and time range. It runs a read-only resource preview and routes unavailable requests to manual scheduling review; no slot is held until a quote is accepted.
 - Guest clients can secure persistent account access from the client dashboard by adding a password and confirming the booking email. Registered clients can request a password-reset email and set a new password through the recovery flow.
 - The portfolio library stores approved image/video records in a public media bucket, supports admin uploads with descriptive alt text, requires an active portfolio-purpose consent for client media, and serves only published records on the public gallery through short-lived signed URLs from a private bucket. A database trigger unpublishes client media when its consent is withdrawn; no permanent public object URL is exposed. The public gallery will remain empty until GTECH supplies approved assets.
+- Approved staff leave is materialized as a blocking resource allocation, so both availability preview and final hold creation exclude staff during approved leave. Conflicting leave approvals fail rather than silently overbook.
 - The booking hold route authenticates the session, verifies project ownership and invoice/project association, and delegates resource allocation to a service-role-only database RPC.
 - The automatic hold RPC validates invoice association, requires confirmed event durations and service resource requirements, allocates staff/equipment inside a transaction, and relies on a GiST exclusion constraint to prevent overlapping active allocations.
 - The approval RPC checks the expected deposit state, active hold, active allocations, and successful payment allocations against the specific invoice before confirming.
