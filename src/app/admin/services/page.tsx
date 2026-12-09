@@ -5,15 +5,17 @@ import ServicePriceForm from "./service-price-form";
 import ServiceDurationForm from "./service-duration-form";
 import RequirementForm from "./requirement-form";
 import ServiceVisibility from "./service-visibility";
+import AddonManager from "./addon-manager";
 
 export const dynamic = "force-dynamic";
 
 export default async function ServicesAdminPage() {
   const context = await getAdminContext();
   if (!context) redirect("/admin");
-  const [{ data: services },{data:requirements}] = await Promise.all([
+  const [{ data: services },{data:requirements},{data:addons}] = await Promise.all([
     context.supabase.from("services").select("id,name,slug,starting_price_ngn,is_published,default_duration_minutes,duration_is_configured,service_packages(id,name,price_ngn,is_starting_price,is_active,inclusions)").order("name"),
-    context.supabase.from("service_resource_requirements").select("id,service_id,resource_kind,skill,quantity,is_required")
+    context.supabase.from("service_resource_requirements").select("id,service_id,resource_kind,skill,quantity,is_required"),
+    context.supabase.from("service_addons").select("id,service_id,name,description,price_ngn,is_active").order("name")
   ]);
   return <main className="shell" style={{minHeight:"100vh",padding:"30px 0 80px"}}><div className="container">
     <Link href="/admin" className="gold" style={{fontSize:12}}>← Management</Link>
@@ -25,5 +27,6 @@ export default async function ServicesAdminPage() {
       <div style={{marginTop:16,paddingTop:14,borderTop:"1px solid var(--line)"}}><strong style={{fontSize:12}}>Required resources</strong>{(requirements??[]).filter(r=>r.service_id===service.id).map(r=><p key={r.id} style={{fontSize:11,color:"var(--muted)"}}>{r.quantity} × {r.resource_kind} · {r.skill}</p>)}</div>
     </section>)}</div>
     <div style={{marginTop:20}}><RequirementForm services={(services??[]).map(s=>({id:s.id,name:s.name}))}/></div>
+    <AddonManager services={(services??[]).map(s=>({id:s.id,name:s.name}))} addons={addons??[]}/>
   </div></main>;
 }
