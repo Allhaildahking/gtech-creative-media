@@ -1,4 +1,3 @@
-import {notFound} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 function esc(value:unknown){const map:Record<string,string>={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};return String(value??"").replace(/[&<>"']/g,c=>map[c]??c);}
 export async function GET(_request:Request,{params}:{params:Promise<{id:string}>}){
