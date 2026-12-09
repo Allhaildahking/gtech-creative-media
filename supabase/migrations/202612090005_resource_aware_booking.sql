@@ -84,13 +84,37 @@ begin
     from public.project_services ps
     join public.service_resource_requirements srr on srr.service_id = ps.service_id and srr.is_required
     where ps.project_id = p_project_id
+  ) or exists (
+    select 1 from public.project_services ps
+    where ps.project_id = p_project_id
+      and not exists (
+        select 1 from public.service_resource_requirements srr
+        where srr.service_id = ps.service_id and srr.is_required
+      )
   ) then
-    raise exception 'No staff/equipment requirements are configured for this service. Management must configure resources before booking.'
+    raise exception 'Every service needs configured staff/equipment requirements before booking.'
       using errcode = '22023';
   end if;
 
-  insert into public.booking_requests(id, project_id, invoice_id, status, deposit_due_at, deposit_required_ngn)
-  values(v_booking_id, p_project_id, p_invoice_id, 'slot_held', v_expiry, p_deposit_required_ngn);
+  select b.id into v_existing_booking_id
+  from public.booking_requests b
+  where b.project_id=p_project_id and b.status='pending_request'
+  order by b.created_at desc
+  limit 1
+  for update;
+
+  if v_existing_booking_id is not null then
+    v_booking_id := v_existing_booking_id;
+    v_reused_pending := true;
+    update public.booking_requests
+      set invoice_id=p_invoice_id,status='slot_held',deposit_due_at=v_expiry,
+          deposit_required_ngn=p_deposit_required_ngn,updated_at=now()
+    where id=v_booking_id;
+  else
+    insert into public.booking_requests(id, project_id, invoice_id, status, deposit_due_at, deposit_required_ngn)
+    values(v_booking_id, p_project_id, p_invoice_id, 'slot_held', v_expiry, p_deposit_required_ngn);
+  end if;
+
   insert into public.booking_holds(booking_request_id, expires_at)
   values(v_booking_id, v_expiry);
 
@@ -106,7 +130,7 @@ begin
     v_alloc_end := v_segment.ends_at + make_interval(mins => v_segment.buffer_after_minutes);
 
     for v_req in
-      select srr.resource_kind, srr.skill, sum(srr.quantity)::integer as quantity
+      select srr.resource_kind, srr.skill, sum(srr.quantity * ps.quantity)::integer as quantity
       from public.project_services ps
       join public.service_resource_requirements srr on srr.service_id = ps.service_id
       where ps.project_id = p_project_id and srr.is_required
