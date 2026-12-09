@@ -156,6 +156,9 @@ begin
         approved_at = now(), updated_at = now()
   where id = p_booking_request_id;
 
+  update public.projects set status='booked',updated_at=now()
+  where id=v_project_id and status in ('enquiry','quoted');
+
   update public.resource_allocations
     set allocation_kind = 'booking'
   where booking_request_id = p_booking_request_id and released_at is null;
