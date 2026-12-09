@@ -125,7 +125,7 @@ begin
                 and tstzrange(ex.starts_at, ex.ends_at, '[)') && tstzrange(v_alloc_start, v_alloc_end, '[)')
             )
             and (
-              not exists (select 1 from public.resource_weekly_availability wa where wa.resource_id = r.id)
+              (r.kind <> 'staff' and not exists (select 1 from public.resource_weekly_availability wa where wa.resource_id = r.id))
               or exists (
                 select 1 from public.resource_weekly_availability wa
                 where wa.resource_id = r.id
