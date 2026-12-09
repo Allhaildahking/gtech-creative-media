@@ -33,27 +33,34 @@ The local Supabase config enables anonymous sign-in. The booking page uses Supab
 
 These are static code observations, not proof of runtime correctness or a completed penetration test.
 
+## Verification status
+
+The merged main-branch CI run (run 372) passed TypeScript, ESLint, production build, and a clean local Supabase reset applying all 33 migrations in order. The workflow also stopped the local Supabase stack successfully.
+
+These automated checks do not replace end-to-end, authorization or production-environment testing.
+
+## Known product gaps before public launch
+
+- The booking form accepts preferred dates and time windows and performs a server-side resource preview on submission. It does not yet dynamically filter the date/time picker to show only available slots. The preview is advisory; the final atomic hold is authoritative.
+- Selected service/package lines currently apply to all event days in a multi-day request. Per-day service assignment is not yet modeled; Golden must review and adjust service coverage per day until that is implemented.
+- Debit-card checkout is not connected. Bank-transfer proof and cash workflows are implemented.
+- Full browser-based end-to-end tests, role-by-role RLS tests and production-like payment/notification tests remain launch gates.
+
 ## Verification still required
 
-The current-head CI run (run 372) passed all checks: TypeScript, ESLint, production build, and a clean local Supabase reset applying all 33 migrations in order. The workflow also stopped the local Supabase stack successfully.
-
-The following checks have **not** been represented as passing:
-
-1. Confirm the clean local Supabase reset applies all 30 migrations in order; migrations 001–029 passed in the last completed run, and migration 030 is awaiting the current-head run.
-2. TypeScript, ESLint, and production build against the current PR head.
-3. End-to-end guest booking, quote acceptance, 15-minute expiry, deposit verification, Golden approval, and competing-resource concurrency tests.
-4. RLS tests using anon, anonymous-auth, ordinary client, staff, finance, manager, and admin identities.
-5. Payment-proof ownership, duplicate submission, invoice overpayment, payment allocation and receipt consistency tests.
-6. Private delivery upload/download and unpaid-balance denial tests.
-7. Notification worker retry, duplicate delivery, and scheduled invocation tests.
-8. Mobile layout, accessibility, and browser smoke tests.
+1. End-to-end guest booking, quote acceptance, 15-minute expiry, deposit verification, Golden approval, and competing-resource concurrency tests.
+2. RLS tests using anonymous-auth, ordinary client, staff, finance, manager, and admin identities.
+3. Payment-proof ownership, duplicate submission, invoice overpayment, payment allocation and receipt consistency tests.
+4. Private delivery upload/download and unpaid-balance denial tests.
+5. Notification worker retry, duplicate delivery, waitlist recheck, and scheduled invocation tests.
+6. Mobile layout, accessibility, and browser smoke tests.
 
 ## Launch configuration still needed
 
-No production Supabase project, payment gateway, Resend domain, CRON schedule, or production hosting environment has been provisioned or verified in this repository audit. Do not accept real bookings or payments until those are configured and the checks above pass.
+No production Supabase project, payment gateway, Resend domain, scheduled worker secrets, or production hosting environment has been provisioned or verified. Do not accept real bookings or payments until those are configured and the checks above pass.
 
-GTECH must still supply/approve official contact details, domain, business registration/tax details, privacy notice and retention schedule. Tax collection must remain disabled until VAT status and applicable treatment are confirmed.
+GTECH must still supply/approve official logo and portfolio assets, contact details, domain, business registration/tax details, privacy notice and retention schedule. Tax collection must remain disabled until VAT status and applicable treatment are confirmed.
 
 ## Release gate
 
-Keep the pull request unmerged until clean migration application, automated checks, critical workflow tests, authorization/RLS tests, and a deploy preview have been verified. This audit records implementation progress and remaining verification; it is not a launch approval.
+Stage 1 code is merged to main, but this is not launch approval. Do not enable public bookings until the known product gaps are resolved or formally accepted, critical workflow and authorization tests pass, and a production-like deployment has been verified.
