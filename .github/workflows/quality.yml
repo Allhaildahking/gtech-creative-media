@@ -18,3 +18,18 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run build
+
+  database-migrations:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - name: Start local Supabase
+        run: supabase start
+      - name: Apply all migrations from a clean database
+        run: supabase db reset
+      - name: Stop local Supabase
+        if: always()
+        run: supabase stop
