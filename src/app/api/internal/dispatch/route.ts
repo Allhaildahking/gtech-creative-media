@@ -3,7 +3,10 @@ import {Resend} from "resend";
 import {createAdminClient} from "@/lib/supabase/admin";
 
 export const dynamic="force-dynamic";
-function escapeHtml(value:unknown){return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]??char));}
+function escapeHtml(value:unknown){
+ const entities:Record<string,string>={"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"};
+ return String(value??"").replace(/[&<>"']/g,char=>entities[char]??char);
+}
 function emailContent(template:string,payload:Record<string,unknown>){
  const title=String(payload.title??"An update from GTECH Creative Media");
  const message=String(payload.message??"There's an update to your GTECH project.");
