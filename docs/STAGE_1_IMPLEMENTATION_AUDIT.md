@@ -15,6 +15,7 @@ The local Supabase config enables anonymous sign-in. The booking page uses Supab
 ## Static review observations
 
 - The booking request flow accepts multiple service/package lines and multiple non-overlapping event-day windows, each with its own location and time range. It records an enquiry only; no slot is held until a quote is accepted.
+- Guest clients can secure persistent account access from the client dashboard by adding a password and confirming the booking email.
 - The portfolio library stores approved image/video records in a public media bucket, supports admin uploads with descriptive alt text, requires an active portfolio-purpose consent for client media, and serves only published records on the public gallery through short-lived signed URLs from a private bucket. A database trigger unpublishes client media when its consent is withdrawn; no permanent public object URL is exposed. The public gallery will remain empty until GTECH supplies approved assets.
 - The booking hold route authenticates the session, verifies project ownership and invoice/project association, and delegates resource allocation to a service-role-only database RPC.
 - The automatic hold RPC validates invoice association, requires confirmed event durations and service resource requirements, allocates staff/equipment inside a transaction, and relies on a GiST exclusion constraint to prevent overlapping active allocations.
