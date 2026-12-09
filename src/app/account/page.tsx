@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import PaymentProofForm from "./payment-proof-form";
 
 export default async function AccountPage() {
   const supabase = await createClient();
@@ -12,6 +13,11 @@ export default async function AccountPage() {
     .select("id, project_ref, title, status, created_at")
     .eq("client_id", user.id)
     .order("created_at", { ascending: false });
+
+  const projectIds = (projects ?? []).map(project => project.id);
+  const { data: invoices } = projectIds.length
+    ? await supabase.from("invoices").select("id,invoice_number,project_id,total_ngn,deposit_required_ngn,status,due_at").in("project_id",projectIds).order("created_at",{ascending:false})
+    : { data: [] };
 
   return <main className="shell" style={{ minHeight: "100vh", padding: "32px 0 80px" }}>
     <div className="container">
@@ -30,6 +36,15 @@ export default async function AccountPage() {
         </div>
         {!projects?.length ? <p style={{ color: "var(--muted)", paddingBlock: 26 }}>No projects yet. Start a conversation with the GTECH team to get things moving.</p> :
           <div style={{ display: "grid", gap: 10, marginTop: 22 }}>{projects.map(project => <article key={project.id} style={{ padding: 16, border: "1px solid var(--line)", borderRadius: 14, display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}><div><strong>{project.title}</strong><p style={{ color: "var(--muted)", fontSize: 12, margin: "6px 0 0" }}>{project.project_ref}</p></div><span className="gold" style={{ fontSize: 12 }}>{project.status.replaceAll("_", " ")}</span></article>)}</div>}
+      </section>
+      <section className="glass" style={{ borderRadius: 20, padding: 24, marginTop: 18 }}>
+        <h2 style={{ margin: 0 }}>Invoices & payments</h2>
+        {!invoices?.length ? <p style={{ color: "var(--muted)", paddingBlock: 18 }}>Your invoices will appear here when GTECH issues them.</p> :
+          <div style={{ display: "grid", gap: 14, marginTop: 18 }}>{invoices.map(invoice => <article key={invoice.id} style={{ padding: 16, border: "1px solid var(--line)", borderRadius: 14 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><strong>{invoice.invoice_number}</strong><span className="gold">{invoice.status}</span></div>
+            <p style={{ color: "var(--muted)", fontSize: 13, margin: "8px 0" }}>Total ₦{Number(invoice.total_ngn).toLocaleString("en-NG")} · Deposit ₦{Number(invoice.deposit_required_ngn).toLocaleString("en-NG")}</p>
+            {!["paid","void","draft"].includes(invoice.status) && <PaymentProofForm invoiceId={invoice.id}/>}
+          </article>)}</div>}
       </section>
     </div>
   </main>;
