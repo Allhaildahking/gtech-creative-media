@@ -218,15 +218,21 @@ create index booking_holds_expiry_idx on public.booking_holds(expires_at) where 
 create table public.resource_allocations (
   id uuid primary key default gen_random_uuid(),
   resource_id uuid not null references public.resources(id) on delete restrict,
-  event_segment_id uuid not null references public.event_segments(id) on delete cascade,
-  booking_request_id uuid not null references public.booking_requests(id) on delete cascade,
+  event_segment_id uuid references public.event_segments(id) on delete cascade,
+  booking_request_id uuid references public.booking_requests(id) on delete cascade,
   allocation_kind text not null default 'booking'
     check (allocation_kind in ('hold','booking','manual_block','maintenance')),
+  label text,
   starts_at timestamptz not null,
   ends_at timestamptz not null,
   released_at timestamptz,
   created_at timestamptz not null default now(),
   check (ends_at > starts_at),
+  check (
+    (allocation_kind in ('hold','booking') and event_segment_id is not null and booking_request_id is not null)
+    or
+    (allocation_kind in ('manual_block','maintenance') and event_segment_id is null and booking_request_id is null and label is not null)
+  ),
   constraint resource_allocations_no_overlap
     exclude using gist (
       resource_id with =,
@@ -235,19 +241,6 @@ create table public.resource_allocations (
 );
 create index resource_allocations_booking_idx on public.resource_allocations(booking_request_id) where released_at is null;
 create index resource_allocations_segment_idx on public.resource_allocations(event_segment_id);
-
-create table public.manual_blocks (
-  id uuid primary key default gen_random_uuid(),
-  resource_id uuid references public.resources(id) on delete cascade,
-  label text not null,
-  starts_at timestamptz not null,
-  ends_at timestamptz not null,
-  reason text,
-  created_by uuid references public.profiles(id) on delete set null,
-  created_at timestamptz not null default now(),
-  check (ends_at > starts_at)
-);
-create index manual_blocks_resource_time_idx on public.manual_blocks(resource_id, starts_at, ends_at);
 
 create table public.booking_events (
   id uuid primary key default gen_random_uuid(),
@@ -278,7 +271,6 @@ alter table public.event_segments enable row level security;
 alter table public.booking_requests enable row level security;
 alter table public.booking_holds enable row level security;
 alter table public.resource_allocations enable row level security;
-alter table public.manual_blocks enable row level security;
 alter table public.booking_events enable row level security;
 
 create policy "profiles_read_own" on public.profiles
@@ -335,5 +327,5 @@ create policy "clients_read_own_booking_events" on public.booking_events
     )
   );
 
--- Holds, allocations, manual blocks, staff and internal notes intentionally have
+-- Holds, allocations (including manual blocks), staff and internal notes intentionally have
 -- no client-facing policy. Access is added through audited server-side operations.
