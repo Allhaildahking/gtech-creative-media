@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { getManagementContext } from "@/lib/auth/management";
 import { createAdminClient } from "@/lib/supabase/admin";
-const schema=z.object({invoiceId:z.string().uuid(),amountNgn:z.number().finite().positive().max(100000000),provider:z.enum(["bank_transfer","cash"])}).strict();
+const schema=z.object({invoiceId:z.string().uuid(),amountNgn:z.number().finite().positive().max(100000000),provider:z.enum(["bank_transfer","cash"]),providerReference:z.string().trim().max(120).nullable().optional()}).strict();
 
 export async function POST(request:Request){
  const context=await getManagementContext();if(!context)return NextResponse.json({error:"Management access required."},{status:403});
@@ -15,10 +15,10 @@ export async function POST(request:Request){
  const paid=(allocations??[]).reduce((sum,row)=>sum+Number(row.amount_ngn),0);
  const remaining=Number(invoice.total_ngn)-paid;
  if(parsed.data.amountNgn>remaining+0.001)return NextResponse.json({error:"Payment exceeds the remaining invoice balance."},{status:409});
- const verified=parsed.data.provider==="cash";
+ const verified=true;
  const {data:payment,error}=await admin.from("payment_transactions").insert({
    project_id:invoice.project_id,invoice_id:invoice.id,provider:parsed.data.provider,
-   amount_ngn:parsed.data.amountNgn,status:verified?"succeeded":"pending",is_manual:true,
+   amount_ngn:parsed.data.amountNgn,provider_reference:parsed.data.providerReference||null,status:"succeeded",is_manual:true,
    verified_by:verified?context.user.id:null,verified_at:verified?new Date().toISOString():null,
    received_at:verified?new Date().toISOString():null,
  }).select("id").single();
@@ -30,7 +30,7 @@ export async function POST(request:Request){
    await updateDepositState(admin,invoice.id,context.user.id);
  }
  await admin.from("audit_log").insert({actor_id:context.user.id,action:"payment.manual_recorded",entity_type:"payment",entity_id:payment.id,after_data:{invoice_id:invoice.id,amount_ngn:parsed.data.amountNgn,provider:parsed.data.provider,status:verified?"succeeded":"pending"}});
- return NextResponse.json({ok:true,paymentId:payment.id,status:verified?"succeeded":"pending"});
+ return NextResponse.json({ok:true,paymentId:payment.id,status:"succeeded"});
 }
 
 async function updateDepositState(admin:ReturnType<typeof createAdminClient>,invoiceId:string,actorId:string){
