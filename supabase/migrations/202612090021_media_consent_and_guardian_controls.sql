@@ -4,7 +4,7 @@ alter table public.media_consents
   add column if not exists guardian_relationship text,
   add column if not exists guardian_confirmed boolean not null default false,
   add constraint media_consent_guardian_check check (
-    not subject_is_minor
+    not granted or not subject_is_minor
     or (guardian_confirmed and guardian_name is not null and guardian_relationship is not null)
   );
 
