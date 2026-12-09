@@ -7,6 +7,8 @@ const schema = z.object({
   packageId: z.string().uuid(),
   price: z.number().finite().min(0).max(100000000),
   isStartingPrice: z.boolean(),
+  inclusions: z.array(z.string().trim().min(1).max(120)).max(30).optional(),
+  isActive: z.boolean().optional(),
 }).strict();
 
 export async function PATCH(request: Request) {
@@ -26,7 +28,12 @@ export async function PATCH(request: Request) {
 
   const oldPrice = Number(current.price_ngn);
   const { error: updateError } = await admin.from("service_packages")
-    .update({ price_ngn: parsed.data.price, is_starting_price: parsed.data.isStartingPrice })
+    .update({
+      price_ngn: parsed.data.price,
+      is_starting_price: parsed.data.isStartingPrice,
+      ...(parsed.data.inclusions ? { inclusions: parsed.data.inclusions } : {}),
+      ...(typeof parsed.data.isActive === "boolean" ? { is_active: parsed.data.isActive } : {}),
+    })
     .eq("id", parsed.data.packageId);
   if (updateError) return NextResponse.json({ error: "Could not update package price." }, { status: 500 });
 
