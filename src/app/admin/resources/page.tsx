@@ -1,0 +1,13 @@
+import Link from "next/link";
+import {redirect} from "next/navigation";
+import {getAdminContext} from "@/lib/auth/management";
+import ResourceCreateForm from "./resource-create-form";
+export const dynamic="force-dynamic";
+export default async function ResourcesPage(){
+ const context=await getAdminContext();if(!context)redirect("/admin");
+ const [resources,staff]=await Promise.all([
+  context.supabase.from("resources").select("id,name,kind,description,is_active,resource_skills(skill)").order("kind").order("name"),
+  context.supabase.from("staff_profiles").select("user_id,title,is_active,profiles(full_name)").order("title")
+ ]);
+ return <main className="shell" style={{minHeight:"100vh",padding:"30px 0 80px"}}><div className="container"><Link href="/admin" className="gold">← Management</Link><h1 style={{fontSize:44,margin:"26px 0 8px"}}>Staff & resources</h1><p style={{color:"var(--muted)"}}>Only active, skilled resources can be recommended for booking assignments.</p><div style={{display:"grid",gridTemplateColumns:"minmax(0,1fr) minmax(280px,.8fr)",gap:18,marginTop:26,alignItems:"start"}}><section className="glass" style={{padding:22,borderRadius:18}}><h2 style={{marginTop:0}}>Resource register</h2>{!resources.data?.length?<p style={{color:"var(--muted)"}}>No resources added yet.</p>:resources.data.map(r=><article key={r.id} style={{padding:"14px 0",borderBottom:"1px solid var(--line)"}}><strong>{r.name}</strong><span className="gold" style={{fontSize:11,marginLeft:10}}>{r.kind}</span><p style={{color:"var(--muted)",fontSize:12,margin:"5px 0"}}>{r.description}</p><p style={{color:"var(--muted)",fontSize:11,margin:0}}>{(r.resource_skills??[]).map(x=>x.skill).join(" · ")||"No skills set"}</p></article>)}</section><ResourceCreateForm/></div><section className="glass" style={{padding:22,borderRadius:18,marginTop:18}}><h2 style={{marginTop:0}}>Staff directory</h2>{(staff.data??[]).map(s=><p key={s.user_id} style={{fontSize:13}}>{s.profiles?.full_name||"Staff"} · {s.title} · {s.is_active?"Active":"Inactive"}</p>)}</section></div></main>;
+}
