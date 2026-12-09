@@ -4,7 +4,7 @@ import {createAdminClient} from "@/lib/supabase/admin";
 import {createClient} from "@/lib/supabase/server";
 
 const schema=z.object({
- date:z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/),
+  date:z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
  durationMinutes:z.number().int().min(15).max(1440),
  items:z.array(z.object({
   serviceId:z.string().uuid(),
