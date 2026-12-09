@@ -1,9 +1,9 @@
 "use client";
-import {useState} from "react";
+import {useState,type FormEvent} from "react";
 
 export default function PortfolioUploadForm(){
  const [title,setTitle]=useState("");const [category,setCategory]=useState("Photography");const [description,setDescription]=useState("");const [altText,setAltText]=useState("");const [published,setPublished]=useState(false);const [file,setFile]=useState<File|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
- async function submit(event:React.FormEvent<HTMLFormElement>){
+ async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();if(!file)return;setBusy(true);setMessage("");
   try{
    const body=new FormData();body.set("title",title);body.set("category",category);body.set("description",description);body.set("altText",altText);body.set("isPublished",String(published));body.set("file",file);
