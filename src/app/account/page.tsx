@@ -35,7 +35,7 @@ export default async function AccountPage() {
           <h2 style={{ margin: 0 }}>Your projects</h2><span style={{ color: "var(--muted)", fontSize: 12 }}>{projects?.length ?? 0} total</span>
         </div>
         {!projects?.length ? <p style={{ color: "var(--muted)", paddingBlock: 26 }}>No projects yet. Start a conversation with the GTECH team to get things moving.</p> :
-          <div style={{ display: "grid", gap: 10, marginTop: 22 }}>{projects.map(project => <article key={project.id} style={{ padding: 16, border: "1px solid var(--line)", borderRadius: 14, display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}><div><strong>{project.title}</strong><p style={{ color: "var(--muted)", fontSize: 12, margin: "6px 0 0" }}>{project.project_ref}</p></div><span className="gold" style={{ fontSize: 12 }}>{project.status.replaceAll("_", " ")}</span></article>)}</div>}
+          <div style={{ display: "grid", gap: 10, marginTop: 22 }}>{projects.map(project => <Link href={"/account/projects/"+project.id} key={project.id} style={{ padding: 16, border: "1px solid var(--line)", borderRadius: 14, display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}><div><strong>{project.title}</strong><p style={{ color: "var(--muted)", fontSize: 12, margin: "6px 0 0" }}>{project.project_ref}</p></div><span className="gold" style={{ fontSize: 12 }}>{project.status.replaceAll("_", " ")} →</span></Link>)}</div>}
       </section>
       <section className="glass" style={{ borderRadius: 20, padding: 24, marginTop: 18 }}>
         <h2 style={{ margin: 0 }}>Invoices & payments</h2>
