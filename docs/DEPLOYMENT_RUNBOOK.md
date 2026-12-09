@@ -104,6 +104,14 @@ Do not open public bookings until these tests pass in a production-like environm
 - RLS checks for client, staff, finance, manager and admin roles.
 - Mobile browser checks on common Android devices and low-bandwidth connections.
 
-## 8. Current release boundary
+## 8. Known product gaps before public launch
+
+- The booking form now offers server-checked 30-minute start-time suggestions for a selected date. It checks configured staff/equipment, weekly availability, existing allocations, manual blocks and approved leave. Suggestions are advisory; the final 15-minute hold rechecks resources atomically. If no online slot is available, clients can still submit a preferred time for manual review.
+- Selected service/package lines currently apply to all event days in a multi-day request. Per-day service assignment is not yet modeled; Golden must review and adjust service coverage per day in the quote and schedule.
+- Debit-card checkout is not connected. Bank-transfer proof and cash workflows are implemented.
+- CI verifies typecheck, lint, production build and a clean migration reset. Full browser-based end-to-end tests, role-by-role RLS tests and production-like payment/notification tests remain launch gates.
+- Production Supabase, hosting, Resend, domain, scheduled worker secrets and payment provider accounts have not been provisioned.
+
+## 9. Current release boundary
 
 Priority 1 is the public business platform and core studio operations. Advanced finance, full equipment maintenance UI, payroll/commissions, promotions/loyalty, advanced analytics and WhatsApp automation remain Priority 2. The creative community remains Stage 2.
