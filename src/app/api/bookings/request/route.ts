@@ -95,9 +95,10 @@ export async function POST(request:Request){
  const {data:availability,error:availabilityError}=await admin.rpc("preview_booking_availability",{p_client_id:user.id,p_project_id:projectId});
  const availabilityConfirmed=!availabilityError&&availability?.available===true;
  const daySummary=eventDays.map((day,index)=>"Day "+(index+1)+": "+day.startsAt.toLocaleString("en-NG",{timeZone:"Africa/Lagos"})+" at "+day.location).join("; ");
+ const {error:waitlistError}=availabilityConfirmed?{error:null}:await admin.from("booking_waitlist").insert({booking_request_id:booking.id,project_id:projectId});
  const message=availabilityConfirmed
   ? "Your request "+projectRef+" has been received. The requested windows currently appear to have the required resources; GTECH will still confirm the quote and final schedule. No date is reserved and no payment is requested yet."
-  : "Your request "+projectRef+" has been received for manual scheduling review. The requested resources are not currently confirmed, so GTECH will review the dates and contact you with availability or alternatives. No date is reserved and no payment is requested yet.";
+  : "Your request "+projectRef+" has been received for manual scheduling review. The requested resources are not currently confirmed, so GTECH will review the dates and contact you with availability or alternatives. "+(waitlistError?"Automatic waitlist registration is pending manual follow-up. ":"Your request has also been added to the availability waitlist. ")+"No date is reserved and no payment is requested yet.";
  await admin.from("notification_outbox").insert([
   {recipient_email:input.email.toLowerCase(),recipient_user_id:user.id,template_key:"booking_request_received",payload:{title:"GTECH received your booking request",message}},
   ...(process.env.GTECH_ADMIN_EMAIL?[{recipient_email:process.env.GTECH_ADMIN_EMAIL,template_key:"booking_request_admin",payload:{title:"New booking request",message:input.fullName+" requested "+serviceNames.join(", ")+". "+daySummary+". Project "+projectRef+"."}}]:[]),
