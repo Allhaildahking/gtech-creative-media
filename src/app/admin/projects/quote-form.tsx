@@ -3,7 +3,7 @@ import {useState} from "react";
 type Line={description:string;quantity:string;unitPriceNgn:string};
 export default function QuoteForm({projectId}:{projectId:string}){
  const [lines,setLines]=useState<Line[]>([{description:"Creative service",quantity:"1",unitPriceNgn:""}]);
- const [discount,setDiscount]=useState("0");const [tax,setTax]=useState("0");const [deposit,setDeposit]=useState("60");const [terms,setTerms]=useState("A 60% deposit is required to confirm the booking. Final media is released after the full balance is paid.");const [expiry,setExpiry]=useState("7");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
+ const [discount,setDiscount]=useState("0");const [tax,setTax]=useState("0");const [deposit,setDeposit]=useState("60");const [terms,setTerms]=useState("A deposit of the stated percentage is required to confirm the booking. Final media is released after the full balance is paid.");const [expiry,setExpiry]=useState("7");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
  const total=lines.reduce((sum,line)=>sum+Math.max(0,Number(line.quantity)||0)*Math.max(0,Number(line.unitPriceNgn)||0),0)-Math.max(0,Number(discount)||0)+Math.max(0,Number(tax)||0);
  function update(index:number,key:keyof Line,value:string){setLines(old=>old.map((line,i)=>i===index?{...line,[key]:value}:line));}
  async function submit(){
