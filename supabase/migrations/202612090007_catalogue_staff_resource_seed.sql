@@ -178,7 +178,7 @@ begin
 
   if new.status = 'approved' and v_resource_id is not null then
     insert into public.resource_availability_exceptions(
-      resource_id, starts_at, ends_at, exception_type, reason, reviewed_by, source_leave_request_id
+      resource_id, starts_at, ends_at, exception_type, reason, created_by, source_leave_request_id
     ) values (
       v_resource_id, new.starts_at, new.ends_at, 'unavailable',
       coalesce(new.reason,'Approved staff leave'), new.reviewed_by, new.id
@@ -187,7 +187,7 @@ begin
       set starts_at = excluded.starts_at,
           ends_at = excluded.ends_at,
           reason = excluded.reason,
-          created_by = excluded.reviewed_by;
+          created_by = excluded.created_by;
   else
     delete from public.resource_availability_exceptions
     where source_leave_request_id = new.id;
