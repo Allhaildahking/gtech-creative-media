@@ -3,13 +3,17 @@ import { redirect } from "next/navigation";
 import { getAdminContext } from "@/lib/auth/management";
 import ServicePriceForm from "./service-price-form";
 import ServiceDurationForm from "./service-duration-form";
+import RequirementForm from "./requirement-form";
 
 export const dynamic = "force-dynamic";
 
 export default async function ServicesAdminPage() {
   const context = await getAdminContext();
   if (!context) redirect("/admin");
-  const { data: services } = await context.supabase.from("services").select("id,name,slug,starting_price_ngn,is_published,default_duration_minutes,duration_is_configured,service_packages(id,name,price_ngn,is_starting_price,is_active)").order("name");
+  const [{ data: services },{data:requirements}] = await Promise.all([
+    context.supabase.from("services").select("id,name,slug,starting_price_ngn,is_published,default_duration_minutes,duration_is_configured,service_packages(id,name,price_ngn,is_starting_price,is_active)").order("name"),
+    context.supabase.from("service_resource_requirements").select("id,service_id,resource_kind,skill,quantity,is_required")
+  ]);
   return <main className="shell" style={{minHeight:"100vh",padding:"30px 0 80px"}}><div className="container">
     <Link href="/admin" className="gold" style={{fontSize:12}}>← Management</Link>
     <h1 style={{fontSize:44,margin:"26px 0 8px"}}>Services & pricing</h1>
