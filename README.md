@@ -1,90 +1,80 @@
 # GTECH Creative Media Platform
 
-A digital home and operating platform for GTECH Creative Media.
+A digital home and business operating platform for GTECH Creative Media. The full creative community remains a Stage 2 feature; Stage 1 focuses on the public brand, client workflows, bookings, finance, projects and day-to-day studio operations.
 
-The goal is to bring GTECH's public brand presence, creative work, and client operations into one connected platform, with the creative community planned for Stage 2.
+## Product scope
 
-## Product vision
-
-This is **more than a photography website**. The platform is intended to support:
-
-- **Discover GTECH** — introduce the brand, services, team, projects, and announcements.
-- **Explore creative work** — browse photography, videography, cinematography, event coverage, content creation, and graphic design.
-- **Work with GTECH** — enquire, request bookings, track booking and payment status, and access delivered media.
-- **Manage the business** — organise clients, bookings, packages, payments, content, and day-to-day operations.
-- **Future community (Stage 2)** — help photographers, models, videographers, designers, creators, and brands discover one another and collaborate after the core business platform launches.
-
-## Product areas
-
-The planned product has three connected areas:
-
-1. **Public experience** — brand discovery, services, portfolio, packages, enquiries, bookings, and updates.
-2. **Client experience** — client accounts, private media galleries, booking/payment history, and project updates.
-3. **GTECH Studio** — administration for bookings, clients, payments, services, media, staff, and business operations. Community moderation is planned for Stage 2.
+- **Public experience:** brand discovery, service catalogue, package pricing, enquiries and booking requests.
+- **Client experience:** account/guest booking, quotes, invoices, payment evidence, project progress, consent, reviews and private delivery access.
+- **GTECH Studio:** management of enquiries, bookings, quotes, payments, projects, staff tasks, resource availability, service catalogue, complaints and basic expenses.
+- **Stage 2:** creative profiles, social feed, likes, comments, discovery, collaboration and community moderation.
 
 ## Approved visual direction
 
-GTECH selected a cinematic dark visual concept: near-black foundations, dramatic red lighting, gold/yellow highlights and calls to action, white typography, glass-style surfaces, and large photography-led compositions.
+Cinematic dark foundations, white typography, restrained gold/yellow highlights, sparing red lighting accents, and photography-led layouts. Mobile-first responsive design; avoid clutter and generic template styling.
 
-The approved mockup guides the visual language. Responsive layouts and detailed design tokens still need to be worked out before implementation.
+## Current implementation status
 
-## Development approach
+The `feat/stage-1-foundation` branch contains the first broad Stage 1 implementation, not just a scaffold:
 
-Work will be delivered in stages, prioritising the core business workflow before expanding the community features. See [the product brief](docs/PRODUCT_BRIEF.md) and [the roadmap](docs/ROADMAP.md).
+- Next.js 15 App Router, React 19 and TypeScript.
+- Supabase SSR authentication, including anonymous sign-in for guest booking.
+- Public home, services, contact, booking, registration, login, privacy and terms pages.
+- Client account and project views.
+- Management screens for bookings, enquiries, projects, finance, resources, services and support.
+- Staff task and leave views.
+- API routes for booking requests/holds, quote acceptance, payments/proofs, receipts, projects, services, resource management, client requests, complaints, reviews, deliveries and staff operations.
+- 23 SQL migrations for the domain schema, RLS, scheduling, resource allocation, quotes/invoices, payment ledger, receipts, notifications, private media, consent and expense tracking.
+- Private storage buckets and signed delivery access.
+- Database-backed notification outbox and scheduled dispatch endpoint.
+- GitHub Actions workflow for typecheck, lint and production build.
 
-## Current status
+This inventory describes committed code. It does **not** mean all workflows have passed integration tests or are ready for production.
 
-**Business discovery and architecture documented; implementation has not started.** Golden has completed the 85-question management requirements response. The initial release prioritises the public website, resource-aware bookings, payments, client experience, projects, admin operations, basic staff management, email, portfolio, and reviews. Advanced operations are phased into Priority 2; the full creative community is Stage 2.
+## Technical documentation
 
-## Repository principles
+- [Product brief](docs/PRODUCT_BRIEF.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Architecture](docs/ARCHITECTURE.md)
+- [Technical blueprint](docs/TECHNICAL_BLUEPRINT.md)
+- [Database design](docs/DATABASE_DESIGN.md)
+- [Stage 1 requirements audit](docs/STAGE_1_AUDIT.md)
+- [Stage 1 implementation audit](docs/STAGE_1_IMPLEMENTATION_AUDIT.md)
 
-- Build real, usable workflows rather than static UI demonstrations.
-- Design mobile-first, with responsive desktop experiences.
-- Keep performance, accessibility, privacy, and security in scope from the start.
-- Keep business-critical features independent of the Stage 2 creative community.
-- Document important product and technical decisions as they are made.
+## Local development
 
-## Ownership and collaboration
+Requirements: Node.js 20.9+, npm, Docker, and the Supabase CLI.
 
-This repository is maintained by the project team for GTECH Creative Media. Product decisions should be validated with GTECH before they become implementation requirements.
+1. Install dependencies: `npm install`.
+2. Copy `.env.example` to `.env.local` and configure the local Supabase URL and anon key.
+3. Start local Supabase: `npx supabase start`.
+4. Apply migrations and seed the local database: `npx supabase db reset`.
+5. Start Next.js: `npm run dev`.
 
+Quality commands:
 
-## Release scope
+- `npm run typecheck`
+- `npm run lint`
+- `npm run build`
 
-- **Priority 1 launch:** public website, editable services/pricing, portfolio, live resource-aware booking and Golden approval, deposit/payment/invoice/receipt workflows, client accounts, project tracking, admin dashboard, basic staff management, email, reviews/testimonials.
-- **Priority 2:** advanced finance, equipment inventory/maintenance UI, payroll/commissions, loyalty/promotions, analytics, WhatsApp automation, advanced gallery and client communication, gateway refunds where supported.
-- **Stage 2:** creative profiles, social feed, likes, comments, discovery, collaboration, and moderation.
+The current quality workflow runs those three commands in GitHub Actions. A green run must be confirmed on the current PR head before merge.
 
-See [the final product requirements](docs/PRODUCT_BRIEF.md), [architecture](docs/ARCHITECTURE.md), [Stage 1 audit](docs/STAGE_1_AUDIT.md), and [roadmap](docs/ROADMAP.md). Official contact details, domain, business registration/tax status, and privacy approval remain launch inputs to be supplied by GTECH.
+## Security and production readiness
 
+- Never expose `SUPABASE_SERVICE_ROLE_KEY`, payment secrets, Resend keys or `CRON_SECRET` to browser code.
+- Privileged mutations must remain behind authenticated server routes and service-role-only database functions.
+- Keep payment proof uploads and client deliveries in private storage.
+- Verify all migrations against a clean local database and test RLS with each role before deployment.
+- Configure a reliable scheduled invocation for `/api/internal/dispatch` with `Authorization: Bearer <CRON_SECRET>`; do not rely on an in-process timer.
+- Do not accept live bookings or payments until production database, hosting, email domain, payment provider, backups, monitoring and security tests are configured.
 
-## Technical planning
+## Launch inputs
 
-- [Technical blueprint](docs/TECHNICAL_BLUEPRINT.md) — proposed application architecture, booking engine, integrations, security and build sequence.
-- [Database design plan](docs/DATABASE_DESIGN.md) — logical data model, relationships, scheduling constraints, payment ledger and RLS design.
+GTECH still needs to provide/approve official phone and WhatsApp number, business email, domain, registration details, VAT/tax status, privacy notice and retention schedule. Tax calculations must not be enabled until the business's tax status and treatment are confirmed.
 
-These are planning documents, not applied migrations or provisioned infrastructure.
+## Release priorities
 
+- **Priority 1:** public website, editable services/prices, portfolio, live resource-aware booking, Golden approval, 60% deposit and balance tracking, invoices/receipts, client accounts, project tracking, admin dashboard, basic staff management, email and reviews.
+- **Priority 2:** advanced finance, full equipment inventory/maintenance UI, payroll/commissions, promotions/loyalty, advanced analytics, WhatsApp automation and advanced gallery/client communication.
+- **Stage 2:** the full creative community.
 
-## Application foundation
-
-The `feat/stage-1-foundation` branch contains the first application scaffold:
-
-- Next.js App Router + TypeScript.
-- Initial dark, cinematic responsive public landing page.
-- Supabase browser/server SSR clients and session-refresh middleware.
-- Supabase local project configuration.
-- Initial PostgreSQL migration for profiles, service catalogue, projects, event segments, booking requests, holds, staff/equipment resources, resource allocations, and booking event history.
-- Row-level security enabled with narrowly scoped initial public/client read policies.
-- PostgreSQL GiST exclusion constraint to prevent overlapping active allocations for the same resource.
-
-### Local setup
-
-1. Install Node.js 20.9 or later.
-2. Run `npm install`.
-3. Copy `.env.example` to `.env.local` and add the Supabase project URL and anon/publishable key.
-4. Run `npx supabase start` after installing the Supabase CLI.
-5. Apply local migrations with `npx supabase db reset`.
-6. Run `npm run dev`.
-
-The migration is a development baseline and has not yet been applied to a live database. Before launch, add and test the trusted staff/admin authorization layer, atomic booking/hold RPCs, payment ledger/webhooks, operational screens, and private media access. Do not expose service-role credentials to the browser.
