@@ -1,0 +1,7 @@
+"use client";
+import { FormEvent,useState } from "react";
+export default function PaymentProofForm({invoiceId}:{invoiceId:string}){
+ const [amount,setAmount]=useState("");const [file,setFile]=useState<File|null>(null);const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
+ async function submit(e:FormEvent){e.preventDefault();if(!file)return;setBusy(true);setMessage("");try{const form=new FormData();form.set("invoiceId",invoiceId);form.set("amountNgn",amount);form.set("proof",file);const r=await fetch("/api/payments/proof",{method:"POST",body:form});const d=await r.json();if(!r.ok)throw new Error(d.error||"Upload failed.");setMessage(d.message);setAmount("");setFile(null);(e.currentTarget as HTMLFormElement).reset();}catch(err){setMessage(err instanceof Error?err.message:"Upload failed.");}finally{setBusy(false);}}
+ return <form onSubmit={submit} style={{display:"grid",gap:9,marginTop:14}}><label className="form-label">Transfer amount (₦)<input className="field" type="number" min="1" step="0.01" required value={amount} onChange={e=>setAmount(e.target.value)}/></label><label className="form-label">Transfer proof (JPG, PNG or PDF, max 15 MB)<input className="field" type="file" accept="image/jpeg,image/png,application/pdf" required onChange={e=>setFile(e.target.files?.[0]??null)}/></label><button className="quiet" disabled={busy||!file} type="submit">{busy?"Uploading…":"Submit transfer proof"}</button>{message&&<p role="status" style={{fontSize:12,color:"var(--gold)"}}>{message}</p>}</form>;
+}

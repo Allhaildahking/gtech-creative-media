@@ -1,0 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+:root{color-scheme:dark;--bg:#08090b;--text:#f4f1e9;--muted:#a4a19a;--gold:#c9a45c;--line:rgba(255,255,255,.1)}
+*{box-sizing:border-box}html{background:var(--bg);scroll-behavior:smooth}body{margin:0;color:var(--text);background:var(--bg);font-family:'DM Sans',sans-serif}a{color:inherit;text-decoration:none}::selection{background:rgba(201,164,92,.32);color:white}.shell{min-height:100vh;overflow:hidden;background:radial-gradient(ellipse at 80% 8%,rgba(120,78,34,.17),transparent 36%),radial-gradient(ellipse at 12% 45%,rgba(110,24,24,.11),transparent 35%),var(--bg)}.glass{background:rgba(18,19,22,.72);border:1px solid var(--line);box-shadow:0 18px 70px rgba(0,0,0,.26);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px)}.gold{color:var(--gold)}.container{width:min(1160px,calc(100% - 40px));margin-inline:auto}
+
+@media (max-width: 700px) {
+  .container { width: min(100% - 28px, 1160px); }
+  header nav { flex-wrap: wrap; gap: 14px; }
+  header nav > div { width: 100%; overflow-x: auto; padding-bottom: 4px; }
+  main section.container:first-of-type { min-height: 700px !important; }
+  main section.container:first-of-type > div[aria-hidden="true"] { opacity: .35; width: 58% !important; right: -12% !important; top: 36% !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}
+
+.field{width:100%;margin-top:7px;border:1px solid var(--line);border-radius:10px;background:rgba(255,255,255,.045);color:var(--text);padding:13px 14px;font:inherit;outline:none}
+.field:focus{border-color:rgba(201,164,92,.8);box-shadow:0 0 0 3px rgba(201,164,92,.12)}
+.form-label{display:grid;gap:5px;font-size:13px}
+.primary{border:0;border-radius:10px;padding:14px 18px;background:var(--gold);color:#17130c;font:inherit;font-weight:700;cursor:pointer}
+.primary:disabled{opacity:.55;cursor:wait}
+.quiet{border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:transparent;color:var(--text);font:inherit;cursor:pointer}

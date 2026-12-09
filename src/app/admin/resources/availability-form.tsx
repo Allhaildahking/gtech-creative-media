@@ -1,0 +1,8 @@
+"use client";
+import {FormEvent,useState} from "react";
+const days=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+export default function AvailabilityForm({resourceId}:{resourceId:string}){
+ const [day,setDay]=useState("1");const [start,setStart]=useState("09:00");const [end,setEnd]=useState("17:00");const [busy,setBusy]=useState(false);const [message,setMessage]=useState("");
+ async function save(e:FormEvent){e.preventDefault();setBusy(true);setMessage("");try{const r=await fetch("/api/admin/resources/availability",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({resourceId,dayOfWeek:Number(day),startsAt:start,endsAt:end})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Could not save.");setMessage("Availability saved");window.location.reload();}catch(e){setMessage(e instanceof Error?e.message:"Could not save.");}finally{setBusy(false);}}
+ return <form onSubmit={save} style={{display:"flex",gap:8,alignItems:"end",flexWrap:"wrap",marginTop:12}}><label className="form-label">Day<select className="field" value={day} onChange={e=>setDay(e.target.value)}>{days.map((d,i)=><option key={d} value={i}>{d}</option>)}</select></label><label className="form-label">From<input className="field" type="time" value={start} onChange={e=>setStart(e.target.value)} required/></label><label className="form-label">To<input className="field" type="time" value={end} onChange={e=>setEnd(e.target.value)} required/></label><button className="quiet" disabled={busy}>{busy?"Saving…":"Add hours"}</button>{message&&<span style={{fontSize:11,color:"var(--gold)"}}>{message}</span>}</form>;
+}
