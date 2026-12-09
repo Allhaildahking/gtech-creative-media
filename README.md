@@ -64,3 +64,27 @@ See [the final product requirements](docs/PRODUCT_BRIEF.md), [architecture](docs
 - [Database design plan](docs/DATABASE_DESIGN.md) — logical data model, relationships, scheduling constraints, payment ledger and RLS design.
 
 These are planning documents, not applied migrations or provisioned infrastructure.
+
+
+## Application foundation
+
+The `feat/stage-1-foundation` branch contains the first application scaffold:
+
+- Next.js App Router + TypeScript.
+- Initial dark, cinematic responsive public landing page.
+- Supabase browser/server SSR clients and session-refresh middleware.
+- Supabase local project configuration.
+- Initial PostgreSQL migration for profiles, service catalogue, projects, event segments, booking requests, holds, staff/equipment resources, resource allocations, and booking event history.
+- Row-level security enabled with narrowly scoped initial public/client read policies.
+- PostgreSQL GiST exclusion constraint to prevent overlapping active allocations for the same resource.
+
+### Local setup
+
+1. Install Node.js 20.9 or later.
+2. Run `npm install`.
+3. Copy `.env.example` to `.env.local` and add the Supabase project URL and anon/publishable key.
+4. Run `npx supabase start` after installing the Supabase CLI.
+5. Apply local migrations with `npx supabase db reset`.
+6. Run `npm run dev`.
+
+The migration is a development baseline and has not yet been applied to a live database. Before launch, add and test the trusted staff/admin authorization layer, atomic booking/hold RPCs, payment ledger/webhooks, operational screens, and private media access. Do not expose service-role credentials to the browser.
