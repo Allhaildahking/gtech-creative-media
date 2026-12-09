@@ -45,6 +45,10 @@ export async function POST(request:Request){
       message:"Requested date: "+start.toISOString()+". Location: "+input.location+". "+input.notes,
       preferred_date:start.toISOString().slice(0,10),source:"duration_review",
     });
+    await admin.from("notification_outbox").insert([
+      {recipient_email:input.email.toLowerCase(),template_key:"booking_manual_review",payload:{title:"GTECH is reviewing your date",message:"Your request reference is "+reference+". We will confirm coverage duration and availability before asking for payment."}},
+      ...(process.env.GTECH_ADMIN_EMAIL?[{recipient_email:process.env.GTECH_ADMIN_EMAIL,template_key:"booking_manual_review_admin",payload:{title:"Booking needs manual review",message:input.fullName+" requested "+service.name+" on "+start.toISOString()+". Reference: "+reference+"."}}]:[]),
+    ]);
     return NextResponse.json({status:"manual_review",reference,message:"Your request has been sent to GTECH. The team will confirm the correct coverage duration and availability before taking payment. No date is reserved yet."},{status:202});
   }
 
@@ -97,6 +101,10 @@ export async function POST(request:Request){
       message:"Requested date: "+start.toISOString()+". Location: "+input.location+". "+input.notes,
       preferred_date:start.toISOString().slice(0,10),source:"booking_fallback",
     });
+    await admin.from("notification_outbox").insert([
+      {recipient_email:input.email.toLowerCase(),template_key:"booking_manual_review",payload:{title:"GTECH is checking your requested date",message:"Your request reference is "+reference+". No payment was taken and the date is not reserved."}},
+      ...(process.env.GTECH_ADMIN_EMAIL?[{recipient_email:process.env.GTECH_ADMIN_EMAIL,template_key:"booking_manual_review_admin",payload:{title:"Booking needs manual availability review",message:input.fullName+" requested "+service.name+" on "+start.toISOString()+". Reference: "+reference+"."}}]:[]),
+    ]);
     await admin.from("invoices").delete().eq("id",invoiceId);
     await admin.from("projects").delete().eq("id",projectId);
     return NextResponse.json({
@@ -106,6 +114,10 @@ export async function POST(request:Request){
   }
 
   const booking=Array.isArray(hold)?hold[0]:hold;
+  await admin.from("notification_outbox").insert([
+    {recipient_email:input.email.toLowerCase(),template_key:"booking_hold_created",payload:{title:"Your GTECH booking hold is active",message:"Project "+projectRef+". Submit the 60% deposit proof before "+new Date(booking?.hold_expires_at).toLocaleString("en-NG",{timeZone:"Africa/Lagos"})+". This is not yet a confirmed booking."}},
+    ...(process.env.GTECH_ADMIN_EMAIL?[{recipient_email:process.env.GTECH_ADMIN_EMAIL,template_key:"booking_hold_admin",payload:{title:"New booking hold",message:input.fullName+" · "+service.name+" · "+projectRef+". Review and approve after deposit verification."}}]:[]),
+  ]);
   return NextResponse.json({
     status:"slot_held",projectId,projectRef,invoiceId,bookingRequestId:booking?.booking_request_id,
     expiresAt:booking?.hold_expires_at,depositRequiredNgn:deposit,totalNgn:price,
