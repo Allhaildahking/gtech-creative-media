@@ -18,9 +18,13 @@ create policy "clients_read_own_paid_deliveries" on public.project_deliveries
       select 1 from public.projects p
       where p.id = project_id and p.client_id = (select auth.uid())
     )
+    and exists (
+      select 1 from public.invoices paid_invoice
+      where paid_invoice.project_id = project_deliveries.project_id and paid_invoice.status = 'paid'
+    )
     and not exists (
       select 1 from public.invoices i
-      where i.project_id = project_id and i.status not in ('paid','void')
+      where i.project_id = project_deliveries.project_id and i.status not in ('paid','void')
     )
   );
 
@@ -48,6 +52,10 @@ create policy "clients_read_own_paid_delivery_objects"
         and p.client_id = (select auth.uid())
         and d.download_enabled
         and (d.expires_at is null or d.expires_at > now())
+        and exists (
+          select 1 from public.invoices paid_invoice
+          where paid_invoice.project_id = p.id and paid_invoice.status = 'paid'
+        )
         and not exists (
           select 1 from public.invoices i
           where i.project_id = p.id and i.status not in ('paid','void')
