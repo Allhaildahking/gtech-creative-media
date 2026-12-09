@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {z} from "zod";
 import {getAdminContext} from "@/lib/auth/management";
 import {createAdminClient} from "@/lib/supabase/admin";
+import type {User} from "@supabase/supabase-js";
 const staffSchema=z.object({kind:z.literal("staff"),name:z.string().trim().min(2).max(100),email:z.string().trim().email(),phone:z.string().trim().min(7).max(24),title:z.string().trim().min(2).max(100),skills:z.array(z.string().trim().min(2).max(60)).min(1).max(20),bio:z.string().max(1000).default("")}).strict();
 const equipmentSchema=z.object({kind:z.literal("equipment"),name:z.string().trim().min(2).max(100),description:z.string().max(1000).default(""),skills:z.array(z.string().trim().min(2).max(60)).max(20).default([])}).strict();
 export async function POST(request:Request){
@@ -20,7 +21,7 @@ export async function POST(request:Request){
  }
 
  const email=parsed.data.email.toLowerCase();
- let invitedUser:any=null;
+ let invitedUser:User|null=null;
  const {data:list}=await admin.auth.admin.listUsers({page:1,perPage:1000});
  invitedUser=list.users.find(u=>u.email?.toLowerCase()===email)??null;
  if(!invitedUser){
