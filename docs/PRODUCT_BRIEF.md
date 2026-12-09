@@ -269,7 +269,7 @@ Golden's completed **Stage 1 — Business Requirements Questionnaire** is the au
 ### Booking capacity and scheduling
 
 - Multiple bookings may occur on the same Africa/Lagos business date when service schedules, time slots, staff, equipment, and administrator-defined availability permit.
-- Multi-day events reserve every date from the event start date through its end date. Capture start date, end date, and event duration.
+- Multi-day events reserve only the agreed event time windows on each date, not automatically the full day. Capture a separate schedule for each event day, including date, location, services, and expected time window. Golden may manually block an entire day when required.
 - Clients may combine multiple available services in one booking.
 - Clients select a preferred date and available time slot; GTECH reviews and confirms the final schedule.
 - Provide a waitlist/date-request flow for fully booked dates.
@@ -286,7 +286,7 @@ Golden's completed **Stage 1 — Business Requirements Questionnaire** is the au
 
 ### Services, packages, revisions, and media conditions
 
-- Standard birthday photography starting packages: Basic ₦20,000; Standard ₦30,000; Premium ₦40,000; Elite ₦55,000. The detailed inclusions are recorded in the business questionnaire and must be entered into the editable service catalogue. These are starting prices; Golden can edit prices, inclusions, and availability.
+- Birthday and celebration photography starting packages (latest management-approved schedule): Basic ₦15,000; Standard ₦25,000; Premium ₦35,000; Elite ₦50,000. These supersede the earlier indicative birthday prices. Golden can edit prices, inclusions, availability, and package details in the admin dashboard.
 - Golden can create personalised quotations and packages for weddings, birthdays, corporate events, brand shoots, outdoor sessions, and other projects, including custom services, deliverables, prices, and payment arrangements. Preserve a price/terms snapshot when the client accepts.
 - Only one promotional discount applies by default; Golden can explicitly override this. Promo codes support configurable per-client reuse, overall usage limits, package/service restrictions, discounts, and free extras.
 - Clients can request revisions per individual media item or submit general project feedback. Basic and Standard include one revision round; Premium and Elite include two. Included revisions cover reasonable adjustments within the original agreement, not entirely new edits or out-of-scope changes. Golden sets additional revision fees and communicates them before approval/payment.
@@ -324,3 +324,103 @@ Golden's completed **Stage 1 — Business Requirements Questionnaire** is the au
 ### Release-scope decision — confirmed
 
 The user has explicitly approved keeping the full creative community in **Stage 2**. Do not build or include a community feed, creative social profiles, likes, comments, or community collaboration features in the Stage 1 release. Keep only Stage 1 reviews and testimonials.
+
+
+## 10. Final management requirements — 9 December 2026
+
+Golden's completed **85-question Final Outstanding Business Requirements** and final management confirmation are the current authoritative business baseline. These responses supersede earlier questionnaire assumptions and draft prices wherever they differ. The separate user-approved release decision remains authoritative: the full creative community is Stage 2, even though Golden's proposed Priority 1 list mentions a community section.
+
+### Service catalogue and approved starting prices
+
+All catalogue content, prices, packages, add-ons, taxes, availability, and policies must be editable by authorised administrators without redevelopment wherever practical. Golden is the final approver of custom quotations.
+
+| Service | Starting packages / prices |
+|---|---|
+| Weddings | Basic ₦250,000; Standard ₦350,000; Premium ₦480,000; Elite ₦650,000+ |
+| Birthdays and celebrations | Basic ₦15,000; Standard ₦25,000; Premium ₦35,000; Elite ₦50,000 |
+| Corporate events | Basic ₦100,000; Standard ₦180,000; Premium ₦300,000; Elite ₦450,000+ |
+| Brand/product photography | Basic ₦30,000; Standard ₦50,000; Premium ₦85,000; Elite ₦150,000+ |
+| Outdoor photography | Basic ₦20,000; Standard ₦30,000; Premium ₦45,000; Elite ₦65,000+ |
+| Videography/cinematography | Basic ₦40,000; Standard ₦75,000; Premium ₦120,000; Elite ₦200,000+ |
+| Content creation | Basic ₦30,000; Standard ₦60,000; Premium ₦100,000; Elite ₦180,000+ |
+| Graphic design | Basic flyer ₦5,000; premium flyer ₦10,000; social bundle ₦25,000; brand identity ₦50,000; complete branding ₦100,000+ |
+
+Prices are starting points, not fixed final quotations. Final price may depend on location/travel, duration, event size, equipment, team size, product quantity, styling, creative direction, deliverables, and complexity. Catalogue supports add-ons such as extra edited images, outfits/setups, shooting hours, highlight videos, reels, raw files where agreed, extra locations, prints/albums, and express delivery. Physical products are also supported as optional paid extras. Service/package activation, deactivation, hiding, and editing must not require deletion.
+
+### Booking and scheduling — confirmed business rules
+
+- Client-facing availability is live and shows only slots that pass availability checks.
+- Every booking remains subject to Golden's administrative approval before it becomes officially confirmed, including where payment has been received. Golden can approve, reject, or adjust bookings and override recommendations.
+- Clients may edit preferred date/time while a booking is pending. When GTECH proposes an alternative slot, the client has 24 hours to accept; Golden can extend that deadline.
+- If a client does not respond to confirmation requests, send reminders. After 48 hours without a response, the pending booking may expire/cancel automatically; Golden can extend the response period.
+- Multi-service requests for the same event are grouped into one project, booking reference, combined quotation, and invoice, while retaining visible itemised service costs.
+- Multi-day bookings reserve specific agreed event time windows per day, not full days by default. Clients supply each day's date, location, requested services, and expected time window. Golden may block whole days manually.
+- Golden sets default service durations. The system may estimate duration from service, package, and event details; Golden can adjust the final duration for each booking.
+- Preparation, teardown, and travel buffers are configurable per service.
+- System recommends qualified staff based on skills, availability, and workload; Golden approves assignments. It checks equipment availability and suggests suitable equipment; Golden approves equipment assignments.
+- Resource conflict checks must include time overlap, staff, equipment, service combinations, workload/capacity, buffers, and administrator blocks. Holds and confirmation must be atomic.
+- Fully booked date requests must support both a waitlist and a request for Golden's manual review. Notify the client/GTECH when availability changes; Golden approves before confirmation.
+- Urgent/same-day requests are allowed subject to availability and Golden approval; a 20–30% urgency surcharge may apply at Golden's discretion and must be quoted before acceptance.
+- Late arrival does not automatically extend coverage. Client-requested or event-driven overtime requires Golden's approval and an agreed additional charge before coverage, except exceptional circumstances.
+- Golden's final schedule is authoritative.
+
+### Payment, finance, and commercial policy
+
+- Supported methods: bank transfer, debit card, and cash. Bank-transfer proof is evidence only; Golden verifies the payment. Every cash payment is recorded and generates an official receipt.
+- Payment fees are preferably absorbed by GTECH and recorded as an operational expense. Any alternative client charge must be disclosed before payment and comply with provider rules.
+- Generate an invoice before payment, receipt after payment, and updated invoice when balances or additional charges change. PDF invoice includes GTECH logo/contact details, invoice number, client/project, itemised services, total, 60% deposit, paid amount, outstanding amount, references, and applicable tax details.
+- Golden can approve instalment arrangements after the deposit; full outstanding balance must be settled and verified before final media delivery.
+- If the remaining balance is not paid by the agreed deadline, allow seven calendar days' grace. After that, the project may be put on hold and delivery remains suspended until payment. Golden may grant and document extensions with a new deadline.
+- Standard 60% deposit remains non-refundable after confirmation, subject to Golden's discretionary exception. If GTECH cancels, offer full refund of all payments or rescheduling at no additional booking charge.
+- Rescheduling under 72 hours is at Golden's discretion; Golden may approve, reject, or charge a fee. Client cancellation/reschedule requests are submitted through the dashboard and require GTECH approval.
+- Duplicate/excess payments require Golden review and approval. Client may choose refund, reusable account credit, or allocation to another confirmed booking. Record approval and transaction trail; never silently create credit.
+- Golden may initiate gateway refunds where supported or record an externally processed refund with proof.
+- Payment processing and VAT/tax settings must be configurable. GTECH's current VAT registration/collection status must be confirmed before production invoices are enabled.
+- Promotions have activation/expiry dates and usage limits; can target clients, services, packages, campaigns, or corporate partnerships; can discount full bookings or selected services or offer free extras subject to capacity. Discount stacking is disabled by default and controlled by Golden.
+- Custom quotations include expiry, itemised services/extras, terms, and Golden approval. Accepted quote and price/terms snapshot must be retained.
+- Finance must account for client payments, balances, refunds, discounts, expenses, equipment rental, staff payments, transport, project costs, and profit. Detailed reporting, payroll, and commissions are later-phase capabilities, but the data model should support them.
+
+### Client, staff, project, and operations
+
+- Client dashboard includes booking history/upcoming bookings, invoices, payment records, project progress, completed projects, delivered galleries, reviews, and complaints. Clients may update basic personal details, download invoices/receipts, and submit cancellation/rescheduling requests for approval.
+- Inactive accounts are reviewed after 24 months, subject to legal/accounting retention. Account deletion/anonymisation must respect applicable Nigerian data protection requirements.
+- Email is the initial notification channel. WhatsApp automation is deferred; direct WhatsApp contact link is available at launch. Golden can send individual messages and targeted announcements with safeguards and history. Essential transactional messages remain enabled; promotional email is opt-in.
+- Staff roles include Creative Director/Admin, photography, videography/cinematography, editing, graphic design, content creation, production assistants, and project coordinators. Roles may be freelancers or project-based and must be configurable.
+- Golden can create, edit, suspend, and manage staff accounts and permissions. Staff see only assigned/relevant information. Permissions are configurable by function; finance access is restricted. Golden approves staff leave and availability changes.
+- Staff can update tasks (Pending, In Progress, Under Review, Completed, On Hold), report equipment issues, and access assigned project instructions/deadlines.
+- Every confirmed booking creates a project reference. Project stages: Booking Confirmed, Awaiting Event, Shoot in Progress, Editing in Progress, Awaiting Client Review, Final Delivery, Completed, Archived.
+- Golden's admin dashboard should surface bookings by status, revenue, outstanding payments, upcoming events, staff assignments, equipment availability, enquiries, and recent activity.
+- Portfolio content is managed by Golden, organised by service category, and only approved brand assets are used.
+- Complaints have statuses Received, Under Review, Awaiting Client, In Progress, Resolved, Closed; Golden is final escalation authority. Clients can request reopening; Golden assigns staff and monitors progress.
+- Reviews are allowed only after completed/verified bookings. Golden approves/moderates, may publicly respond, and approved reviews display by default subject to moderation.
+- Golden can restrict/block a client from future bookings with an internal reason; restriction is reversible.
+- Loyalty/referral programme is desired for a later phase, including returning-client offers, birthday offers, referral rewards, priority booking, complimentary extras, and exclusive packages.
+- Analytics should eventually report popular services, booking trends, returning clients, revenue, and project performance.
+
+### Media delivery, consent, and privacy
+
+- Standard delivery estimates: birthday 3–5 working days; outdoor 3–5; corporate 5–7; brand/product 5–7; event photography 5–10; wedding photography 14–21; videography 7–14; cinematography 7–21; graphic design 2–5; social content as agreed per project. Golden can override a project's deadline.
+- Clients have seven calendar days after completed delivery to request included revisions. Additional revisions are chargeable. Preview approval is supported where applicable; clients may request removal of specific items before final approval.
+- Private gallery remains available for 30 days after delivery; Golden may extend. Restoration of archived galleries depends on file availability and may incur a fee. Gallery permissions, password protection, download access, and expiry are controlled by Golden.
+- Obtain explicit consent before promotional use. Consent is separate for website portfolio, Instagram/TikTok, and paid advertisements/campaigns. Clients can withdraw consent; stop future use and remove from channels under GTECH's control within a reasonable period, subject to legal obligations. Private bookings are excluded from promotional use unless separately authorised.
+- For minors, obtain parent/legal guardian consent before the session.
+- Private residential address need not be displayed. A public business address/service-area description may be added later. Official phone, WhatsApp, email, domain, registration/tax details remain to be supplied/confirmed by Golden. Website must support custom domain and professional email integration.
+- Business logo is primary identity; only approved logo variants, brand colours, typography, graphics, portfolio photos, video previews, and social assets are used.
+
+### Management-approved phased delivery
+
+**Priority 1 — initial launch:** professional public website and client accounts; editable service catalogue/pricing; portfolio; online booking and approval/scheduling; 60% deposit payments; invoices/receipts; client dashboard; project management; admin dashboard; basic staff management; email notifications; Stage 1 reviews/testimonials.
+
+**Priority 2 — subsequent development:** advanced financial reporting; equipment management UI; staff payroll/commissions; promotions and loyalty campaigns; advanced analytics; WhatsApp automation; advanced gallery management; automated refunds where supported; advanced client communication tools.
+
+Priority 2 features should be anticipated in the architecture/data model where reasonable, but not allowed to delay Priority 1. Equipment availability checks and assignments remain necessary for correct resource-aware scheduling even if the richer equipment inventory/maintenance management interface is Priority 2.
+
+**Community release override:** Golden's Priority 1 list mentions a community section. The user's explicit product decision keeps the full creative community (profiles, feed, likes, comments, discovery, collaboration, moderation) in Stage 2. It is not part of the initial launch. Stage 1 reviews/testimonials remain in scope.
+
+### Confirmed business details and outstanding launch inputs
+
+- Business: GTECH Creative Media; currency NGN (₦); stated service area New Nyanya / Abuja–Nasarawa axis.
+- Official social links: Instagram @gtech_creatives1; TikTok @Gtechcreatives1.
+- Official phone, WhatsApp, business email, domain, public address/service-area wording, business registration details, and VAT/tax status must be confirmed by Golden before launch.
+- Private residential address is not required for public display.
+- Golden is Creative Director and final management authority. Routine prices, services, packages, policies, permissions, and operating settings should be editable in GTECH Studio wherever practical.
