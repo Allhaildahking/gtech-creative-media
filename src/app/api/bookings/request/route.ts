@@ -92,11 +92,15 @@ export async function POST(request:Request){
  if(bookingError||!booking){await admin.from("projects").delete().eq("id",projectId);return NextResponse.json({error:"Could not register your booking request."},{status:500});}
 
  await admin.from("booking_events").insert({booking_request_id:booking.id,from_status:null,to_status:"pending_request",actor_id:user.id,reason:"Client submitted a multi-service or multi-day booking request for management review."});
+ const {data:availability,error:availabilityError}=await admin.rpc("preview_booking_availability",{p_client_id:user.id,p_project_id:projectId});
+ const availabilityConfirmed=!availabilityError&&availability?.available===true;
  const daySummary=eventDays.map((day,index)=>"Day "+(index+1)+": "+day.startsAt.toLocaleString("en-NG",{timeZone:"Africa/Lagos"})+" at "+day.location).join("; ");
- const message="Your request "+projectRef+" has been received. GTECH will confirm the final quote, event durations and resource availability before issuing an invoice. No date is reserved and no payment is requested yet.";
+ const message=availabilityConfirmed
+  ? "Your request "+projectRef+" has been received. The requested windows currently appear to have the required resources; GTECH will still confirm the quote and final schedule. No date is reserved and no payment is requested yet."
+  : "Your request "+projectRef+" has been received for manual scheduling review. The requested resources are not currently confirmed, so GTECH will review the dates and contact you with availability or alternatives. No date is reserved and no payment is requested yet.";
  await admin.from("notification_outbox").insert([
   {recipient_email:input.email.toLowerCase(),recipient_user_id:user.id,template_key:"booking_request_received",payload:{title:"GTECH received your booking request",message}},
   ...(process.env.GTECH_ADMIN_EMAIL?[{recipient_email:process.env.GTECH_ADMIN_EMAIL,template_key:"booking_request_admin",payload:{title:"New booking request",message:input.fullName+" requested "+serviceNames.join(", ")+". "+daySummary+". Project "+projectRef+"."}}]:[]),
  ]);
- return NextResponse.json({status:"pending_quote",projectId,projectRef,bookingRequestId:booking.id,message},{status:202});
+ return NextResponse.json({status:availabilityConfirmed?"pending_quote":"manual_review",availability:availability??null,projectId,projectRef,bookingRequestId:booking.id,message},{status:202});
 }
