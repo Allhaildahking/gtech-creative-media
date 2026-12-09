@@ -32,6 +32,7 @@ set search_path = ''
 as $$
 declare
   v_booking_id uuid := gen_random_uuid();
+  v_existing_booking_id uuid;
   v_expiry timestamptz := now() + interval '15 minutes';
   v_segment record;
   v_req record;
@@ -72,6 +73,9 @@ begin
   select count(*) into v_count from public.event_segments es where es.project_id = p_project_id;
   if v_count = 0 then
     raise exception 'At least one event segment is required.' using errcode = '22023';
+  end if;
+  if exists(select 1 from public.event_segments es where es.project_id=p_project_id and es.duration_pending) then
+    raise exception 'Management must confirm every event segment duration before a resource hold can be created.' using errcode = '22023';
   end if;
 
   if not exists (
