@@ -7,7 +7,7 @@ const lineSchema=z.object({description:z.string().trim().min(2).max(200),quantit
 const schema=z.object({
  lines:z.array(lineSchema).min(1).max(40),
  discountNgn:z.number().finite().min(0).default(0),
- taxNgn:z.number().finite().min(0).default(0),
+ taxNgn:z.literal(0).default(0),
  depositPercent:z.literal(60).default(60),
  terms:z.string().max(5000).default("A 60% deposit is required to confirm the booking. Final media is released after the full balance is paid."),
  expiresAt:z.string().datetime({offset:true}).nullable().optional(),
