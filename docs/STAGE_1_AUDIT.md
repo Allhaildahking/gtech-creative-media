@@ -1,220 +1,231 @@
-# Stage 1 Requirements Audit
+# GTECH Creative Media — Technical Architecture
 
-**Audit date:** 8 December 2026  
-**Repository:** `Allhaildahking/gtech-creative-media`  
-**Scope reviewed:** `README.md`, `docs/PRODUCT_BRIEF.md`, `docs/ROADMAP.md`, `docs/ARCHITECTURE.md`, and `CONTRIBUTING.md`.
+## 1. Architecture goals
 
-## 1. Executive result
+Build one maintainable platform for GTECH's Stage 1 business workflows, with a foundation that can support the Stage 2 creative community without a rewrite.
 
-The product brief captures a substantial amount of the agreed Stage 1 scope. The architecture is a sensible starting direction, but the project is **not yet ready for implementation or production launch**.
+Priorities:
 
-The main risks are not missing pages. They are unresolved operational edge cases around bank-transfer timing, payment reconciliation, guest identity and gallery access, media processing, scheduled jobs, privacy/retention, and production operations. Several planning documents also still describe decisions as unconfirmed even though they have since been agreed.
+- Mobile-first performance on ordinary Android devices.
+- Secure booking, payment, client-data, and private-media workflows.
+- Low operating cost during development, with a clear production upgrade path.
+- A modular codebase that one developer can build and maintain.
+- Avoid premature microservices and unnecessary infrastructure.
 
-No application code or infrastructure was changed as part of this audit.
+## 2. Recommended stack
 
-## 2. Confirmed decisions that should be treated as settled
+| Layer | Technology | Responsibility |
+|---|---|---|
+| Web application | Next.js + TypeScript | Public website, booking flow, client dashboard, GTECH Studio |
+| UI | React + accessible component system | Responsive interface and reusable interactions |
+| Main application backend | Next.js server-side routes and services, TypeScript | Business rules, integrations, privileged operations |
+| Database | Supabase PostgreSQL | Bookings, clients, payments, packages, reports, notifications, audit records |
+| Authentication | Supabase Auth | Client and staff sign-in, password recovery, sessions |
+| Authorisation | PostgreSQL Row Level Security plus server-side permission checks | Enforce access to client, staff, financial, and media records |
+| Media object storage | Cloudflare R2 | Private original files, watermarked previews, archives |
+| Edge / hosting | Cloudflare Workers with the supported Next.js OpenNext adapter, subject to compatibility testing | Application hosting and edge delivery |
+| Email | Resend | Transactional email and configurable operational alerts |
+| Payments | Provider selected after evaluation of Flutterwave and KoraPay | Card checkout, payment verification, refunds |
+| Source control and CI | GitHub | Version history, reviews, automated checks and deployment workflow |
+| Specialised high-performance services | Rust, when justified | Isolated CPU-heavy or performance-sensitive services |
 
-- Official booking policy: 60% deposit; deposit non-refundable after payment and booking confirmation, subject to the official policy's GTECH-failure refund provision; remaining 40% due before full-quality delivery.
-- Rescheduling requires contacting GTECH at least 72 hours before the session and is subject to GTECH approval and availability.
-- One confirmed booking per calendar day.
-- A 15-minute temporary checkout hold; confirmation only after verified deposit.
-- Guest booking remains available; client accounts use email and password.
-- Bank transfer and debit card are launch payment methods. Flutterwave and KoraPay remain candidates, not selected providers.
-- Clients can preview watermarked media; originals unlock after verified balance payment.
-- Gallery access lasts 30 days after final delivery, then media is archived rather than deleted.
-- Client communication at launch is WhatsApp contact plus the platform's issue-reporting workflow; no live chat.
-- Client and admin notification centres are required. Golden chooses operational email alerts; future staff can manage their own preferences within Golden's controls.
-- Golden is sole administrator at launch. Future staff access is least-privilege and role-based.
-- Stage 2 community decisions are intentionally deferred.
-- Main stack: Next.js/TypeScript, Supabase/PostgreSQL, Cloudflare R2, Resend, GitHub; Rust only for justified specialised workloads.
+Pin dependency versions and commit lockfiles. Verify current platform compatibility, quotas, and pricing before production deployment.
 
-## 3. Documentation inconsistencies to fix
+## 3. Application structure
 
-1. `docs/PRODUCT_BRIEF.md` still lists the payment split, cancellation policy, and media storage/delivery rules as open decisions even though these have been confirmed. The provider choice and production pricing/limits remain open.
-2. `docs/ROADMAP.md` still marks booking, payment, team-access, and media-delivery rules as unconfirmed. It also puts reminders in Stage 3 even though the 24-hour shoot reminder and other transactional email are Stage 1 requirements.
-3. `README.md` says detailed workflows and technical architecture still need confirmation, which is now outdated.
-4. The roadmap does not enumerate the full Stage 1 scope: finance/expenses, custom quotations and promotions, issue reports, notifications, email preferences, media sharing/revisions, exports, audit log, and reporting.
-5. The architecture is a recommendation, not a verified deployment design. Cloudflare Workers/OpenNext compatibility, scheduled-job strategy, database backup/restore, and provider accounts still need validation.
+Use a **modular monolith**: one deployable application with clearly separated domain modules. Do not split the system into microservices at launch.
 
-## 4. High-priority product and operational gaps
+Suggested application modules:
 
-### P0 — Resolve before implementing the affected workflow
+- Public site: homepage, services, packages, portfolio, announcements, reviews, enquiries.
+- Booking: date availability, temporary holds, booking confirmation, cancellation requests.
+- Payments: deposits, balances, receipts, invoices, manual transfer verification, refunds.
+- Clients: accounts, profiles, booking history, preferences, deletion requests.
+- Galleries: private media, previews, download permissions, sharing, revisions, archives.
+- GTECH Studio: dashboard, calendar, client records, portfolio management, reports.
+- Team: staff accounts, role-based permissions, assignments, staff notification preferences.
+- Notifications: in-app notification centres, email preferences, transactional email.
+- Support: issue reports, attachments, replies, status tracking.
+- Audit: protected records of sensitive administrative actions.
 
-**A. Late bank-transfer verification — business rule now confirmed**
-- The 15-minute hold expires strictly and releases the date if payment has not been verified.
-- A transfer verified after expiry triggers a fresh, atomic availability check.
-- If the date remains available, the booking may be confirmed against the verified deposit.
-- If the date has since been booked or blocked, the late payment is flagged for Golden. The client contacts GTECH to arrange a refund or reschedule.
-- A late payment must never displace another client's confirmed booking or create a double booking.
-- Remaining implementation details: define payment matching, duplicate/under/overpayment handling, and the admin reconciliation interface.
-- Underpayment handling is now defined: record a verified transfer below the required 60% deposit as partial; allow the client to pay the difference; do not confirm until the full deposit is verified. The original 15-minute hold is not extended. If it expires before the full deposit is verified, release the date; a later top-up requires a fresh atomic availability check. If unavailable, flag the payment for Golden's resolution.
-- Additional deposits are now defined: once the verified total reaches at least 60%, confirm the booking. Any amount above the required deposit automatically reduces the outstanding balance. Record the full payment amount and recalculate the balance. If a client pays more than the full booking total or wants excess funds handled differently, they must contact Golden/admin; do not automatically refund or create a separate credit.
+Keep business logic in server-side domain services rather than scattering it across UI components or database access code.
 
-**B. Date and calendar semantics — timezone confirmed**
-- Africa/Lagos (WAT, UTC+1) is the authoritative business timezone for calendar-day uniqueness, booking cutoffs, the 15-minute hold, 24-hour reminders, quote/promo expiry, and scheduled publishing.
-- The one-booking-per-day rule is enforced against the Africa/Lagos calendar date.
-- Date changes during an active hold are defined: release the old date immediately, attempt a fresh availability check for the new date, and hold it only until the original 15-minute deadline. A date change does not restart or extend the timer. If the new date is unavailable, no new hold is created.
-- Admin moves of confirmed bookings are now defined: Golden may move a booking only after an atomic availability check on the destination date. Check confirmed bookings, active holds, and blocked dates. Keep the original booking unchanged if the move fails; release its old date only after a successful move. Preserve payment and policy-acceptance history, notify the client, and log actor, old/new dates, timestamp, and reason. The client-initiated 72-hour rescheduling policy remains distinct and still applies to client requests.
+## 4. Core data and booking integrity
 
-**C. Guest identity and access recovery**
-- Specify how guest bookings are linked to a client account if the guest later registers.
-- Define secure verification for guest booking lookup and private gallery access; avoid relying on guessable booking IDs or email-only access.
-- Define lost/expired verification-code recovery and link revocation.
-- Ensure a shared gallery link can be revoked without invalidating the client's own access.
+PostgreSQL is the source of truth for business records.
 
-**D. Payment lifecycle**
-- Define payment states for initiated, pending, verified, failed, expired, refunded, and disputed transactions.
-- Define idempotency and reconciliation for duplicate, delayed, missing, and out-of-order provider webhooks.
-- Define partial/under/overpayments, duplicate transfers, and payment reference matching.
-- Ensure refunds are tracked independently from the original payment and only marked complete after provider/bank confirmation.
-- Define who can manually verify transfers and approve refunds; at launch Golden is the only admin.
-- Confirm gateway support for NGN, settlement account, card processing, transfer proof, webhook signing, refunds, and reconciliation before selecting a provider.
+The booking flow must enforce the one-booking-per-calendar-day rule under concurrency:
 
-**E. Privacy, legal, and data retention**
-- Publish a privacy notice explaining data collected, purposes, retention, sharing with providers, user rights, and contact route.
-- Review compliance with applicable Nigerian data-protection requirements before public launch.
-- Set retention periods for enquiries, abandoned holds, uploaded transfer receipts, support attachments, access logs, email subscribers, and audit records.
-- Define how account deletion requests affect guest bookings, galleries, shared links, marketing subscriptions, and legally retained financial records.
-- Obtain explicit marketing consent where required and store consent evidence, source, timestamp, and unsubscribe events.
+1. Check that the date is not confirmed, blocked, or held by another active checkout.
+2. Create a 15-minute temporary hold atomically.
+3. Require the 60% deposit.
+4. Confirm the booking only after a verified payment event.
+5. Release expired holds and holds associated with failed or abandoned payments.
 
-### P1 — Define before the relevant module is built
+Use database transactions and appropriate constraints/locking so two simultaneous requests cannot reserve the same date. **Africa/Lagos (WAT, UTC+1) is the confirmed authoritative business timezone.** Enforce the one-booking-per-day rule against the Africa/Lagos calendar date; do not derive the booking date from the client's device timezone. Store instants as timezone-aware timestamps, store the business booking date explicitly, and apply Africa/Lagos when calculating hold expiry, shoot reminders, quote/promo expiry, and scheduled publishing.
 
-**F. Media processing and delivery**
-- Define supported image/video formats, maximum file sizes, upload limits, and video duration.
-- Choose image resizing/watermarking and video preview/streaming/transcoding approach.
-- Define upload retry/resume behaviour for unreliable mobile connections.
-- ZIP generation for large galleries should be asynchronous, permission-checked, and time-limited rather than blocking a web request.
-- Define storage lifecycle for originals, previews, archives, failed uploads, and deleted content.
-- Clarify who uploads final client media and how clients are notified when previews are ready.
+Payment webhooks must be authenticated, idempotent, and verified server-side. Never trust a browser redirect or client-submitted payment status as proof of payment. Late verified payments must use the same atomic date-availability constraint as normal confirmation; a late payment must never override another confirmed booking.
 
-**G. Scheduled work and background jobs**
-- The platform needs reliable jobs for hold expiry, 24-hour reminders, quotation/promo expiry reminders, scheduled portfolio/announcement publication, gallery archive, email retries, and ZIP generation.
-- Choose a durable scheduler/queue and define retries, idempotency, monitoring, and dead-letter/manual recovery. Do not rely on an in-process timer in a serverless deployment.
-- Decide how the system behaves when a job is delayed or the provider is unavailable.
+Treat verified underpayments as partial payment records, not booking confirmation. Allow a client to submit a top-up for the outstanding deposit difference. Confirmation requires the cumulative verified deposit to meet the full 60% requirement. Do not extend the original checkout hold for a partial payment; after expiry, a top-up must pass a fresh atomic availability check. Keep each payment event immutable and idempotent, and flag a completed payment for admin resolution if the date is no longer available.
 
-**H. Admin operations**
-- Define booking status transitions and who may trigger each one.
-- Define required fields for enquiries and issue reports, issue categories, priorities, and statuses.
-- Define whether admin exports are logged and how exported files are secured and expired.
-- Define financial report calculation rules: revenue recognition date, refunds, expenses, outstanding balances, and treatment of unpaid bookings.
-- Add admin MFA to the production security review even though it was declined for initial planning; document the risk acceptance if it remains disabled.
-- Define backup frequency, restore objectives, and a tested recovery procedure.
+When verified payments exceed the required 60% deposit but do not exceed the booking total, confirm the booking and automatically apply the additional amount to the outstanding balance. Calculate the balance from the booking total minus all verified payments, using integer minor units. Record each payment separately and preserve an immutable payment history. If the verified total exceeds the full booking amount, or the client requests a different treatment of the excess, flag it for Golden/admin; do not automatically issue a refund or create a credit.
 
-**I. Client communications**
-- Define email sender domain, templates, delivery-failure handling, retry policy, and message history.
-- Distinguish essential transactional messages from optional marketing and general updates.
-- Define whether custom group emails are marketing or service messages and enforce consent/unsubscribe rules accordingly.
-- Add anti-spam protection and rate limits to public enquiry, review, newsletter, and issue-report forms.
+Golden may reschedule a confirmed booking through a privileged server-side domain operation. Check the destination date against confirmed bookings, active holds, and blocked dates, then update the booking date and availability constraints in one database transaction. Release the original date only if the move commits successfully; reject conflicts without changing the original booking. Preserve payment and policy-acceptance history. Record the actor, old date, new date, reason, and timestamp in the protected audit log, then notify the client by email and in-app notification where available. The client-initiated 72-hour rescheduling policy remains distinct and still applies to client requests.
 
-**J. Accessibility and quality**
-- Add keyboard navigation, visible focus, semantic headings/forms, accessible validation/error messages, sufficient contrast, and reduced-motion behaviour to acceptance criteria.
-- Define supported mobile browsers and a minimum practical device/performance target.
-- Test slow networks, low-memory Android devices, interrupted uploads, and poor connectivity.
+Golden may move a confirmed booking through a privileged server-side operation. In one database transaction, validate the destination Africa/Lagos business date against confirmed bookings, active holds, and blocked dates, then update the booking date. If validation fails, make no change and retain the original reservation. Record the actor, original and destination dates, timestamp, and reason in the protected audit log. Preserve payment transactions and policy-acceptance evidence unchanged. After a successful commit, enqueue a client notification. Client-requested rescheduling remains subject to the official 72-hour policy and GTECH approval; this admin operation represents a GTECH-initiated change.
 
-## 5. Architecture review
+## 5. Security and access control
 
-The modular-monolith direction is appropriate for the team and current scope. Keep it.
+- Enable Row Level Security on exposed application tables and write policies for each access pattern.
+- Treat role and permission data as trusted server-managed data; never authorise access from user-editable profile metadata.
+- Keep service-role credentials, payment secrets, email API keys, and storage credentials server-side only.
+- Use least-privilege staff roles. Golden retains full control; staff see only records and actions required by their role and assignments.
+- Enforce gallery view/download permissions on the server for individual files and ZIP downloads.
+- Keep R2 buckets private. Issue short-lived, scoped access links only after authorisation.
+- Validate uploads server-side, restrict file types and sizes, and safely process attachments.
+- Rate-limit authentication, booking, payment, enquiry, and upload endpoints.
+- Maintain an append-only or otherwise protected audit trail for sensitive administrative actions.
+- Provide secure password recovery and session revocation for account suspension or deletion workflows.
+- Essential transactional and security messages cannot be disabled by marketing or operational email preferences.
 
-Recommended refinements before implementation:
-- Use explicit domain modules and database migrations from the start.
-- Keep all privileged actions in server-side services; RLS is a second enforcement layer, not a substitute for application authorisation.
-- Use a durable job mechanism for scheduled and retryable work.
-- Store money as integer minor units with an explicit currency code; never use floating-point arithmetic for payment totals.
-- Store immutable payment events and separate payment transactions from booking status.
-- Record the policy version and exact acceptance timestamp on each booking, as already required.
-- Use unique provider event IDs and idempotency keys to make payment processing safe under retries.
-- Add observability for booking holds, webhook failures, email delivery, background jobs, media upload/ZIP failures, and storage consumption.
-- Treat R2 signed URLs as short-lived bearer credentials; minimise lifetime and scope.
-- Test Next.js deployment adapter compatibility with the actual features chosen before committing to Cloudflare Workers as the production host.
-- Keep Rust out of the critical path until a measured workload justifies a separate service.
+## 6. Media workflow
 
-## 6. Suggested Stage 1 build order
+Store original photos, videos, watermarked previews, and archived assets in private Cloudflare R2 storage.
 
-1. **Foundation:** repository setup, environments, CI, database schema/migrations, auth, RLS, audit primitives, logging.
-2. **Business catalogue:** services, packages, extras, prices, portfolio, announcements, enquiries.
-3. **Booking and payments:** calendar, atomic holds, policy acceptance, checkout, transfer proof/manual verification, gateway webhooks, receipts, refunds.
-4. **Client experience:** guest lookup, accounts, booking history, notifications, issue reports.
-5. **GTECH Studio:** dashboard, calendar, clients, booking management, finance, expenses, exports, audit history, notification settings.
-6. **Media delivery:** private upload, previews, balance-gated originals, sharing, download/ZIP, revisions, archive/restore.
-7. **Launch hardening:** privacy review, accessibility, performance, security tests, backup/restore drill, payment reconciliation and operational runbook.
+The application database stores metadata and ownership/permission records, not large media binaries.
 
-## 7. Decisions still needed from GTECH
+Media delivery flow:
 
-These are the important remaining product decisions; community questions stay deferred to Stage 2.
+1. Upload through a controlled server-authorised flow.
+2. Validate file type, size, and ownership.
+3. Generate or store watermarked previews separately from originals.
+4. Serve previews through authorised, time-limited access.
+5. Unlock original downloads only after the outstanding 40% balance is verified.
+6. Enforce share-link permissions and expiry on every access route.
+7. Archive media after the 30-day gallery access period rather than deleting it.
 
-1. **Payment matching and exceptions:** Define handling for duplicate, underpaid, overpaid, and unmatched transfers, and whether refund or reschedule is offered first when a late payment arrives after the date has been taken.
-2. **Media limits:** What are the maximum upload sizes and supported video formats/durations? These can be set by technical defaults after sample files are reviewed.
-3. **Privacy and retention:** Golden should approve the privacy notice and retention schedule before launch.
+Before launch, test realistic upload sizes, video playback, ZIP generation, storage use, and download bandwidth. Confirm current R2 pricing and limits.
 
-## 8. Audit conclusion
+## 7. Notifications and email
 
-**Planning status: substantially defined, not implementation-ready yet.** The late-payment rule is now confirmed; the remaining P0 and provider-validation items still need resolution before their affected workflows are built.
+In-app notifications and email delivery are separate channels.
 
-The existing documents provide a strong foundation. Fix the documentation drift and resolve the P0 payment/booking/privacy decisions before building those flows. The remaining P1 details can be finalised just before their respective modules are implemented, without reopening Stage 2 community scope.
+- Clients have a notification centre for booking, payment, gallery, and support updates.
+- Golden has a separate GTECH Studio notification centre.
+- Golden chooses which operational events trigger email alerts.
+- Future staff can manage personal notification preferences, subject to role restrictions and organisation-wide mandatory settings.
+- Essential account, security, and transactional messages remain enabled where required.
+- Resend is the preferred email provider, subject to verified current limits, domain setup, and deliverability.
+- WhatsApp at launch is a direct WhatsApp Business contact link; automated WhatsApp messaging is deferred.
 
+## 8. Rust policy
 
-## 9. Official business response review — 8 December 2026
+Rust is part of the approved technology stack, but it is not required for the first release.
 
-Golden has now completed all 38 questions in the Stage 1 Business Requirements Questionnaire. These responses are authoritative business requirements and supersede conflicting assumptions in earlier sections of this audit.
+Use Rust only for a clearly isolated service when profiling or operational evidence justifies it—for example, CPU-intensive media processing or another workload where it offers a meaningful benefit.
 
-### Decisions now settled
+Do not introduce a separate Rust API merely for novelty. The main application remains TypeScript to keep the core product straightforward to build and maintain.
 
-- Multiple bookings per day are allowed when time slots, services, staff, equipment, and administrator availability permit; the former one-booking-per-day rule is withdrawn.
-- Multi-day events reserve all dates in the event period.
-- Clients can combine services, choose preferred available time slots, and request fully booked dates through a waitlist/date-request feature. GTECH reviews and confirms the final schedule.
-- Bank transfers require a unique booking/payment reference and proof-of-payment upload, but an administrator must verify them. Unmatched payments remain pending/unidentified.
-- Duplicate payments and payments above the full booking total are flagged. Refunds or credits require Golden's approval and must be recorded. Golden can manually record cash payments. Supported methods are bank transfer, card, and cash.
-- Multiple partial payments can contribute to the 60% deposit, but the full verified deposit must arrive before the original 15-minute hold expires.
-- Birthday photography starting prices are Basic ₦20,000, Standard ₦30,000, Premium ₦40,000, Elite ₦55,000, with package-specific inclusions and editable catalogue values. These are not a complete price list for every service.
-- Custom quotations, configurable promotion stacking override, per-client promo usage controls, free extras, item-level/general revision requests, and package revision allowances are confirmed.
-- Expense tracking, estimated profit reporting, staff account management, future staff dashboards, broad admin email alerts, marketing opt-in/unsubscribe, and future WhatsApp automation are confirmed.
-- The official brand direction is black, white, and gold, premium/minimal/cinematic. Business location is New Nyanya, Abuja/Nasarawa axis; domain and business email remain unconfirmed.
+## 9. Deployment, environments, and reliability
 
-### New P0/P1 requirements created by these answers
+Maintain separate development, preview/staging, and production environments.
 
-**P0 — Resource-aware booking engine**
-- Replace date uniqueness with conflict detection for time intervals and resource allocations.
-- Define service durations, staff skills/availability, equipment requirements, setup/teardown/travel buffers, and capacity rules.
-- Multi-service bookings and multi-day events must reserve all relevant time intervals and resources atomically.
-- Model client preferred time separately from GTECH's final schedule approval.
-- Add waitlist/date-request workflow and administrator-controlled blocked time ranges.
+- Never use production client or payment data in development.
+- Keep environment secrets out of Git and client bundles.
+- Run type checks, linting, unit tests, and relevant integration tests in CI.
+- Test booking concurrency, payment webhook replay, permission boundaries, private media access, and expiry jobs before launch.
+- Configure database backups and test restoration before production.
+- Monitor application errors, failed emails, payment webhook failures, storage usage, and scheduled-job execution.
+- Confirm Cloudflare Workers/OpenNext compatibility for the chosen Next.js features before committing to production hosting.
+- Free tiers are suitable for development and evaluation, not a guarantee of production reliability. Upgrade services as needed before accepting real customer bookings.
 
-**P0 — Payment reconciliation and approvals**
-- Define duplicate-payment refund/credit workflow, approval permissions, client preference capture, and audit trail.
-- Define whether approved credits are general account credits or restricted to a specific future booking.
-- Define cash receipt/reference evidence and who can record/void cash entries; all manual payment entries require audit history.
-- Maintain an unidentified-payment queue and safe matching workflow.
+## 10. Integrations still to evaluate
 
-**P1 — Staff/resource scheduling**
-- Golden must be able to create, edit, suspend, and manage staff accounts. Staff dashboards are confirmed as a business requirement; define their release phase and exact permissions.
-- Resource allocation requires staff/equipment availability and assignment history, even if full staff self-service dashboards are released later.
+These choices are not final until tested against GTECH's Nigerian business requirements:
 
-**P1 — Financial reporting definitions**
-- Define revenue recognition, partial payment treatment, refund treatment, unpaid booking treatment, expense dates, and estimated-profit formula before implementing reports.
+- Payment gateway: Flutterwave versus KoraPay, including NGN settlement, fees, refunds, webhook reliability, and onboarding requirements.
+- Email: Resend account limits, sender-domain verification, and deliverability.
+- Hosting: Cloudflare Workers/OpenNext compatibility with the selected Next.js version and required runtime features.
+- Storage: current R2 pricing, free allowances, request costs, and expected media bandwidth.
 
-**P1 — Media and privacy**
-- Confirm client permission/opt-out handling before using identifiable client work in public portfolio/promotional material. Golden's portfolio-use right is subject to any different privacy arrangement agreed with the client.
-- Confirm upload limits/formats/durations and media-processing/storage budget.
-- Approve privacy notice and retention schedule against applicable Nigerian requirements before production launch.
+## 11. Delivery sequence
 
-### Scope conflict requiring an explicit decision
+1. Confirm the Stage 1 product scope and unresolved business rules.
+2. Validate provider accounts, limits, pricing, and deployment compatibility.
+3. Establish the application skeleton, environments, CI, and database security baseline.
+4. Build and test the core booking and payment workflows.
+5. Build client accounts, GTECH Studio, media delivery, notifications, and support workflows.
+6. Complete security, accessibility, performance, backup, and operational testing.
+7. Launch Stage 1; plan the creative community and other deferred capabilities for Stage 2.
 
-Golden requested a community section, and the user has explicitly decided that the full creative community belongs in Stage 2. This is now settled: exclude the social feed, creative social profiles, likes, comments, and community collaboration features from Stage 1. Reviews/testimonials remain a separate Stage 1 feature.
-
-### Remaining questions before implementation
-
-1. Service durations, time-slot definitions, staff skills/availability, equipment requirements, and setup/travel buffers.
-2. Whether resource reservations for multi-day events cover full days or specified event time windows.
-3. Credit treatment after duplicate payments: general account credit or a named future booking only.
-4. Cash payment evidence, receipt numbering, and void/correction process.
-5. Full catalogue/pricing for non-birthday services.
-6. Media upload limits, formats, video duration, processing, and cost caps.
-7. Privacy/portfolio consent, retention schedule, official domain/email, and full contact/address details.
-8. Staff self-service dashboard release phase and permissions; the community feed release decision is settled as Stage 2.
-
-**Updated audit conclusion:** The business questionnaire is complete, but the project is not yet implementation-ready. The biggest newly identified blocker is resource-aware scheduling. The previous single-booking-per-day model must be removed from all specs and replaced with atomic time-slot and resource allocation. Provider, privacy, media, and production validation also remain open.
+This document records the recommended architecture. It does not mean infrastructure has been provisioned or implementation has started.
 
 
-### Release-scope decision — closed
+## Official business requirements update — 8 December 2026
 
-The user has confirmed that the full creative community is Stage 2. Remove this item from the unresolved-decision list. Stage 1 retains reviews/testimonials only; no social feed, creative social profiles, likes, comments, or community collaboration features are to be built for the first release.
+Golden's completed Stage 1 questionnaire supersedes any conflicting assumptions elsewhere in this architecture document.
+
+### Booking and resource allocation
+
+The system must **not** enforce one booking per calendar day. Multiple bookings may occur on the same Africa/Lagos business date when their time slots and required resources do not conflict. Model availability using:
+
+- Service duration and any setup, teardown, travel, or buffer time.
+- Time-slot overlap and administrator-blocked dates/time ranges.
+- Staff capability, assignment, and availability.
+- Equipment/resource requirements and capacity.
+- Multi-service bookings and multi-day events, reserving all required date/time intervals and resources.
+- A client-selected preferred slot followed by GTECH review and final schedule confirmation.
+- A waitlist/date-request record for unavailable dates.
+
+Use transactional database constraints/locking or an equivalent serializable allocation operation to prevent overlapping resource allocations under concurrent booking attempts. The 15-minute checkout hold remains, but it must reserve the relevant slot/resource allocations, not an entire calendar date. A multi-payment deposit may satisfy the 60% threshold only when the full amount is verified before the original hold deadline.
+
+### Payment methods and reconciliation
+
+Support bank transfer, debit card, and cash. Bank transfers require a unique booking/payment reference plus receipt upload, but the receipt is evidence only; Golden manually verifies the transfer. Cash is recorded by an authorised administrator and creates a payment record. Unmatched transfers remain unallocated pending investigation. Duplicate and over-total payments are flagged for administrator resolution; refunds or credits require explicit approval and immutable records. Do not automatically assign unidentified payments or silently create client credit.
+
+### Financial and operational modules
+
+Include expense categories and reporting for revenue, verified payments, outstanding balances, expenses, refunds, additional payments, and estimated profit. Report definitions must specify treatment of partial payments, refunds, unpaid bookings, and recognition dates. Staff accounts must be manageable by Golden; staff dashboards and resource scheduling should use least-privilege roles and assignment-scoped access.
+
+### Release-scope caution
+
+The full creative community is confirmed for Stage 2 and excluded from Stage 1. Keep the architecture modular enough to add it later, but do not build a community feed, creative social profiles, likes, comments, or community collaboration features in the first release. Stage 1 reviews and testimonials remain in scope.
+
+
+The user has explicitly confirmed that the full creative community belongs in Stage 2. This is a settled release decision, not an open scope question.
+
+
+## 8. Architecture implications from final management responses — 9 December 2026
+
+The 85-question management response is the current business baseline. The full requirements and pricing are recorded in [PRODUCT_BRIEF.md](PRODUCT_BRIEF.md); implementation risks and phase gates are tracked in [STAGE_1_AUDIT.md](STAGE_1_AUDIT.md).
+
+### Domain model additions
+
+- **Service catalogue:** service categories, packages, versioned price/inclusion snapshots, add-ons, availability/activation, quote rules, configurable duration estimates, buffers, tax configuration, and urgency surcharges.
+- **Booking/project:** one project may contain multiple services and multiple daily event segments; one combined quote/invoice with itemised lines; separate preferred schedule and Golden-approved final schedule; alternative-slot response deadline; expiry/reminder timestamps.
+- **Resource scheduling:** time intervals per day, staff skills/availability/workload, equipment availability/assignments, per-service setup/teardown/travel buffers, manual blocks, waitlist/date requests, and atomic allocation/hold transactions. Multi-day events reserve specified time windows, not full days by default.
+- **Payment ledger:** immutable payment events, manual cash receipt references, transfer verification, partial deposits, instalments, refunds, duplicate/excess payment approvals, account credits, and allocation to confirmed future bookings. Preserve audit trail and never silently auto-create credit.
+- **Projects/tasks:** project lifecycle, assigned staff, task status/deadlines, client review, overtime approvals, and delivery milestones.
+- **Finance:** expense records, staff pay/commissions, payment processing expenses, taxes, discounts, refunds, and reportable project costs. Priority 2 reporting/payroll interfaces can follow Priority 1.
+- **Media/consent:** per-channel promotional consent, withdrawal, private booking flag, guardian consent for minors, revision deadline, gallery expiry extension, restoration request, and secure share permissions.
+- **Client operations:** account inactivity review date, client restrictions with reason/reversal, complaints and reopening, reviews restricted to completed/verified bookings.
+- **Admin/configuration:** editable contact/domain/registration/tax settings, service catalogue, policies, permission matrix, alerts, promotions, and dashboard metrics.
+
+### Scheduling invariants
+
+1. All business-time calculations use Africa/Lagos.
+2. A multi-day project stores separate event segments (date + start/end + location + services) and reserves only the approved time windows plus applicable buffers.
+3. Availability is computed against all required staff/equipment and time intervals, plus manual blocks and existing active holds/confirmed allocations.
+4. Client-facing slots are shown only after a server-side availability check.
+5. A 15-minute hold must reserve the slot and required resources atomically; partial payments do not extend/reset the hold.
+6. Golden's approval is required before official confirmation. Payment received alone does not override this approval gate.
+7. Golden can override recommendations only through an explicit audited admin action; overrides must not silently create resource conflicts. Any exceptional override needs a recorded reason and explicit conflict acknowledgement.
+8. Waitlist/date requests do not reserve resources. If a slot opens, notify the client and Golden; Golden approves before confirmation.
+9. A proposed alternative slot has a 24-hour client response deadline, extendable by Golden. Pending confirmation requests may expire after 48 hours without response, with reminders and an admin extension control.
+10. Duration estimation is advisory: Golden's configured service defaults and approved per-booking duration remain authoritative. Per-service preparation, teardown, and travel buffers are configurable.
+
+### Release boundary
+
+Priority 1 contains the complete booking/payment/approval path, public service catalogue, client accounts/dashboard, projects, admin overview, basic staff management, email, portfolio, and reviews. Priority 2 includes advanced finance reports, equipment inventory/maintenance UI, payroll/commissions, promotions/loyalty campaigns, advanced analytics, WhatsApp automation, advanced gallery features, automated refunds where provider-supported, and advanced client communication.
+
+Even where an administrative UI is deferred, the underlying schema and safe integration points should be planned. Resource availability checks and basic equipment assignment are still needed for scheduling correctness in Priority 1. The creative community remains Stage 2, not Priority 1.
