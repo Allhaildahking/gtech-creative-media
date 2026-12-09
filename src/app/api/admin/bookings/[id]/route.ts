@@ -15,6 +15,7 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
  if(error)return NextResponse.json({error:error.message},{status:409});
  const {data:booking}=await admin.from("booking_requests").select("project_id").eq("id",id).maybeSingle();
  if(booking){
+  await admin.from("booking_waitlist").update({status:parsed.data.action==="approve"?"converted":"cancelled"}).eq("booking_request_id",id).in("status",["pending","notified"]);
   const {data:project}=await admin.from("projects").select("client_email,project_ref").eq("id",booking.project_id).maybeSingle();
   if(project?.client_email)await admin.from("notification_outbox").insert({
    recipient_email:project.client_email,
