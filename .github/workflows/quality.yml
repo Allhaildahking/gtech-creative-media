@@ -1,5 +1,9 @@
 name: Quality checks
 
+concurrency:
+  group: gtech-stage1-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   pull_request:
     branches: [main]
