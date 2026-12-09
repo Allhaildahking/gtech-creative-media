@@ -31,7 +31,7 @@ jobs:
         with:
           version: latest
       - name: Start local Supabase
-        run: supabase start
+        run: supabase start --exclude studio,analytics,vector
       - name: Apply all migrations from a clean database
         run: supabase db reset
       - name: Stop local Supabase
