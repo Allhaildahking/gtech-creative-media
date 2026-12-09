@@ -32,7 +32,7 @@ These are static code observations, not proof of runtime correctness or a comple
 
 ## Verification still required
 
-The following checks have **not** been represented as passing (the clean migration reset is now wired into CI and must pass on the current head):
+A clean local Supabase reset successfully applied migrations 001–029 in CI. Migration 030 (private portfolio media) was added afterward; its current-head reset is queued and must pass before merge.\n\nThe following checks have **not** been represented as passing:
 
 1. Clean local Supabase reset applying all 23 migrations in order.
 2. TypeScript, ESLint, and production build against the current PR head.
