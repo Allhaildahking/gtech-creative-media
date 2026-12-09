@@ -16,7 +16,7 @@ The local Supabase config enables anonymous sign-in. The booking page uses Supab
 
 - The booking form can request 30-minute start-time suggestions for a selected date. The service-role-only RPC checks configured staff/equipment requirements, weekly availability, existing allocations, manual blocks and approved leave. The booking request flow accepts multiple service/package lines and multiple non-overlapping event-day windows, each with its own location and time range. Suggestions are advisory and the final hold rechecks resources atomically; no slot is held until a quote is accepted.
 - Guest clients can secure persistent account access from the client dashboard by adding a password and confirming the booking email. Registered clients can request a password-reset email and set a new password through the recovery flow.
-- The portfolio library stores approved image/video records in a public media bucket, supports admin uploads with descriptive alt text, requires an active portfolio-purpose consent for client media, and serves only published records on the public gallery through short-lived signed URLs from a private bucket. A database trigger unpublishes client media when its consent is withdrawn; no permanent public object URL is exposed. The public gallery will remain empty until GTECH supplies approved assets.
+- The portfolio library stores approved image/video records in a private media bucket, supports admin uploads with descriptive alt text, requires an active portfolio-purpose consent for client media, and serves only published records on the public gallery through short-lived signed URLs from a private bucket. A database trigger unpublishes client media when its consent is withdrawn; no permanent public object URL is exposed. The public gallery will remain empty until GTECH supplies approved assets.
 - Approved staff leave is materialized as a blocking resource allocation, so both availability preview and final hold creation exclude staff during approved leave. Conflicting leave approvals fail rather than silently overbook.
 - Requests that fail the availability preview are added to a waitlist and manual review. The scheduled worker rechecks pending entries, notifies the client and GTECH when resources open, and never reserves capacity automatically. Booking approval/rejection closes the waitlist entry.
 - The booking hold route authenticates the session, verifies project ownership and invoice/project association, and delegates resource allocation to a service-role-only database RPC.
@@ -35,7 +35,7 @@ These are static code observations, not proof of runtime correctness or a comple
 
 ## Verification status
 
-The main-branch CI run 387 passed TypeScript, ESLint, production build, and a clean local Supabase reset applying all 34 migrations in order. The workflow also stopped the local Supabase stack successfully.
+The main-branch CI run 398 passed TypeScript, ESLint, production build, and a clean local Supabase reset applying all 34 migrations in order. The workflow also stopped the local Supabase stack successfully.
 
 These automated checks do not replace end-to-end, authorization or production-environment testing.
 
