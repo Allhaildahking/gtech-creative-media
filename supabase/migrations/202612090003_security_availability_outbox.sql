@@ -204,15 +204,15 @@ create policy "staff_requests_own_leave" on public.staff_leave_requests
   for insert to authenticated with check (staff_user_id = (select auth.uid()));
 create policy "staff_reads_own_task_project" on public.projects
   for select to authenticated using (
-    exists(select 1 from public.project_tasks t where t.project_id = id and t.assigned_to = (select auth.uid()))
+    exists(select 1 from public.project_tasks t where t.project_id = projects.id and t.assigned_to = (select auth.uid()))
   );
 create policy "staff_reads_assigned_project_services" on public.project_services
   for select to authenticated using (
-    exists(select 1 from public.project_tasks t where t.project_id = project_id and t.assigned_to = (select auth.uid()))
+    exists(select 1 from public.project_tasks t where t.project_id = project_services.project_id and t.assigned_to = (select auth.uid()))
   );
 create policy "staff_reads_assigned_event_segments" on public.event_segments
   for select to authenticated using (
-    exists(select 1 from public.project_tasks t where t.project_id = project_id and t.assigned_to = (select auth.uid()))
+    exists(select 1 from public.project_tasks t where t.project_id = event_segments.project_id and t.assigned_to = (select auth.uid()))
   );
 
 -- These queues are service-role only. They contain internal provider payloads and delivery state.
