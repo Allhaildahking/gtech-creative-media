@@ -39,6 +39,7 @@ export default function LoginPage() {
         {message && <p role="alert" style={{ color: "#f2a3a3", fontSize: 13 }}>{message}</p>}
         <button disabled={busy} className="primary" type="submit">{busy ? "Signing in…" : "Sign in"}</button>
       </form>
+      <p style={{ color: "var(--muted)", fontSize: 13, marginTop: 14 }}><Link className="gold" href="/forgot-password">Forgot password?</Link></p>
       <p style={{ color: "var(--muted)", fontSize: 13, marginTop: 22 }}>New to GTECH? <Link className="gold" href="/register">Create an account</Link></p>
     </section>
   </main>;
