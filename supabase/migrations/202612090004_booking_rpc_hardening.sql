@@ -128,7 +128,7 @@ begin
   if not exists (
     select 1 from public.booking_holds h
     where h.booking_request_id = p_booking_request_id
-      and h.released_at is null and h.expires_at > now()
+      and h.released_at is null
   ) then
     raise exception 'The 15-minute resource hold has expired. Recheck availability before approving.';
   end if;
