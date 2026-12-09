@@ -16,6 +16,7 @@ declare
   v_invoice public.invoices%rowtype;
   v_paid numeric(12,2);
   v_payment_id uuid := gen_random_uuid();
+  v_booking record;
 begin
   if p_actor_id is null or p_invoice_id is null or p_amount_ngn is null or p_amount_ngn <= 0 then
     raise exception 'Actor, invoice and positive payment amount are required.';
@@ -53,22 +54,18 @@ begin
     case when v_paid + p_amount_ngn >= v_invoice.total_ngn then 'paid' else 'part_paid' end
   where id = p_invoice_id;
 
-  update public.booking_requests b
-    set status = 'deposit_verified_pending_approval', updated_at = now()
-  where b.invoice_id = p_invoice_id
-    and b.status in ('slot_held','deposit_pending')
-    and v_paid + p_amount_ngn >= b.deposit_required_ngn
-    and exists(select 1 from public.booking_holds h where h.booking_request_id = b.id and h.released_at is null and h.expires_at > now());
-
-  insert into public.booking_events(booking_request_id,from_status,to_status,actor_id,reason)
-  select b.id,'deposit_pending','deposit_verified_pending_approval',p_actor_id,'Management recorded and verified payment.'
-  from public.booking_requests b
-  where b.invoice_id = p_invoice_id
-    and b.status = 'deposit_verified_pending_approval'
-    and not exists(
-      select 1 from public.booking_events be
-      where be.booking_request_id = b.id and be.to_status = 'deposit_verified_pending_approval'
-    );
+  for v_booking in
+    select b.id,b.status from public.booking_requests b
+    where b.invoice_id = p_invoice_id
+      and b.status in ('slot_held','deposit_pending')
+      and v_paid + p_amount_ngn >= b.deposit_required_ngn
+      and exists(select 1 from public.booking_holds h where h.booking_request_id = b.id and h.released_at is null and h.expires_at > now())
+    for update
+  loop
+    update public.booking_requests set status='deposit_verified_pending_approval',updated_at=now() where id=v_booking.id;
+    insert into public.booking_events(booking_request_id,from_status,to_status,actor_id,reason)
+    values(v_booking.id,v_booking.status,'deposit_verified_pending_approval',p_actor_id,'Management recorded and verified payment.');
+  end loop;
 
   insert into public.audit_log(actor_id,action,entity_type,entity_id,after_data)
   values(p_actor_id,'payment.manual_recorded','payment',v_payment_id,
@@ -92,7 +89,7 @@ declare
   v_payment public.payment_transactions%rowtype;
   v_invoice public.invoices%rowtype;
   v_paid numeric(12,2);
-  v_new_status public.booking_status;
+  v_booking record;
 begin
   select * into v_payment from public.payment_transactions where id = p_payment_id;
   if not found or v_payment.status <> 'pending' or v_payment.invoice_id is null then
@@ -132,22 +129,17 @@ begin
     case when v_paid + v_payment.amount_ngn >= v_invoice.total_ngn then 'paid' else 'part_paid' end
   where id = v_invoice.id;
 
-  for v_new_status in
-    select b.status from public.booking_requests b
+  for v_booking in
+    select b.id,b.status from public.booking_requests b
     where b.invoice_id = v_invoice.id
       and b.status in ('slot_held','deposit_pending')
       and v_paid + v_payment.amount_ngn >= b.deposit_required_ngn
       and exists(select 1 from public.booking_holds h where h.booking_request_id = b.id and h.released_at is null and h.expires_at > now())
+    for update
   loop
-    update public.booking_requests b
-      set status = 'deposit_verified_pending_approval', updated_at = now()
-    where b.invoice_id = v_invoice.id and b.status = v_new_status;
-
+    update public.booking_requests set status='deposit_verified_pending_approval',updated_at=now() where id=v_booking.id;
     insert into public.booking_events(booking_request_id,from_status,to_status,actor_id,reason)
-    select b.id,v_new_status,'deposit_verified_pending_approval',p_actor_id,'Bank transfer verified by management.'
-    from public.booking_requests b
-    where b.invoice_id = v_invoice.id and b.status = 'deposit_verified_pending_approval'
-      and not exists(select 1 from public.booking_events be where be.booking_request_id = b.id and be.to_status = 'deposit_verified_pending_approval');
+    values(v_booking.id,v_booking.status,'deposit_verified_pending_approval',p_actor_id,'Bank transfer verified by management.');
   end loop;
 
   insert into public.audit_log(actor_id,action,entity_type,entity_id,after_data)
