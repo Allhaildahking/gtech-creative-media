@@ -14,6 +14,7 @@ The local Supabase config enables anonymous sign-in. The booking page uses Supab
 
 ## Static review observations
 
+- The booking request flow accepts multiple service/package lines and multiple non-overlapping event-day windows, each with its own location and time range. It records an enquiry only; no slot is held until a quote is accepted.
 - The booking hold route authenticates the session, verifies project ownership and invoice/project association, and delegates resource allocation to a service-role-only database RPC.
 - The automatic hold RPC validates invoice association, requires confirmed event durations and service resource requirements, allocates staff/equipment inside a transaction, and relies on a GiST exclusion constraint to prevent overlapping active allocations.
 - The approval RPC checks the expected deposit state, active hold, active allocations, and successful payment allocations against the specific invoice before confirming.
