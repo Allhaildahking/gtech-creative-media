@@ -16,11 +16,19 @@ export default async function AccountPage() {
     .order("created_at", { ascending: false });
 
   const projectIds = (projects ?? []).map(project => project.id);
-  const [invoices,waitlist] = await Promise.all([
-    projectIds.length ? supabase.from("invoices").select("id,invoice_number,project_id,total_ngn,deposit_required_ngn,status,due_at").in("project_id",projectIds).order("created_at",{ascending:false}) : Promise.resolve({data:[]}),
-    projectIds.length ? supabase.from("booking_waitlist").select("project_id,status,notified_at").in("project_id",projectIds) : Promise.resolve({data:[]}),
-  ]);
-  const waitlistMap=new Map((waitlist.data??[]).map(item=>[item.project_id,item]));
+  const invoicesResult = projectIds.length
+    ? await supabase.from("invoices").select("id,invoice_number,project_id,total_ngn,deposit_required_ngn,status,due_at").in("project_id",projectIds).order("created_at",{ascending:false})
+    : null;
+  const waitlistResult = projectIds.length
+    ? await supabase.from("booking_waitlist").select("project_id,status,notified_at").in("project_id",projectIds)
+    : null;
+  const receiptsResult = projectIds.length
+    ? await supabase.from("payment_receipts").select("id,receipt_number,project_id,amount_ngn,issued_at").in("project_id",projectIds).order("issued_at",{ascending:false})
+    : null;
+  const invoices=invoicesResult?.data??[];
+  const waitlist=waitlistResult?.data??[];
+  const receipts=receiptsResult?.data??[];
+  const waitlistMap=new Map(waitlist.map(item=>[item.project_id,item]));
 
   return <main className="shell" style={{ minHeight: "100vh", padding: "32px 0 80px" }}>
     <div className="container">
@@ -46,7 +54,7 @@ export default async function AccountPage() {
         {!invoices?.length ? <p style={{ color: "var(--muted)", paddingBlock: 18 }}>Your invoices will appear here when GTECH issues them.</p> :
           <div style={{ display: "grid", gap: 14, marginTop: 18 }}>{invoices.map(invoice => <article key={invoice.id} style={{ padding: 16, border: "1px solid var(--line)", borderRadius: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", gap: 12, flexWrap: "wrap" }}><strong>{invoice.invoice_number}</strong><span className="gold">{invoice.status}</span></div>
-            <p style={{ color: "var(--muted)", fontSize: 13, margin: "8px 0" }}>Total ₦{Number(invoice.total_ngn).toLocaleString("en-NG")} · Deposit ₦{Number(invoice.deposit_required_ngn).toLocaleString("en-NG")}</p>
+            <p style={{ color: "var(--muted)", fontSize: 13, margin: "8px 0" }}>Total ₦{Number(invoice.total_ngn).toLocaleString("en-NG")} · Deposit ₦{Number(invoice.deposit_required_ngn).toLocaleString("en-NG")}</p><p style={{fontSize:12,margin:"8px 0"}}><a className="gold" href={"/api/invoices/"+invoice.id} target="_blank" rel="noreferrer">View / print invoice ↗</a></p>{receipts.filter(receipt=>receipt.project_id===invoice.project_id).map(receipt=><p key={receipt.id} style={{fontSize:12,margin:"6px 0"}}><a className="gold" href={"/api/receipts/"+receipt.id} target="_blank" rel="noreferrer">Receipt {receipt.receipt_number} · ₦{Number(receipt.amount_ngn).toLocaleString("en-NG")} ↗</a></p>) }
             {!["paid","void","draft"].includes(invoice.status) && <PaymentProofForm invoiceId={invoice.id}/>}
           </article>)}</div>}
       </section>
