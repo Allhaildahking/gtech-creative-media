@@ -8,7 +8,7 @@ export async function POST(_request:Request,{params}:{params:Promise<{id:string}
  const {data:quote}=await session.from("project_quotes").select("id,project_id,quote_number,status,currency,subtotal_ngn,discount_ngn,tax_ngn,total_ngn,deposit_percent,expires_at,terms_snapshot,lines_snapshot").eq("id",id).maybeSingle();
  if(!quote||quote.status!=="sent")return NextResponse.json({error:"This quote is no longer available for acceptance."},{status:404});
  if(quote.expires_at&&new Date(quote.expires_at)<=new Date())return NextResponse.json({error:"This quote has expired. Ask GTECH for an updated quote."},{status:409});
- const {data:project}=await session.from("projects").select("id,project_ref").eq("id",quote.project_id).eq("client_id",user.id).maybeSingle();
+ const {data:project}=await session.from("projects").select("id,project_ref,client_email").eq("id",quote.project_id).eq("client_id",user.id).maybeSingle();
  if(!project)return NextResponse.json({error:"Quote not found."},{status:404});
  const admin=createAdminClient();
  const invoiceId=randomUUID();const total=Number(quote.total_ngn);const deposit=Math.round(total*Number(quote.deposit_percent)/100);
@@ -33,7 +33,7 @@ export async function POST(_request:Request,{params}:{params:Promise<{id:string}
  await admin.from("project_quotes").update({status:"accepted",accepted_at:new Date().toISOString()}).eq("id",quote.id);
  await admin.from("projects").update({status:"quoted"}).eq("id",project.id);
  await admin.from("notification_outbox").insert([
-  {recipient_email:user.email??null,recipient_user_id:user.id,template_key:"quote_accepted",payload:{title:"Your GTECH quote is accepted",message:"Invoice "+invoiceId+" is ready. Your requested resources are held for 15 minutes; submit the 60% deposit proof before the hold expires."}},
+  {recipient_email:project.client_email??user.email??null,recipient_user_id:user.id,template_key:"quote_accepted",payload:{title:"Your GTECH quote is accepted",message:"Invoice "+invoiceId+" is ready. Your requested resources are held for 15 minutes; submit the 60% deposit proof before the hold expires."}},
   ...(process.env.GTECH_ADMIN_EMAIL?[{recipient_email:process.env.GTECH_ADMIN_EMAIL,template_key:"quote_accepted_admin",payload:{title:"Client accepted a quote",message:"Project "+project.project_ref+" accepted quote "+quote.quote_number+". Verify the deposit and approve the booking."}}]:[]),
  ]);
  return NextResponse.json({ok:true,invoiceId,bookingRequestId:booking?.booking_request_id,expiresAt:booking?.hold_expires_at,depositRequiredNgn:deposit,message:"Quote accepted. Your requested resources are held for 15 minutes. The booking is not confirmed until the deposit is verified and GTECH approves it."});
