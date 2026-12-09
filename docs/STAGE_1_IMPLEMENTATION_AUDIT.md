@@ -1,0 +1,49 @@
+# Stage 1 implementation audit
+
+**Branch:** `feat/stage-1-foundation`  
+**Audit date:** 9 December 2026  
+**Scope:** Static review of the current branch contents and key booking, payment, authorization, notification, and delivery paths.
+
+## Current implementation inventory
+
+The branch contains a Next.js 15 / React 19 / TypeScript application, Supabase SSR authentication, public service and booking pages, client account/project screens, management and staff screens, API routes for core operations, and 23 ordered SQL migration files (`202612090001` through `202612090023`).
+
+The migrations cover the initial domain schema, quotes/invoices/payment ledger, RLS and resource availability, hardened booking RPCs, automatic staff/equipment allocation, guest enquiry support, catalogue seed data, management/finance guards, private storage, atomic finance operations, booking management, notifications, client requests/complaints, event duration confirmation, payment receipts, consent/guardian controls, and basic expenses.
+
+The local Supabase config enables anonymous sign-in. The booking page uses Supabase anonymous auth for guest checkout; the booking request API then creates the client/project context. Quote acceptance reuses the pending booking request when creating the 15-minute resource hold.
+
+## Static review observations
+
+- The booking hold route authenticates the session, verifies project ownership and invoice/project association, and delegates resource allocation to a service-role-only database RPC.
+- The automatic hold RPC validates invoice association, requires confirmed event durations and service resource requirements, allocates staff/equipment inside a transaction, and relies on a GiST exclusion constraint to prevent overlapping active allocations.
+- The approval RPC checks the expected deposit state, active hold, active allocations, and successful payment allocations against the specific invoice before confirming.
+- Profile self-service updates are restricted to name and phone; role changes are not exposed through the profile update surface.
+- Management API routes check the signed-in profile role before using the service-role client.
+- Payment proof upload checks invoice visibility through the authenticated client, restricts file types/size, stores the file in private storage, and creates a pending payment record rather than crediting it automatically.
+- Delivery download checks authenticated ownership, delivery availability/expiry, and outstanding invoice status before issuing a short-lived signed URL.
+- The notification worker uses a database claim function with `FOR UPDATE SKIP LOCKED`, retry scheduling, and a CRON secret gate.
+
+These are static code observations, not proof of runtime correctness or a completed penetration test.
+
+## Verification still required
+
+The following checks have **not** been represented as passing:
+
+1. Clean local Supabase reset applying all 23 migrations in order.
+2. TypeScript, ESLint, and production build against the current PR head.
+3. End-to-end guest booking, quote acceptance, 15-minute expiry, deposit verification, Golden approval, and competing-resource concurrency tests.
+4. RLS tests using anon, anonymous-auth, ordinary client, staff, finance, manager, and admin identities.
+5. Payment-proof ownership, duplicate submission, invoice overpayment, payment allocation and receipt consistency tests.
+6. Private delivery upload/download and unpaid-balance denial tests.
+7. Notification worker retry, duplicate delivery, and scheduled invocation tests.
+8. Mobile layout, accessibility, and browser smoke tests.
+
+## Launch configuration still needed
+
+No production Supabase project, payment gateway, Resend domain, CRON schedule, or production hosting environment has been provisioned or verified in this repository audit. Do not accept real bookings or payments until those are configured and the checks above pass.
+
+GTECH must still supply/approve official contact details, domain, business registration/tax details, privacy notice and retention schedule. Tax collection must remain disabled until VAT status and applicable treatment are confirmed.
+
+## Release gate
+
+Keep the pull request unmerged until clean migration application, automated checks, critical workflow tests, authorization/RLS tests, and a deploy preview have been verified. This audit records implementation progress and remaining verification; it is not a launch approval.
