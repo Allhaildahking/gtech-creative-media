@@ -26,6 +26,11 @@ export async function POST(request:Request){
  const extension=file.type==="image/jpeg"?"jpg":file.type==="image/png"?"png":file.type==="image/webp"?"webp":"mp4";
  const path=randomUUID()+"."+extension;
  const admin=createAdminClient();
+ if(sourceType==="client_consent"){
+  if(!/^[0-9a-f-]{36}$/i.test(consentId))return NextResponse.json({error:"Choose a recorded portfolio consent for client media."},{status:400});
+  const {data:consent}=await admin.from("media_consents").select("id,purpose,granted,withdrawn_at").eq("id",consentId).maybeSingle();
+  if(!consent||consent.purpose!=="portfolio"||!consent.granted||consent.withdrawn_at)return NextResponse.json({error:"That portfolio consent is not active. Ask the client for permission before publishing."},{status:403});
+ }
  const {error:uploadError}=await admin.storage.from("portfolio").upload(path,await file.arrayBuffer(),{contentType:file.type,upsert:false});
  if(uploadError)return NextResponse.json({error:"Could not upload this portfolio file."},{status:503});
  const {data,error}=await admin.from("portfolio_items").insert({
