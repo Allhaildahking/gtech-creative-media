@@ -16,8 +16,10 @@ export async function POST(request:Request){
  const description=String(form.get("description")??"").trim();
  const altText=String(form.get("altText")??"").trim();
  const isPublished=form.get("isPublished")==="true";
+ const sourceType=String(form.get("sourceType")??"owned");
+ const consentId=String(form.get("consentId")??"").trim();
  const file=form.get("file");
- if(title.length<2||title.length>120||category.length<2||category.length>60||altText.length<5||altText.length>240)
+ if(title.length<2||title.length>120||category.length<2||category.length>60||altText.length<5||altText.length>240||!["owned","client_consent"].includes(sourceType))
   return NextResponse.json({error:"Add a title, category and descriptive alt text."},{status:400});
  if(!(file instanceof File)||!allowedTypes.has(file.type)||file.size<=0||file.size>maxSize)
   return NextResponse.json({error:"Choose a JPG, PNG, WebP or MP4 file up to 50 MB."},{status:400});
@@ -28,7 +30,7 @@ export async function POST(request:Request){
  if(uploadError)return NextResponse.json({error:"Could not upload this portfolio file."},{status:503});
  const {data,error}=await admin.from("portfolio_items").insert({
   title,category,description,alt_text:altText,storage_path:path,
-  media_type:file.type==="video/mp4"?"video":"image",is_published:isPublished,created_by:context.user.id,
+  media_type:file.type==="video/mp4"?"video":"image",is_published:isPublished,source_type:sourceType,consent_id:sourceType==="client_consent"?consentId:null,created_by:context.user.id,
  }).select("id").single();
  if(error||!data){await admin.storage.from("portfolio").remove([path]);return NextResponse.json({error:"Could not save the portfolio record."},{status:500});}
  await admin.from("audit_log").insert({actor_id:context.user.id,action:"portfolio.item_created",entity_type:"portfolio_item",entity_id:data.id,after_data:{title,category,is_published:isPublished,media_type:file.type==="video/mp4"?"video":"image"}});
