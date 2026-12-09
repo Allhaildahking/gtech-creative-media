@@ -44,8 +44,8 @@ export async function POST(request:Request){
   p_date:parsed.data.date,
   p_duration_minutes:durationMinutes,
   p_slot_interval_minutes:30,
-  p_open_time:"08:00",
-  p_close_time:"20:00",
+  p_open_time:"00:00",
+  p_close_time:"23:59",
  });
  if(error)return NextResponse.json({error:"Availability could not be checked right now. You can still submit your preferred time for manual review."},{status:503});
  return NextResponse.json(data);
