@@ -16,9 +16,11 @@ export default async function AccountPage() {
     .order("created_at", { ascending: false });
 
   const projectIds = (projects ?? []).map(project => project.id);
-  const { data: invoices } = projectIds.length
-    ? await supabase.from("invoices").select("id,invoice_number,project_id,total_ngn,deposit_required_ngn,status,due_at").in("project_id",projectIds).order("created_at",{ascending:false})
-    : { data: [] };
+  const [invoices,waitlist] = await Promise.all([
+    projectIds.length ? supabase.from("invoices").select("id,invoice_number,project_id,total_ngn,deposit_required_ngn,status,due_at").in("project_id",projectIds).order("created_at",{ascending:false}) : Promise.resolve({data:[]}),
+    projectIds.length ? supabase.from("booking_waitlist").select("project_id,status,notified_at").in("project_id",projectIds) : Promise.resolve({data:[]}),
+  ]);
+  const waitlistMap=new Map((waitlist.data??[]).map(item=>[item.project_id,item]));
 
   return <main className="shell" style={{ minHeight: "100vh", padding: "32px 0 80px" }}>
     <div className="container">
@@ -37,7 +39,7 @@ export default async function AccountPage() {
           <h2 style={{ margin: 0 }}>Your projects</h2><span style={{ color: "var(--muted)", fontSize: 12 }}>{projects?.length ?? 0} total</span>
         </div>
         {!projects?.length ? <p style={{ color: "var(--muted)", paddingBlock: 26 }}>No projects yet. Start a conversation with the GTECH team to get things moving.</p> :
-          <div style={{ display: "grid", gap: 10, marginTop: 22 }}>{projects.map(project => <Link href={"/account/projects/"+project.id} key={project.id} style={{ padding: 16, border: "1px solid var(--line)", borderRadius: 14, display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}><div><strong>{project.title}</strong><p style={{ color: "var(--muted)", fontSize: 12, margin: "6px 0 0" }}>{project.project_ref}</p></div><span className="gold" style={{ fontSize: 12 }}>{project.status.replaceAll("_", " ")} →</span></Link>)}</div>}
+          <div style={{ display: "grid", gap: 10, marginTop: 22 }}>{projects.map(project => <Link href={"/account/projects/"+project.id} key={project.id} style={{ padding: 16, border: "1px solid var(--line)", borderRadius: 14, display: "flex", justifyContent: "space-between", gap: 16, flexWrap: "wrap" }}><div><strong>{project.title}</strong><p style={{ color: "var(--muted)", fontSize: 12, margin: "6px 0 0" }}>{project.project_ref}</p></div><div style={{display:"grid",gap:5,textAlign:"right"}}><span className="gold" style={{ fontSize: 12 }}>{project.status.replaceAll("_", " ")} →</span>{waitlistMap.get(project.id)&&<small style={{color:"var(--muted)"}}>Waitlist: {waitlistMap.get(project.id)?.status==="notified"?"availability update sent":"waiting for availability"}</small>}</div></Link>)}</div>}
       </section>
       <section className="glass" style={{ borderRadius: 20, padding: 24, marginTop: 18 }}>
         <h2 style={{ margin: 0 }}>Invoices & payments</h2>
