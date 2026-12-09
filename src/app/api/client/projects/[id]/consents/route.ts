@@ -20,9 +20,9 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
   return NextResponse.json({error:"A parent or legal guardian must provide their name, relationship and confirmation for a minor."},{status:400});
  const admin=createAdminClient();const now=new Date().toISOString();
  if(!parsed.data.granted){
-  const {data:active}=await admin.from("media_consents").select("id").eq("project_id",id).eq("client_id",user.id).eq("purpose",parsed.data.purpose).eq("granted",true).is("withdrawn_at",null).order("created_at",{ascending:false}).limit(1).maybeSingle();
-  if(active){
-   const {error}=await admin.from("media_consents").update({granted:false,withdrawn_at:now,evidence_note:parsed.data.evidenceNote}).eq("id",active.id).eq("client_id",user.id);
+  const {data:active}=await admin.from("media_consents").select("id").eq("project_id",id).eq("client_id",user.id).eq("purpose",parsed.data.purpose).eq("granted",true).is("withdrawn_at",null);
+  if(active?.length){
+   const {error}=await admin.from("media_consents").update({granted:false,withdrawn_at:now,evidence_note:parsed.data.evidenceNote}).in("id",active.map(record=>record.id)).eq("client_id",user.id);
    if(error)return NextResponse.json({error:"Could not withdraw this permission."},{status:500});
   }else{
    const {error}=await admin.from("media_consents").insert({project_id:id,client_id:user.id,purpose:parsed.data.purpose,granted:false,granted_at:null,withdrawn_at:now,subject_is_minor:parsed.data.subjectIsMinor,guardian_name:null,guardian_relationship:null,guardian_confirmed:false,evidence_note:parsed.data.evidenceNote});
