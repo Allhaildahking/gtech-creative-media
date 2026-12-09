@@ -33,7 +33,7 @@ These are static code observations, not proof of runtime correctness or a comple
 
 ## Verification still required
 
-A clean local Supabase reset successfully applied migrations 001–029 in CI. Migration 030 (private portfolio media) was added afterward; its current-head reset is still awaiting a completed run. TypeScript and ESLint passed on the preceding code-check run. The production build then exposed a missing-env prerender failure; a build-only Supabase placeholder fix is committed and awaits its rerun.
+A clean local Supabase reset successfully applied all 30 migrations in CI (run 289). TypeScript, ESLint and the production build also passed on commit 080078f. Subsequent changes add guest account claiming and CI concurrency/build environment refinements; those changes still need a current-head rerun.
 
 The following checks have **not** been represented as passing:
 
