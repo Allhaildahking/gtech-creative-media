@@ -13,6 +13,10 @@ const schema=z.object({
  startsAt:z.string().datetime({offset:true}),
  location:z.string().trim().min(3).max(300),
  notes:z.string().trim().max(3000).default(""),
+ subjectIsMinor:z.boolean().default(false),
+ guardianName:z.string().trim().max(100).optional(),
+ guardianRelationship:z.string().trim().max(80).optional(),
+ guardianConfirmed:z.boolean().default(false),
 }).strict();
 
 export async function POST(request:Request){
@@ -21,6 +25,8 @@ export async function POST(request:Request){
  let body:unknown;try{body=await request.json()}catch{return NextResponse.json({error:"Invalid booking details."},{status:400})}
  const parsed=schema.safeParse(body);if(!parsed.success)return NextResponse.json({error:"Check the contact details, service, date and location."},{status:400});
  const input=parsed.data;const start=new Date(input.startsAt);
+ if(input.subjectIsMinor&&(!input.guardianConfirmed||!input.guardianName||!input.guardianRelationship))
+  return NextResponse.json({error:"A parent or legal guardian must provide their name, relationship and confirmation for a minor."},{status:400});
  if(!Number.isFinite(start.getTime())||start.getTime()<Date.now()+10*60*1000)return NextResponse.json({error:"Choose a future start time with at least ten minutes' notice."},{status:400});
 
  const admin=createAdminClient();
@@ -37,6 +43,8 @@ export async function POST(request:Request){
  const {error:projectError}=await admin.from("projects").insert({
   id:projectId,project_ref:projectRef,client_id:user.id,title,status:"enquiry",
   client_email:input.email.toLowerCase(),client_phone:input.phone,client_notes:input.notes,
+  subject_is_minor:input.subjectIsMinor,guardian_name:input.subjectIsMinor?input.guardianName:null,
+  guardian_relationship:input.subjectIsMinor?input.guardianRelationship:null,guardian_confirmed:input.subjectIsMinor&&input.guardianConfirmed,
  });
  if(projectError)return NextResponse.json({error:"Could not create your project request."},{status:500});
 
