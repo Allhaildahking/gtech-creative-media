@@ -32,7 +32,7 @@ These are static code observations, not proof of runtime correctness or a comple
 
 ## Verification still required
 
-The following checks have **not** been represented as passing:
+The following checks have **not** been represented as passing (the clean migration reset is now wired into CI and must pass on the current head):
 
 1. Clean local Supabase reset applying all 23 migrations in order.
 2. TypeScript, ESLint, and production build against the current PR head.
