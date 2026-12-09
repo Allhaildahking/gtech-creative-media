@@ -36,8 +36,8 @@ export async function POST(request:Request){
    await admin.from("booking_waitlist").update({last_checked_at:new Date().toISOString(),check_count:Number(entry.check_count??0)+1}).eq("id",entry.id);
    continue;
   }
-  const {error:markError}=await admin.from("booking_waitlist").update({status:"notified",notified_at:new Date().toISOString(),last_checked_at:new Date().toISOString(),check_count:Number(entry.check_count??0)+1}).eq("id",entry.id).eq("status","pending");
-  if(markError)continue;
+  const {data:marked,error:markError}=await admin.from("booking_waitlist").update({status:"notified",notified_at:new Date().toISOString(),last_checked_at:new Date().toISOString(),check_count:Number(entry.check_count??0)+1}).eq("id",entry.id).eq("status","pending").select("id").maybeSingle();
+  if(markError||!marked)continue;
   const message="Resources have opened for your preferred dates on project "+project.project_ref+". This is a notification only; no slot is reserved. Contact GTECH to confirm the quote and request a new 15-minute hold.";
   const {error:outboxError}=await admin.from("notification_outbox").insert([
    {recipient_email:project.client_email,recipient_user_id:project.client_id,template_key:"waitlist_availability",payload:{title:"Availability update from GTECH",message}},
