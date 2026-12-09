@@ -35,13 +35,13 @@ These are static code observations, not proof of runtime correctness or a comple
 
 ## Verification status
 
-The merged main-branch CI run (run 372) passed TypeScript, ESLint, production build, and a clean local Supabase reset applying all 33 migrations in order. The workflow also stopped the local Supabase stack successfully.
+The main-branch CI run 387 passed TypeScript, ESLint, production build, and a clean local Supabase reset applying all 34 migrations in order. The workflow also stopped the local Supabase stack successfully.
 
 These automated checks do not replace end-to-end, authorization or production-environment testing.
 
 ## Known product gaps before public launch
 
-- The booking form accepts preferred dates and time windows and performs a server-side resource preview on submission. It does not yet dynamically filter the date/time picker to show only available slots. The preview is advisory; the final atomic hold is authoritative.
+- The booking form now offers server-checked 30-minute start-time suggestions for a selected date. It checks configured staff/equipment, weekly availability, existing allocations, manual blocks and approved leave. Suggestions are advisory; the final 15-minute hold rechecks atomically. A preferred time can still be submitted for manual review if no suggested slot is available.
 - Selected service/package lines currently apply to all event days in a multi-day request. Per-day service assignment is not yet modeled; Golden must review and adjust service coverage per day until that is implemented.
 - Debit-card checkout is not connected. Bank-transfer proof and cash workflows are implemented.
 - Full browser-based end-to-end tests, role-by-role RLS tests and production-like payment/notification tests remain launch gates.
