@@ -16,9 +16,11 @@ export default function LoginPage() {
     setMessage("");
     try {
       const supabase = createClient();
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
-      window.location.assign("/account");
+      const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
+      const destination = profile?.role === "staff" ? "/staff" : ["admin","manager","finance"].includes(profile?.role ?? "") ? "/admin" : "/account";
+      window.location.assign(destination);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to sign in.");
     } finally {
