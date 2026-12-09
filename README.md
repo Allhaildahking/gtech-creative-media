@@ -15,7 +15,7 @@ Cinematic dark foundations, white typography, restrained gold/yellow highlights,
 
 ## Current implementation status
 
-The `feat/stage-1-foundation` branch contains the first broad Stage 1 implementation, not just a scaffold:
+Stage 1 is merged into `main`. The repository contains the first broad Stage 1 implementation, not just a scaffold:
 
 - Next.js 15 App Router, React 19 and TypeScript.
 - Supabase SSR authentication, including anonymous sign-in for guest booking.
@@ -24,10 +24,11 @@ The `feat/stage-1-foundation` branch contains the first broad Stage 1 implementa
 - Management screens for bookings, enquiries, projects, finance, resources, services and support.
 - Staff task and leave views.
 - API routes for booking requests/holds, quote acceptance, payments/proofs, receipts, projects, services, resource management, client requests, complaints, reviews, deliveries and staff operations.
-- 33 SQL migrations for the domain schema, RLS, scheduling, resource allocation, quotes/invoices, payment ledger, receipts, notifications, private media, consent, expense tracking finance-role scoping baseline equipment requirements and removal of the legacy booking-hold RPC.
+- 34 SQL migrations for the domain schema, RLS, scheduling, resource allocation, quotes/invoices, payment ledger, receipts, notifications, private media, consent, expense tracking finance-role scoping baseline equipment requirements and removal of the legacy booking-hold RPC.
 - Private storage buckets and signed delivery access.
 - Database-backed notification outbox and scheduled dispatch endpoint.
-- GitHub Actions workflow for typecheck, lint and production build.
+- GitHub Actions workflow for typecheck, lint, production build and clean local migration reset.
+- Server-checked 30-minute booking start-time suggestions, with the final 15-minute hold remaining authoritative.
 
 This inventory describes committed code. It does **not** mean all workflows have passed integration tests or are ready for production.
 
@@ -40,6 +41,7 @@ This inventory describes committed code. It does **not** mean all workflows have
 - [Database design](docs/DATABASE_DESIGN.md)
 - [Stage 1 requirements audit](docs/STAGE_1_AUDIT.md)
 - [Stage 1 implementation audit](docs/STAGE_1_IMPLEMENTATION_AUDIT.md)
+- [Deployment runbook](docs/DEPLOYMENT_RUNBOOK.md)
 
 ## Local development
 
