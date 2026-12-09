@@ -23,6 +23,29 @@ export async function POST(request:Request){
  const admin=createAdminClient();
  const {data:expired,error:expiryError}=await admin.rpc("expire_booking_holds",{p_batch_size:250});
  if(expiryError)return NextResponse.json({error:"Could not expire booking holds."},{status:500});
+ const {data:waitlist}=await admin.from("booking_waitlist").select("id,project_id").eq("status","pending").order("created_at",{ascending:true}).limit(100);
+ let waitlistNotified=0;
+ for(const entry of waitlist??[]){
+  const {data:availability,error:availabilityError}=await admin.rpc("preview_booking_availability",{p_client_id:null,p_project_id:entry.project_id});
+  if(availabilityError||!availability?.available){
+   await admin.from("booking_waitlist").update({last_checked_at:new Date().toISOString(),check_count:1}).eq("id",entry.id);
+   continue;
+  }
+  const {data:project}=await admin.from("projects").select("client_id,client_email,project_ref").eq("id",entry.project_id).maybeSingle();
+  if(!project?.client_email){
+   await admin.from("booking_waitlist").update({last_checked_at:new Date().toISOString(),check_count:1}).eq("id",entry.id);
+   continue;
+  }
+  const {error:markError}=await admin.from("booking_waitlist").update({status:"notified",notified_at:new Date().toISOString(),last_checked_at:new Date().toISOString(),check_count:1}).eq("id",entry.id).eq("status","pending");
+  if(markError)continue;
+  const message="Resources have opened for your preferred dates on project "+project.project_ref+". This is a notification only; no slot is reserved. Contact GTECH to confirm the quote and request a new 15-minute hold.";
+  const {error:outboxError}=await admin.from("notification_outbox").insert([
+   {recipient_email:project.client_email,recipient_user_id:project.client_id,template_key:"waitlist_availability",payload:{title:"Availability update from GTECH",message}},
+   ...(process.env.GTECH_ADMIN_EMAIL?[{recipient_email:process.env.GTECH_ADMIN_EMAIL,template_key:"waitlist_admin",payload:{title:"A waitlist request can be reviewed",message:"Project "+project.project_ref+" now appears to have resource availability. Please review and contact the client."}}]:[]),
+  ]);
+  if(outboxError)await admin.from("booking_waitlist").update({status:"pending",notified_at:null}).eq("id",entry.id);
+  else waitlistNotified++;
+ }
  const {data:jobs,error:claimError}=await admin.rpc("claim_notification_outbox",{p_limit:50});
  if(claimError)return NextResponse.json({error:"Could not claim notification jobs."},{status:500});
  const apiKey=process.env.RESEND_API_KEY;const from=process.env.RESEND_FROM_EMAIL;
@@ -49,5 +72,5 @@ export async function POST(request:Request){
    failed++;
   }
  }
- return NextResponse.json({expiredHolds:expired??0,claimed:(jobs??[]).length,sent,failed});
+ return NextResponse.json({expiredHolds:expired??0,waitlistNotified,claimed:(jobs??[]).length,sent,failed});
 }
