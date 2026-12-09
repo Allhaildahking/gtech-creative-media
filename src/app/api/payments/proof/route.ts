@@ -26,8 +26,9 @@ export async function POST(request:Request){
    status:"pending",is_manual:true,proof_object_key:objectKey,
  }).select("id").single();
  if(error||!payment){await admin.storage.from("payment-proofs").remove([objectKey]);return NextResponse.json({error:"Could not register your payment evidence."},{status:500});}
+ const {data:projectContact}=await admin.from("projects").select("client_email").eq("id",invoice.project_id).maybeSingle();
  await admin.from("notification_outbox").insert([
-  {recipient_email:user.email??null,recipient_user_id:user.id,template_key:"payment_proof_received",payload:{title:"Your transfer proof was received",message:"GTECH will verify the transfer before crediting your invoice."}},
+  {recipient_email:projectContact?.client_email??user.email??null,recipient_user_id:user.id,template_key:"payment_proof_received",payload:{title:"Your transfer proof was received",message:"GTECH will verify the transfer before crediting your invoice."}},
   ...(process.env.GTECH_ADMIN_EMAIL?[{recipient_email:process.env.GTECH_ADMIN_EMAIL,template_key:"payment_proof_admin",payload:{title:"Bank transfer needs verification",message:"A client submitted payment evidence for invoice "+invoiceId+". Amount: NGN "+amount.toLocaleString("en-NG")+"."}}]:[]),
  ]);
  return NextResponse.json({ok:true,paymentId:payment.id,message:"Transfer evidence received. GTECH will verify the transfer before crediting your invoice."},{status:201});
