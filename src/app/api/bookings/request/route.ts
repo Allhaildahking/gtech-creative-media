@@ -32,24 +32,24 @@ export async function POST(request:Request){
   const admin=createAdminClient();
   const [{data:service},{data:pkg}] = await Promise.all([
     admin.from("services").select("id,name,default_duration_minutes,duration_is_configured,is_published").eq("id",input.serviceId).maybeSingle(),
-    admin.from("service_packages").select("id,service_id,name,price_ngn,is_active,duration_minutes").eq("id",input.packageId).maybeSingle(),
+    admin.from("service_packages").select("id,service_id,name,price_ngn,is_active,duration_minutes,is_starting_price").eq("id",input.packageId).maybeSingle(),
   ]);
   if(!service?.is_published||!pkg?.is_active||pkg.service_id!==service.id)
     return NextResponse.json({error:"That service package is no longer available."},{status:409});
 
-  if(!service.duration_is_configured && !pkg.duration_minutes){
+  if(pkg.is_starting_price || (!service.duration_is_configured && !pkg.duration_minutes)){
     const reference="ENQ-"+randomUUID().slice(0,8).toUpperCase();
     await admin.from("enquiries").insert({
       reference,full_name:input.fullName,email:input.email.toLowerCase(),phone:input.phone,
       service_interest:service.name+" — "+pkg.name,
-      message:"Requested date: "+start.toISOString()+". Location: "+input.location+". "+input.notes,
+      message:(pkg.is_starting_price?"Package is a starting price and requires a final quote. ":"Service duration needs management configuration. ")+"Requested date: "+start.toISOString()+". Location: "+input.location+". "+input.notes,
       preferred_date:start.toISOString().slice(0,10),source:"duration_review",
     });
     await admin.from("notification_outbox").insert([
-      {recipient_email:input.email.toLowerCase(),template_key:"booking_manual_review",payload:{title:"GTECH is reviewing your date",message:"Your request reference is "+reference+". We will confirm coverage duration and availability before asking for payment."}},
+      {recipient_email:input.email.toLowerCase(),template_key:"booking_manual_review",payload:{title:"GTECH is reviewing your request",message:"Your request reference is "+reference+". The team will confirm the final quote, coverage duration and availability before asking for payment."}},
       ...(process.env.GTECH_ADMIN_EMAIL?[{recipient_email:process.env.GTECH_ADMIN_EMAIL,template_key:"booking_manual_review_admin",payload:{title:"Booking needs manual review",message:input.fullName+" requested "+service.name+" on "+start.toISOString()+". Reference: "+reference+"."}}]:[]),
     ]);
-    return NextResponse.json({status:"manual_review",reference,message:"Your request has been sent to GTECH. The team will confirm the correct coverage duration and availability before taking payment. No date is reserved yet."},{status:202});
+    return NextResponse.json({status:"manual_review",reference,message:"Your request has been sent to GTECH for a final quote and availability review. No date is reserved and no payment is requested yet."},{status:202});
   }
 
   await admin.from("profiles").update({full_name:input.fullName,phone:input.phone}).eq("id",user.id);
