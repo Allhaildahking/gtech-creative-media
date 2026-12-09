@@ -43,6 +43,11 @@ export async function POST(request: Request) {
       source: "website",
     });
     if (error) throw error;
+    const notices = [
+      { recipient_email: parsed.data.email.toLowerCase(), template_key: "enquiry_received", payload: { title: "We've received your enquiry", message: "Your reference is "+reference+". The GTECH team will review your brief and contact you." } },
+      ...(process.env.GTECH_ADMIN_EMAIL ? [{ recipient_email: process.env.GTECH_ADMIN_EMAIL, template_key: "new_enquiry_admin", payload: { title: "New website enquiry", message: parsed.data.fullName+" asked about "+parsed.data.serviceInterest+". Reference: "+reference+". Email: "+parsed.data.email+". Phone: "+parsed.data.phone+"." } }] : []),
+    ];
+    await admin.from("notification_outbox").insert(notices);
     return NextResponse.json({ ok: true, reference, message: "Your enquiry has been received. The GTECH team will get back to you." }, { status: 201 });
   } catch {
     return NextResponse.json({ error: "We couldn't send your enquiry just now. Please try again or contact us on Instagram." }, { status: 503 });
