@@ -6,9 +6,9 @@
 
 ## Current implementation inventory
 
-The branch contains a Next.js 15 / React 19 / TypeScript application, Supabase SSR authentication, public service and booking pages, client account/project screens, management and staff screens, API routes for core operations, and 24 ordered SQL migration files (`202612090001` through `202612090023`).
+The branch contains a Next.js 15 / React 19 / TypeScript application, Supabase SSR authentication, public service and booking pages, client account/project screens, management and staff screens, API routes for core operations, and 25 ordered SQL migration files (`202612090001` through `202612090023`).
 
-The migrations cover the initial domain schema, quotes/invoices/payment ledger, RLS and resource availability, hardened booking RPCs, automatic staff/equipment allocation, guest enquiry support, catalogue seed data, management/finance guards, private storage, atomic finance operations, booking management, notifications, client requests/complaints, event duration confirmation, payment receipts, consent/guardian controls, basic expenses and finance-role scoping.
+The migrations cover the initial domain schema, quotes/invoices/payment ledger, RLS and resource availability, hardened booking RPCs, automatic staff/equipment allocation, guest enquiry support, catalogue seed data, management/finance guards, private storage, atomic finance operations, booking management, notifications, client requests/complaints, event duration confirmation, payment receipts, consent/guardian controls, basic expenses, finance-role scoping and baseline equipment requirements.
 
 The local Supabase config enables anonymous sign-in. The booking page uses Supabase anonymous auth for guest checkout; the booking request API then creates the client/project context. Quote acceptance reuses the pending booking request when creating the 15-minute resource hold.
 
@@ -18,7 +18,8 @@ The local Supabase config enables anonymous sign-in. The booking page uses Supab
 - The automatic hold RPC validates invoice association, requires confirmed event durations and service resource requirements, allocates staff/equipment inside a transaction, and relies on a GiST exclusion constraint to prevent overlapping active allocations.
 - The approval RPC checks the expected deposit state, active hold, active allocations, and successful payment allocations against the specific invoice before confirming.
 - Profile self-service updates are restricted to name and phone; role changes are not exposed through the profile update surface.
-- Finance users are separated from broad management reads: a new migration restricts general management RLS to managers/admins and grants finance read access only to financial records and payment proof objects. The finance dashboard routes finance users directly to the finance desk.
+- Finance users are separated from broad management reads: a migration restricts general management RLS to managers/admins and grants finance read access only to financial records and payment proof objects. The finance dashboard routes finance users directly to the finance desk.
+- Every published launch service now requires at least one equipment resource as well as its configured staff requirement; service-specific equipment skills and quantities remain configurable by management.
 - Management API routes check the signed-in profile role before using the service-role client.
 - Payment proof upload checks invoice visibility through the authenticated client, restricts file types/size, stores the file in private storage, and creates a pending payment record rather than crediting it automatically.
 - Delivery download checks authenticated ownership, delivery availability/expiry, and outstanding invoice status before issuing a short-lived signed URL.
