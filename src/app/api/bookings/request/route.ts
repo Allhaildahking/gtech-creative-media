@@ -31,11 +31,22 @@ export async function POST(request:Request){
 
   const admin=createAdminClient();
   const [{data:service},{data:pkg}] = await Promise.all([
-    admin.from("services").select("id,name,default_duration_minutes,is_published").eq("id",input.serviceId).maybeSingle(),
+    admin.from("services").select("id,name,default_duration_minutes,duration_is_configured,is_published").eq("id",input.serviceId).maybeSingle(),
     admin.from("service_packages").select("id,service_id,name,price_ngn,is_active,duration_minutes").eq("id",input.packageId).maybeSingle(),
   ]);
   if(!service?.is_published||!pkg?.is_active||pkg.service_id!==service.id)
     return NextResponse.json({error:"That service package is no longer available."},{status:409});
+
+  if(!service.duration_is_configured && !pkg.duration_minutes){
+    const reference="ENQ-"+randomUUID().slice(0,8).toUpperCase();
+    await admin.from("enquiries").insert({
+      reference,full_name:input.fullName,email:input.email.toLowerCase(),phone:input.phone,
+      service_interest:service.name+" — "+pkg.name,
+      message:"Requested date: "+start.toISOString()+". Location: "+input.location+". "+input.notes,
+      preferred_date:start.toISOString().slice(0,10),source:"duration_review",
+    });
+    return NextResponse.json({status:"manual_review",reference,message:"Your request has been sent to GTECH. The team will confirm the correct coverage duration and availability before taking payment. No date is reserved yet."},{status:202});
+  }
 
   await admin.from("profiles").update({full_name:input.fullName,phone:input.phone}).eq("id",user.id);
   const projectId=randomUUID();
