@@ -182,7 +182,8 @@ create policy "clients_read_own_reviews" on public.client_reviews
 create or replace function public.create_booking_hold(
   p_client_id uuid,
   p_project_id uuid,
-  p_resource_ids uuid[]
+  p_resource_ids uuid[],
+  p_deposit_required_ngn numeric
 )
 returns table(booking_request_id uuid, hold_expires_at timestamptz)
 language plpgsql
@@ -198,6 +199,9 @@ declare
 begin
   if p_client_id is null or p_project_id is null then
     raise exception 'Client and project are required.' using errcode = '22004';
+  end if;
+  if p_deposit_required_ngn is null or p_deposit_required_ngn <= 0 then
+    raise exception 'A positive approved deposit amount is required.' using errcode = '22023';
   end if;
   if coalesce(array_length(p_resource_ids, 1), 0) = 0 then
     raise exception 'At least one required staff/equipment resource must be assigned.' using errcode = '22023';
@@ -230,8 +234,8 @@ begin
     raise exception 'Duplicate resource assignments are not allowed.' using errcode = '22023';
   end if;
 
-  insert into public.booking_requests(id, project_id, status, deposit_due_at)
-  values(v_booking_id, p_project_id, 'slot_held', v_expiry);
+  insert into public.booking_requests(id, project_id, status, deposit_due_at, deposit_required_ngn)
+  values(v_booking_id, p_project_id, 'slot_held', v_expiry, p_deposit_required_ngn);
 
   insert into public.booking_holds(booking_request_id, expires_at)
   values(v_booking_id, v_expiry);
@@ -330,9 +334,14 @@ begin
     raise exception 'Booking is not awaiting deposit/approval.';
   end if;
 
-  select coalesce(sum(pt.amount_ngn),0) into v_paid
-  from public.payment_transactions pt
-  where pt.project_id = v_project_id and pt.status = 'succeeded';
+  select coalesce(sum(pa.amount_ngn),0) into v_paid
+  from public.payment_allocations pa
+  join public.payment_transactions pt on pt.id = pa.payment_id
+  join public.invoices i on i.id = pa.invoice_id
+  where i.project_id = v_project_id
+    and pt.project_id = v_project_id
+    and pt.status = 'succeeded'
+    and i.deposit_required_ngn > 0;
 
   if v_required <= 0 or v_paid < v_required then
     raise exception 'Verified deposit has not been received in full.';
@@ -358,10 +367,10 @@ begin
 end;
 $$;
 
-revoke all on function public.create_booking_hold(uuid, uuid, uuid[]) from public, anon, authenticated;
+revoke all on function public.create_booking_hold(uuid, uuid, uuid[], numeric) from public, anon, authenticated;
 revoke all on function public.expire_booking_holds(integer) from public, anon, authenticated;
 revoke all on function public.confirm_booking_after_deposit(uuid, uuid) from public, anon, authenticated;
-grant execute on function public.create_booking_hold(uuid, uuid, uuid[]) to service_role;
+grant execute on function public.create_booking_hold(uuid, uuid, uuid[], numeric) to service_role;
 grant execute on function public.expire_booking_holds(integer) to service_role;
 grant execute on function public.confirm_booking_after_deposit(uuid, uuid) to service_role;
 
