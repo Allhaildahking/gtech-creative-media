@@ -33,6 +33,7 @@ as $$
 declare
   v_booking_id uuid := gen_random_uuid();
   v_existing_booking_id uuid;
+  v_reused_pending boolean := false;
   v_expiry timestamptz := now() + interval '15 minutes';
   v_segment record;
   v_req record;
@@ -92,6 +93,11 @@ begin
   values(v_booking_id, p_project_id, p_invoice_id, 'slot_held', v_expiry, p_deposit_required_ngn);
   insert into public.booking_holds(booking_request_id, expires_at)
   values(v_booking_id, v_expiry);
+
+  if v_reused_pending then
+    insert into public.booking_events(booking_request_id,from_status,to_status,actor_id,reason)
+    values(v_booking_id,'pending_request','slot_held',p_client_id,'Client accepted the quote; resources were held for 15 minutes.');
+  end if;
 
   for v_segment in
     select es.* from public.event_segments es where es.project_id = p_project_id order by es.starts_at
