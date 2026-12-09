@@ -15,6 +15,10 @@ begin
   from public.staff_profiles sp
   where sp.user_id = new.staff_user_id;
 
+  if new.status = 'approved' and v_resource_id is null then
+    raise exception 'Staff scheduling resource is not configured.' using errcode = '22023';
+  end if;
+
   if new.status = 'approved' and v_resource_id is not null then
     insert into public.resource_allocations(
       resource_id,allocation_kind,starts_at,ends_at,label,staff_leave_request_id
