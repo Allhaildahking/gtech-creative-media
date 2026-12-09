@@ -41,8 +41,8 @@ export default function ContactPage() {
       <Link href="/" className="gold" style={{ fontSize: 12, letterSpacing: ".16em" }}>GTECH CREATIVE MEDIA</Link>
       <div style={{ display: "grid", gridTemplateColumns: "minmax(0, .85fr) minmax(0, 1.15fr)", gap: 48, alignItems: "start", paddingTop: 70 }}>
         <section>
-          <p className="gold" style={{ fontSize: 11, letterSpacing: ".2em" }}>LET'S MAKE SOMETHING MATTER</p>
-          <h1 style={{ fontSize: "clamp(42px,7vw,76px)", lineHeight: 1, letterSpacing: "-.055em", margin: "18px 0" }}>Tell us what<br/>you're imagining.</h1>
+          <p className="gold" style={{ fontSize: 11, letterSpacing: ".2em" }}>LET&apos;S MAKE SOMETHING MATTER</p>
+          <h1 style={{ fontSize: "clamp(42px,7vw,76px)", lineHeight: 1, letterSpacing: "-.055em", margin: "18px 0" }}>Tell us what<br/>you&apos;re imagining.</h1>
           <p style={{ color: "var(--muted)", lineHeight: 1.8, maxWidth: 420 }}>Share a few details about your event, brand or creative project. The team will review your brief and follow up with the next steps.</p>
           <div className="glass" style={{ borderRadius: 16, padding: 20, marginTop: 32 }}>
             <p style={{ margin: 0, fontSize: 13 }}>Prefer social?</p>
@@ -61,7 +61,7 @@ export default function ContactPage() {
           <label className="form-label">What do you need?<select className="field" name="serviceInterest" required defaultValue=""><option value="" disabled>Select a service</option>{serviceOptions.map(item=><option key={item} value={item}>{item}</option>)}</select></label>
           <label className="form-label">Preferred date (optional)<input className="field" name="preferredDate" type="date" min={new Date().toISOString().slice(0,10)}/></label>
           <label className="form-label">Tell us about the project<textarea className="field" name="message" required minLength={15} maxLength={3000} rows={5} placeholder="Event type, location, date, what you have in mind…"/></label>
-          <label style={{ display: "flex", gap: 9, alignItems: "start", color: "var(--muted)", fontSize: 12, lineHeight: 1.5 }}><input type="checkbox" name="marketingOptIn" style={{ marginTop: 2 }}/>I'd like occasional creative updates and offers from GTECH. (Optional)</label>
+          <label style={{ display: "flex", gap: 9, alignItems: "start", color: "var(--muted)", fontSize: 12, lineHeight: 1.5 }}><input type="checkbox" name="marketingOptIn" style={{ marginTop: 2 }}/>I&apos;d like occasional creative updates and offers from GTECH. (Optional)</label>
           <div aria-hidden="true" style={{ position: "absolute", left: "-10000px" }}><label>Leave this field empty<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
           {result && <p role="status" style={{ color: success ? "var(--gold)" : "#f2a3a3", fontSize: 13 }}>{result}</p>}
           <button className="primary" type="submit" disabled={busy}>{busy ? "Sending…" : "Send project enquiry"}</button>
