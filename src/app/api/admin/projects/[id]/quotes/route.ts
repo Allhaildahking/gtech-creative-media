@@ -9,7 +9,7 @@ const schema=z.object({
  discountNgn:z.number().finite().min(0).default(0),
  taxNgn:z.number().finite().min(0).default(0),
  depositPercent:z.number().finite().min(1).max(100).default(60),
- terms:z.string().max(5000).default("A 60% deposit is required to confirm the booking. Final media is released after the full balance is paid."),
+ terms:z.string().max(5000).default("A deposit of the stated percentage is required to confirm the booking. Final media is released after the full balance is paid."),
  expiresAt:z.string().datetime({offset:true}).nullable().optional(),
 }).strict();
 export async function POST(request:Request,{params}:{params:Promise<{id:string}>}){
