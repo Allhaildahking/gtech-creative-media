@@ -32,9 +32,11 @@ These are static code observations, not proof of runtime correctness or a comple
 
 ## Verification still required
 
-A clean local Supabase reset successfully applied migrations 001–029 in CI. Migration 030 (private portfolio media) was added afterward; its current-head reset is queued and must pass before merge.\n\nThe following checks have **not** been represented as passing:
+A clean local Supabase reset successfully applied migrations 001–029 in CI. Migration 030 (private portfolio media) was added afterward; its current-head reset is queued and must pass before merge.
 
-1. Clean local Supabase reset applying all 23 migrations in order.
+The following checks have **not** been represented as passing:
+
+1. Confirm the clean local Supabase reset applies all 30 migrations in order; migrations 001–029 passed in the last completed run, and migration 030 is awaiting the current-head run.
 2. TypeScript, ESLint, and production build against the current PR head.
 3. End-to-end guest booking, quote acceptance, 15-minute expiry, deposit verification, Golden approval, and competing-resource concurrency tests.
 4. RLS tests using anon, anonymous-auth, ordinary client, staff, finance, manager, and admin identities.
