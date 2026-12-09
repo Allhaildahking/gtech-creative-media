@@ -24,7 +24,7 @@ The `feat/stage-1-foundation` branch contains the first broad Stage 1 implementa
 - Management screens for bookings, enquiries, projects, finance, resources, services and support.
 - Staff task and leave views.
 - API routes for booking requests/holds, quote acceptance, payments/proofs, receipts, projects, services, resource management, client requests, complaints, reviews, deliveries and staff operations.
-- 25 SQL migrations for the domain schema, RLS, scheduling, resource allocation, quotes/invoices, payment ledger, receipts, notifications, private media, consent, expense tracking finance-role scoping and baseline equipment requirements.
+- 26 SQL migrations for the domain schema, RLS, scheduling, resource allocation, quotes/invoices, payment ledger, receipts, notifications, private media, consent, expense tracking finance-role scoping baseline equipment requirements and removal of the legacy booking-hold RPC.
 - Private storage buckets and signed delivery access.
 - Database-backed notification outbox and scheduled dispatch endpoint.
 - GitHub Actions workflow for typecheck, lint and production build.
