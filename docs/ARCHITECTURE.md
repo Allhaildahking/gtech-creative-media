@@ -193,3 +193,39 @@ The full creative community is confirmed for Stage 2 and excluded from Stage 1. 
 
 
 The user has explicitly confirmed that the full creative community belongs in Stage 2. This is a settled release decision, not an open scope question.
+
+
+## 8. Architecture implications from final management responses — 9 December 2026
+
+The 85-question management response is the current business baseline. The full requirements and pricing are recorded in [PRODUCT_BRIEF.md](PRODUCT_BRIEF.md); implementation risks and phase gates are tracked in [STAGE_1_AUDIT.md](STAGE_1_AUDIT.md).
+
+### Domain model additions
+
+- **Service catalogue:** service categories, packages, versioned price/inclusion snapshots, add-ons, availability/activation, quote rules, configurable duration estimates, buffers, tax configuration, and urgency surcharges.
+- **Booking/project:** one project may contain multiple services and multiple daily event segments; one combined quote/invoice with itemised lines; separate preferred schedule and Golden-approved final schedule; alternative-slot response deadline; expiry/reminder timestamps.
+- **Resource scheduling:** time intervals per day, staff skills/availability/workload, equipment availability/assignments, per-service setup/teardown/travel buffers, manual blocks, waitlist/date requests, and atomic allocation/hold transactions. Multi-day events reserve specified time windows, not full days by default.
+- **Payment ledger:** immutable payment events, manual cash receipt references, transfer verification, partial deposits, instalments, refunds, duplicate/excess payment approvals, account credits, and allocation to confirmed future bookings. Preserve audit trail and never silently auto-create credit.
+- **Projects/tasks:** project lifecycle, assigned staff, task status/deadlines, client review, overtime approvals, and delivery milestones.
+- **Finance:** expense records, staff pay/commissions, payment processing expenses, taxes, discounts, refunds, and reportable project costs. Priority 2 reporting/payroll interfaces can follow Priority 1.
+- **Media/consent:** per-channel promotional consent, withdrawal, private booking flag, guardian consent for minors, revision deadline, gallery expiry extension, restoration request, and secure share permissions.
+- **Client operations:** account inactivity review date, client restrictions with reason/reversal, complaints and reopening, reviews restricted to completed/verified bookings.
+- **Admin/configuration:** editable contact/domain/registration/tax settings, service catalogue, policies, permission matrix, alerts, promotions, and dashboard metrics.
+
+### Scheduling invariants
+
+1. All business-time calculations use Africa/Lagos.
+2. A multi-day project stores separate event segments (date + start/end + location + services) and reserves only the approved time windows plus applicable buffers.
+3. Availability is computed against all required staff/equipment and time intervals, plus manual blocks and existing active holds/confirmed allocations.
+4. Client-facing slots are shown only after a server-side availability check.
+5. A 15-minute hold must reserve the slot and required resources atomically; partial payments do not extend/reset the hold.
+6. Golden's approval is required before official confirmation. Payment received alone does not override this approval gate.
+7. Golden can override recommendations only through an explicit audited admin action; overrides must not silently create resource conflicts. Any exceptional override needs a recorded reason and explicit conflict acknowledgement.
+8. Waitlist/date requests do not reserve resources. If a slot opens, notify the client and Golden; Golden approves before confirmation.
+9. A proposed alternative slot has a 24-hour client response deadline, extendable by Golden. Pending confirmation requests may expire after 48 hours without response, with reminders and an admin extension control.
+10. Duration estimation is advisory: Golden's configured service defaults and approved per-booking duration remain authoritative. Per-service preparation, teardown, and travel buffers are configurable.
+
+### Release boundary
+
+Priority 1 contains the complete booking/payment/approval path, public service catalogue, client accounts/dashboard, projects, admin overview, basic staff management, email, portfolio, and reviews. Priority 2 includes advanced finance reports, equipment inventory/maintenance UI, payroll/commissions, promotions/loyalty campaigns, advanced analytics, WhatsApp automation, advanced gallery features, automated refunds where provider-supported, and advanced client communication.
+
+Even where an administrative UI is deferred, the underlying schema and safe integration points should be planned. Resource availability checks and basic equipment assignment are still needed for scheduling correctness in Priority 1. The creative community remains Stage 2, not Priority 1.
