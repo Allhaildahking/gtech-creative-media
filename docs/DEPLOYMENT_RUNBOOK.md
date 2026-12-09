@@ -33,7 +33,7 @@ Do not add real credentials to Git or commit them to .env.example.
    - the staff invitation/login flow;
    - the local development URL.
 4. Link the repository to the project from a trusted environment and apply the checked-in migrations in order.
-5. Confirm that all 33 migrations have been applied and that the required extensions, RLS policies, storage buckets, triggers and functions exist.
+5. Confirm that all 34 migrations have been applied and that the required extensions, RLS policies, storage buckets, triggers and functions exist.
 6. Verify that the portfolio and client-delivery buckets are private. Public portfolio pages use short-lived signed URLs; do not make those buckets public.
 7. Create the first director/admin profile through a controlled bootstrap procedure. Never allow users to self-assign management roles.
 8. Test client, staff, finance, manager and admin access separately.
