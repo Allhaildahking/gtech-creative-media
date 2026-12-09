@@ -84,9 +84,9 @@ begin
             )
           )
           and not exists (
-            select 1 from jsonb_array_elements(v_selected) selected
-            where selected->>'resource_id'=r.id::text
-              and tstzrange((selected->>'starts_at')::timestamptz,(selected->>'ends_at')::timestamptz,'[)')
+            select 1 from jsonb_array_elements(v_selected) as selected(item)
+            where item->>'resource_id'=r.id::text
+              and tstzrange((item->>'starts_at')::timestamptz,(item->>'ends_at')::timestamptz,'[)')
                   && tstzrange(v_alloc_start,v_alloc_end,'[)')
           )
         order by (
