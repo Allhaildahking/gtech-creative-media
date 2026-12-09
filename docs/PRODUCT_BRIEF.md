@@ -312,13 +312,13 @@ Golden's completed **Stage 1 — Business Requirements Questionnaire** is the au
 
 ### Still requiring confirmation or validation
 
-- Whether bookings reserve staff/equipment for the entire requested duration and how travel/setup/buffer time is represented.
-- Exact available time-slot rules, service durations, resource requirements, and who is qualified/available for each service.
-- Full pricing/catalogue for services beyond the four birthday photography starting packages.
-- Whether the duplicate-payment credit option means a reusable client account credit or a credit restricted to a named future booking; require Golden's approval and a full audit trail either way.
-- Payment provider, business settlement account, fee treatment, and cash-payment evidence requirements.
-- Supported upload formats, file-size limits, video duration, processing and storage cost limits.
-- Domain, official email, full business address/contact details, privacy notice approval, and retention schedule.
+- Payment provider and settlement-account onboarding/validation, including fees, refunds, webhooks, and reconciliation.
+- VAT/business registration status and approved invoice identity.
+- Supported upload formats, file-size limits, video duration, processing, and storage/bandwidth cost limits.
+- Official phone, WhatsApp, business email, domain, optional public address/service-area wording, and approved privacy notice/retention schedule.
+- Technical acceptance criteria for concurrency, resource allocation, background jobs, backups, recovery, accessibility, and low-memory/mobile performance.
+
+The business rules for resource-aware scheduling, service pricing, and duplicate/excess payment outcomes have now been supplied by Golden and confirmed in the final management response below; they are not open business questions.
 
 
 ### Release-scope decision — confirmed
