@@ -35,7 +35,7 @@ These are static code observations, not proof of runtime correctness or a comple
 
 ## Verification still required
 
-A clean local Supabase reset successfully applied all 30 migrations in CI (run 289). TypeScript, ESLint and the production build also passed on commit 080078f. Subsequent changes add guest account claiming and CI concurrency/build environment refinements; those changes still need a current-head rerun.
+The current-head CI run (run 372) passed all checks: TypeScript, ESLint, production build, and a clean local Supabase reset applying all 33 migrations in order. The workflow also stopped the local Supabase stack successfully.
 
 The following checks have **not** been represented as passing:
 
