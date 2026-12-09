@@ -13,5 +13,14 @@ export async function POST(request:Request,{params}:{params:Promise<{id:string}>
   ? await admin.rpc("confirm_booking_after_deposit",{p_booking_request_id:id,p_approved_by:context.user.id})
   : await admin.rpc("reject_booking_request",{p_booking_request_id:id,p_actor_id:context.user.id,p_reason:parsed.data.reason||"Not approved"});
  if(error)return NextResponse.json({error:error.message},{status:409});
+ const {data:booking}=await admin.from("booking_requests").select("project_id").eq("id",id).maybeSingle();
+ if(booking){
+  const {data:project}=await admin.from("projects").select("client_email,project_ref").eq("id",booking.project_id).maybeSingle();
+  if(project?.client_email)await admin.from("notification_outbox").insert({
+   recipient_email:project.client_email,
+   template_key:parsed.data.action==="approve"?"booking_confirmed":"booking_rejected",
+   payload:{title:parsed.data.action==="approve"?"Your GTECH booking is confirmed":"Update on your GTECH booking",message:parsed.data.action==="approve"?"Your booking "+project.project_ref+" has been approved by GTECH.":"Your booking request "+project.project_ref+" was not approved. The GTECH team will contact you about next steps."},
+  });
+ }
  return NextResponse.json({ok:Boolean(data)});
 }
