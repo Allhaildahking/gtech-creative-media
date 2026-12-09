@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import PaymentProofForm from "./payment-proof-form";
+import AccountClaimForm from "./account-claim-form";
 
 export default async function AccountPage() {
   const supabase = await createClient();
@@ -10,7 +11,7 @@ export default async function AccountPage() {
 
   const { data: projects } = await supabase
     .from("projects")
-    .select("id, project_ref, title, status, created_at")
+    .select("id, project_ref, title, status, created_at, client_email, client_phone")
     .eq("client_id", user.id)
     .order("created_at", { ascending: false });
 
@@ -30,6 +31,7 @@ export default async function AccountPage() {
         <h1 style={{ fontSize: "clamp(36px,6vw,64px)", margin: "12px 0" }}>Good to see you{user.user_metadata?.full_name ? `, ${user.user_metadata.full_name.split(" ")[0]}` : ""}.</h1>
         <p style={{ color: "var(--muted)" }}>Your projects, bookings and account updates.</p>
       </section>
+      {!user.email && <AccountClaimForm initialEmail={projects?.[0]?.client_email ?? ""} initialName={user.user_metadata?.full_name ?? ""} initialPhone={user.user_metadata?.phone ?? projects?.[0]?.client_phone ?? ""}/>}
       <section className="glass" style={{ borderRadius: 20, padding: 24 }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 16, alignItems: "center" }}>
           <h2 style={{ margin: 0 }}>Your projects</h2><span style={{ color: "var(--muted)", fontSize: 12 }}>{projects?.length ?? 0} total</span>
