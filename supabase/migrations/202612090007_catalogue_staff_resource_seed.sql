@@ -2,6 +2,9 @@
 alter table public.staff_profiles
   add column if not exists resource_id uuid unique references public.resources(id) on delete set null;
 
+alter table public.service_packages
+  add column if not exists is_starting_price boolean not null default false;
+
 insert into public.service_categories(name, slug, sort_order) values
   ('Photography','photography',1),
   ('Film & cinematography','film-cinematography',2),
@@ -86,6 +89,20 @@ from (values
 join public.services s on s.slug = v.service_slug
 on conflict(service_id,resource_kind,skill) do nothing;
 
+update public.service_packages sp
+set is_starting_price = true
+from public.services s
+where sp.service_id = s.id
+  and ((s.slug = 'wedding-photography' and sp.name = 'Elite')
+    or (s.slug = 'corporate-event-photography' and sp.name = 'Elite')
+    or (s.slug = 'brand-product-photography' and sp.name = 'Elite')
+    or (s.slug = 'videography-cinematography' and sp.name = 'Elite'));
+
+update public.service_packages sp
+set is_starting_price = true
+where sp.service_id = (select id from public.services where slug = 'graphic-design-branding')
+  and sp.name = 'Complete branding';
+
 create or replace function public.sync_staff_skill_to_resource()
 returns trigger
 language plpgsql
@@ -100,16 +117,18 @@ begin
   where sp.user_id = coalesce(new.staff_user_id, old.staff_user_id);
 
   if v_resource_id is not null then
-    if tg_op = 'DELETE' then
+    if tg_op = 'DELETE' or (tg_op = 'UPDATE' and old.skill is distinct from new.skill) then
       delete from public.resource_skills
       where resource_id = v_resource_id and skill = old.skill;
-      return old;
     end if;
-    insert into public.resource_skills(resource_id,skill)
-    values(v_resource_id,new.skill)
-    on conflict(resource_id,skill) do nothing;
+    if tg_op <> 'DELETE' then
+      insert into public.resource_skills(resource_id,skill)
+      values(v_resource_id,new.skill)
+      on conflict(resource_id,skill) do nothing;
+    end if;
   end if;
-  return coalesce(new,old);
+  if tg_op = 'DELETE' then return old; end if;
+  return new;
 end;
 $$;
 
@@ -140,3 +159,43 @@ create trigger staff_profile_resource_skill_sync
   for each row execute procedure public.sync_staff_profile_resource_skills();
 
 -- Approved leave blocks the schedulable staff resource as well as explicit availability exceptions.
+
+
+alter table public.resource_availability_exceptions
+  add column if not exists source_leave_request_id uuid unique references public.staff_leave_requests(id) on delete cascade;
+
+create or replace function public.sync_approved_staff_leave()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_resource_id uuid;
+begin
+  select sp.resource_id into v_resource_id
+  from public.staff_profiles sp where sp.user_id = new.staff_user_id;
+
+  if new.status = 'approved' and v_resource_id is not null then
+    insert into public.resource_availability_exceptions(
+      resource_id, starts_at, ends_at, exception_type, reason, reviewed_by, source_leave_request_id
+    ) values (
+      v_resource_id, new.starts_at, new.ends_at, 'unavailable',
+      coalesce(new.reason,'Approved staff leave'), new.reviewed_by, new.id
+    )
+    on conflict(source_leave_request_id) do update
+      set starts_at = excluded.starts_at,
+          ends_at = excluded.ends_at,
+          reason = excluded.reason,
+          created_by = excluded.reviewed_by;
+  else
+    delete from public.resource_availability_exceptions
+    where source_leave_request_id = new.id;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger approved_staff_leave_resource_block
+  after insert or update of status, starts_at, ends_at on public.staff_leave_requests
+  for each row execute procedure public.sync_approved_staff_leave();
