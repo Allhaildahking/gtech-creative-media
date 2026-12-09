@@ -56,3 +56,11 @@ This repository is maintained by the project team for GTECH Creative Media. Prod
 - **Stage 2:** creative profiles, social feed, likes, comments, discovery, collaboration, and moderation.
 
 See [the final product requirements](docs/PRODUCT_BRIEF.md), [architecture](docs/ARCHITECTURE.md), [Stage 1 audit](docs/STAGE_1_AUDIT.md), and [roadmap](docs/ROADMAP.md). Official contact details, domain, business registration/tax status, and privacy approval remain launch inputs to be supplied by GTECH.
+
+
+## Technical planning
+
+- [Technical blueprint](docs/TECHNICAL_BLUEPRINT.md) — proposed application architecture, booking engine, integrations, security and build sequence.
+- [Database design plan](docs/DATABASE_DESIGN.md) — logical data model, relationships, scheduling constraints, payment ledger and RLS design.
+
+These are planning documents, not applied migrations or provisioned infrastructure.
