@@ -6,16 +6,16 @@
 
 ## Current implementation inventory
 
-The branch contains a Next.js 15 / React 19 / TypeScript application, Supabase SSR authentication, public service and booking pages, client account/project screens, management and staff screens, API routes for core operations, and 27 ordered SQL migration files (`202612090001` through `202612090023`).
+The branch contains a Next.js 15 / React 19 / TypeScript application, Supabase SSR authentication, public service and booking pages, client account/project screens, management and staff screens, API routes for core operations, and 29 ordered SQL migration files (`202612090001` through `202612090023`).
 
-The migrations cover the initial domain schema, quotes/invoices/payment ledger, RLS and resource availability, hardened booking RPCs, automatic staff/equipment allocation, guest enquiry support, catalogue seed data, management/finance guards, private storage, atomic finance operations, booking management, notifications, client requests/complaints, event duration confirmation, payment receipts, consent/guardian controls, basic expenses, finance-role scoping, baseline equipment requirements legacy booking-RPC removal and managed portfolio library.
+The migrations cover the initial domain schema, quotes/invoices/payment ledger, RLS and resource availability, hardened booking RPCs, automatic staff/equipment allocation, guest enquiry support, catalogue seed data, management/finance guards, private storage, atomic finance operations, booking management, notifications, client requests/complaints, event duration confirmation, payment receipts, consent/guardian controls, basic expenses, finance-role scoping, baseline equipment requirements legacy booking-RPC removal managed portfolio library and client-consent withdrawal safeguards.
 
 The local Supabase config enables anonymous sign-in. The booking page uses Supabase anonymous auth for guest checkout; the booking request API then creates the client/project context. Quote acceptance reuses the pending booking request when creating the 15-minute resource hold.
 
 ## Static review observations
 
 - The booking request flow accepts multiple service/package lines and multiple non-overlapping event-day windows, each with its own location and time range. It records an enquiry only; no slot is held until a quote is accepted.
-- The portfolio library stores approved image/video records in a public media bucket, supports admin uploads with descriptive alt text, and serves only published records on the public gallery. The public gallery will remain empty until GTECH supplies approved assets.
+- The portfolio library stores approved image/video records in a public media bucket, supports admin uploads with descriptive alt text, requires an active portfolio-purpose consent for client media, and serves only published records on the public gallery. A database trigger unpublishes client media when its consent is withdrawn. The public gallery will remain empty until GTECH supplies approved assets.
 - The booking hold route authenticates the session, verifies project ownership and invoice/project association, and delegates resource allocation to a service-role-only database RPC.
 - The automatic hold RPC validates invoice association, requires confirmed event durations and service resource requirements, allocates staff/equipment inside a transaction, and relies on a GiST exclusion constraint to prevent overlapping active allocations.
 - The approval RPC checks the expected deposit state, active hold, active allocations, and successful payment allocations against the specific invoice before confirming.
