@@ -8,6 +8,7 @@ export default async function AdminDashboard() {
   const context = await getManagementContext();
   if (!context) redirect("/login");
   const { supabase, profile } = context;
+  if (profile.role === "finance") redirect("/admin/finance");
 
   const [enquiries, bookings, projects, invoices] = await Promise.all([
     supabase.from("enquiries").select("id,status,created_at,full_name,service_interest").order("created_at",{ascending:false}).limit(6),
