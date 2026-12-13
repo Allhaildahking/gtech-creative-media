@@ -3,7 +3,6 @@
 import {FormEvent,useState} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
-import {useRouter} from "next/navigation";
 import {neonAuthClient} from "@/lib/neon-auth/client";
 
 export default function LoginPage(){
