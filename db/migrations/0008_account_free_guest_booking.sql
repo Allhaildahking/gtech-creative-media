@@ -202,7 +202,7 @@ returns integer
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 declare
   v_booking record;
   v_count integer := 0;
@@ -244,5 +244,5 @@ begin
   end loop;
   return v_count;
 end;
-$;
+$$;
 commit;
