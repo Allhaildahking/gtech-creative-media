@@ -85,3 +85,26 @@ jobs:
         env:
           DATABASE_URL: postgresql://gtech:gtech-test-only@localhost:5432/gtech_test
         run: node scripts/test-concurrent-bookings.mjs
+
+  preview-smoke:
+    runs-on: ubuntu-latest
+    needs: [validate, neon-schema]
+    steps:
+      - name: Check deployed preview pages and public catalogue
+        env:
+          PREVIEW_URL: https://gtech-creative-media-preview.onrender.com
+        run: |
+          set -euo pipefail
+          for path in / /login /register /book; do
+            status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$PREVIEW_URL$path")"
+            test "$status" = "200" || { echo "Expected 200 for $path, got $status"; exit 1; }
+          done
+          status="$(curl --silent --show-error --output /tmp/services.json --write-out '%{http_code}' "$PREVIEW_URL/api/services")"
+          test "$status" = "200" || { cat /tmp/services.json; echo "Public catalogue returned $status"; exit 1; }
+          node -e 'const data=require("/tmp/services.json"); if (!Array.isArray(data.services)) process.exit(1); console.log("Public catalogue returned", data.services.length, "services")'
+      - name: Verify internal dispatch rejects unauthenticated requests
+        env:
+          PREVIEW_URL: https://gtech-creative-media-preview.onrender.com
+        run: |
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -X POST "$PREVIEW_URL/api/internal/dispatch")"
+          test "$status" = "401" || { echo "Expected unauthenticated dispatch to return 401, got $status"; exit 1; }
