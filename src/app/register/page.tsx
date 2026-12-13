@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { neonAuthClient } from "@/lib/neon-auth/client";
 
 export default function RegisterPage() {
   const [name, setName] = useState("");
@@ -17,13 +17,24 @@ export default function RegisterPage() {
     setBusy(true);
     setMessage("");
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.auth.signUp({
-        email, password,
-        options: { data: { full_name: name, phone } },
+      const { error } = await neonAuthClient.signUp.email({
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        password,
       });
       if (error) throw error;
-      setMessage(data.session ? "Account created. You can now sign in." : "Check your email to confirm your account, then sign in.");
+
+      // The auth trigger creates a client profile. Persist the contact phone
+      // through an authenticated server endpoint, never from browser SQL.
+      const profileResponse = await fetch("/api/account/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone: phone.trim() }),
+      });
+      if (!profileResponse.ok) {
+        throw new Error("Your account was created, but we couldn't save your phone number. Sign in and update your profile.");
+      }
+      setMessage("Account created. You can now sign in.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to create your account.");
     } finally {
