@@ -3,6 +3,7 @@ import "server-only";
 import {
   DeleteObjectCommand,
   GetObjectCommand,
+  HeadObjectCommand,
   PutObjectCommand,
   S3Client,
 } from "@aws-sdk/client-s3";
@@ -139,4 +140,23 @@ export async function deletePrivateObject(key: string): Promise<void> {
       Key: assertSafeObjectKey(key),
     }),
   );
+}
+
+/** Confirm that an uploaded private object exists before creating a delivery record. */
+export async function privateObjectExists(key: string): Promise<boolean> {
+  const config = getR2Config();
+  try {
+    await getR2Client().send(
+      new HeadObjectCommand({
+        Bucket: config.bucket,
+        Key: assertSafeObjectKey(key),
+      }),
+    );
+    return true;
+  } catch (error) {
+    const status = (error as { $metadata?: { httpStatusCode?: number } })?.$metadata?.httpStatusCode;
+    const name = (error as { name?: string })?.name;
+    if (status === 404 || name === "NotFound" || name === "NoSuchKey") return false;
+    throw error;
+  }
 }
