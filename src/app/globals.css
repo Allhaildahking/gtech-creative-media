@@ -22,3 +22,5 @@
 .quiet{border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:transparent;color:var(--text);font:inherit;cursor:pointer}
 
 @media(max-width:640px){.field{font-size:16px}form .form-label{min-width:0}form button{min-height:44px}}
+
+@media(max-width:640px){.booking-line{grid-template-columns:1fr 1fr!important}.booking-line>label:nth-child(3){grid-column:1}.booking-line>button{grid-column:2;justify-self:end}}
