@@ -57,5 +57,16 @@ begin
   ) then
     raise exception 'Project contact snapshots are missing.';
   end if;
+
+  if to_regprocedure('public.create_booking_hold_auto(uuid,uuid,uuid,numeric)') is null then
+    raise exception 'Atomic resource-aware booking hold function is missing.';
+  end if;
+  if to_regprocedure('public.record_manual_payment(uuid,uuid,numeric,text,text)') is null
+     or to_regprocedure('public.verify_pending_payment(uuid,uuid,boolean)') is null then
+    raise exception 'Atomic finance operations are missing.';
+  end if;
+  if to_regprocedure('public.preview_booking_slots(jsonb,date,integer,integer,time,time)') is null then
+    raise exception 'Live booking slot preview function is missing.';
+  end if;
 end
 $$;
