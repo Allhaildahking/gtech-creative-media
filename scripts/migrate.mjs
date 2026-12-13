@@ -4,10 +4,10 @@ import path from "node:path";
 import pg from "pg";
 
 const { Client } = pg;
-const connectionString = process.env.DATABASE_URL;
+const connectionString = process.env.MIGRATIONS_DATABASE_URL || process.env.DATABASE_URL;
 
 if (!connectionString) {
-  throw new Error("DATABASE_URL is required. No database was changed.");
+  throw new Error("MIGRATIONS_DATABASE_URL or DATABASE_URL is required. No database was changed.");
 }
 
 const migrationsDirectory = fileURLToPath(new URL("../db/migrations/", import.meta.url));
