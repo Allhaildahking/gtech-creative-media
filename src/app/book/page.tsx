@@ -13,7 +13,7 @@ export default function BookingPage(){
  const [services,setServices]=useState<Service[]>([]);
  const [items,setItems]=useState<BookingItem[]>([{serviceId:"",packageId:"",quantity:"1"}]);
  const [days,setDays]=useState<EventDay[]>([{date:"",start:"10:00",end:"11:00",location:""}]);
- const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);const [checkingDay,setCheckingDay]=useState<number|null>(null);const [message,setMessage]=useState("");const [manual,setManual]=useState(false);
+ const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);const [checkingDay,setCheckingDay]=useState<number|null>(null);const [message,setMessage]=useState("");const [manual,setManual]=useState(false);const [guestRequest,setGuestRequest]=useState(false);
  const [name,setName]=useState("");const [email,setEmail]=useState("");const [phone,setPhone]=useState("");
  const [subjectIsMinor,setSubjectIsMinor]=useState(false);const [guardianName,setGuardianName]=useState("");const [guardianRelationship,setGuardianRelationship]=useState("");const [guardianConfirmed,setGuardianConfirmed]=useState(false);const [notes,setNotes]=useState("");
  useEffect(()=>{let alive=true;(async()=>{try{const response=await fetch("/api/services",{cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.error||"Catalogue unavailable");if(alive)setServices(data.services as Service[]);}catch{if(alive)setMessage("Service catalogue is temporarily unavailable.");}finally{if(alive)setLoading(false);}})();return()=>{alive=false;};},[]);
@@ -26,7 +26,7 @@ export default function BookingPage(){
  function chooseAvailableStart(index:number,start:string){setDays(old=>old.map((day,i)=>i===index?{...day,start,end:addMinutes(start,day.checkedDurationMinutes??estimatedDuration())}:day));}
 
  async function submit(event:FormEvent<HTMLFormElement>){
-  event.preventDefault();setBusy(true);setMessage("");setManual(false);
+  event.preventDefault();setBusy(true);setMessage("");setManual(false);setGuestRequest(false);
   try{
    if(items.some(item=>!item.serviceId||!item.packageId||Number(item.quantity)<1))throw new Error("Choose a service, package and quantity for every line.");
    if(days.some(day=>!day.date||!day.start||!day.end||!day.location.trim()))throw new Error("Complete the date, time window and location for every event day.");
@@ -42,7 +42,7 @@ export default function BookingPage(){
     eventDays,notes,subjectIsMinor,guardianName,guardianRelationship,guardianConfirmed
    })});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not create booking request.");
-   if(data.status==="guest_request_received"){setManual(true);setMessage(data.message+" Reference: "+data.reference+".");return;}
+   if(data.status==="guest_request_received"){setManual(true);setGuestRequest(true);setMessage(data.message+" Reference: "+data.reference+".");return;}
    if(data.status==="manual_review"){setManual(true);setMessage(data.message);return;}
    setMessage(data.message+" Your project reference is "+data.projectRef+".");
    router.push("/account?booking=created");
@@ -61,7 +61,7 @@ export default function BookingPage(){
    <h2 style={{margin:"12px 0 0",fontSize:20}}>Event schedule</h2>{days.map((day,index)=><div key={index} style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(150px,1fr))",gap:10,padding:14,border:"1px solid var(--line)",borderRadius:12}}><div style={{gridColumn:"1/-1",display:"flex",justifyContent:"space-between",alignItems:"center"}}><strong style={{fontSize:13}}>Event day {index+1}</strong><button className="quiet" type="button" disabled={days.length===1} onClick={()=>setDays(old=>old.filter((_,i)=>i!==index))}>Remove day</button></div><label className="form-label">Date<input className="field" type="date" required min={new Date().toISOString().slice(0,10)} value={day.date} onChange={e=>updateDay(index,"date",e.target.value)}/></label><label className="form-label">Start time (WAT)<input className="field" type="time" required value={day.start} onChange={e=>updateDay(index,"start",e.target.value)}/></label><label className="form-label">End time (WAT)<input className="field" type="time" required value={day.end} onChange={e=>updateDay(index,"end",e.target.value)}/></label><label className="form-label" style={{gridColumn:"1/-1"}}>Location for this day<input className="field" required minLength={3} maxLength={300} value={day.location} onChange={e=>updateDay(index,"location",e.target.value)} placeholder="Area, city or venue"/></label><div style={{gridColumn:"1/-1",display:"grid",gap:9}}><button className="quiet" type="button" disabled={checkingDay!==null||loading||!day.date||items.some(item=>!item.serviceId||!item.packageId)} onClick={()=>checkAvailability(index)}>{checkingDay===index?"Checking staff & equipment…":"Check available times"}</button>{day.availabilityMessage&&<p role="status" style={{fontSize:12,color:day.availableStarts?.length?"var(--gold)":"var(--muted)",margin:0,lineHeight:1.6}}>{day.availabilityMessage}{day.checkedDurationMinutes?" Estimated coverage: "+day.checkedDurationMinutes+" minutes.":""}</p>}{!!day.availableStarts?.length&&<div style={{display:"flex",flexWrap:"wrap",gap:8}}>{day.availableStarts.map(slot=><button key={slot} type="button" className={day.start===slot?"primary":"quiet"} onClick={()=>chooseAvailableStart(index,slot)} style={{padding:"8px 12px",fontSize:12}}>{slot}</button>)}</div>}</div></div>)}
    <button className="quiet" type="button" disabled={days.length>=14} onClick={()=>setDays(old=>[...old,{date:"",start:"10:00",end:"11:00",location:""}])}>+ Add another event day</button>
    <label className="form-label">Project notes<textarea className="field" rows={4} maxLength={3000} value={notes} onChange={e=>setNotes(e.target.value)} placeholder="Event details, coverage requirements, preferred deliverables…"/></label>
-   {message&&<p role="status" style={{color:manual?"var(--gold)":"#f2a3a3",fontSize:13,lineHeight:1.6}}>{message} {manual&&<Link href="/account" className="gold">Open client space</Link>}</p>}
+   {message&&<p role="status" style={{color:manual?"var(--gold)":"#f2a3a3",fontSize:13,lineHeight:1.6}}>{message} {manual&&!guestRequest&&<Link href="/account" className="gold">Open client space</Link>}</p>}
    <button className="primary" disabled={busy||loading||!services.length} type="submit">{busy?"Submitting request…":"Request booking"}</button>
    <p style={{fontSize:11,color:"var(--muted)",lineHeight:1.6,margin:0}}>No payment is taken at this step. Your preferred dates are not reserved until a quote is accepted, the 15-minute resource hold is created, the 60% deposit is verified and GTECH approves the booking. Guest checkout is supported; an account isn&apos;t required.</p>
   </form>
