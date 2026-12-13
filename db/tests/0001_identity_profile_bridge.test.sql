@@ -1,8 +1,10 @@
--- Integration test for the Neon Auth profile bridge.
+-- Integration test for least-privilege application profile creation.
 \set ON_ERROR_STOP on
 
-insert into neon_auth."user" (id, name, email, "emailVerified")
-values ('00000000-0000-4000-8000-000000000001', 'GTECH Test Client', 'gtech-test-client@example.invalid', false);
+-- This mirrors the first verified-session bootstrap performed by the app.
+insert into public.profiles (id, full_name)
+values ('00000000-0000-4000-8000-000000000001', 'GTECH Test Client')
+on conflict (id) do nothing;
 
 do $$
 declare
@@ -14,22 +16,22 @@ begin
   where id = '00000000-0000-4000-8000-000000000001';
 
   if v_role is distinct from 'client'::public.app_role then
-    raise exception 'New auth users must receive the least-privilege client role.';
+    raise exception 'New application profiles must receive the least-privilege client role.';
   end if;
   if v_name is distinct from 'GTECH Test Client' then
-    raise exception 'Profile name was not copied from Neon Auth.';
+    raise exception 'Profile name was not saved.';
   end if;
 end
 $$;
 
--- The bridge must not overwrite an existing profile or elevate its role.
+-- A repeated bootstrap must not overwrite existing profile data or elevate roles.
 update public.profiles
 set role = 'manager'
 where id = '00000000-0000-4000-8000-000000000001';
 
-update neon_auth."user"
-set name = 'Changed Auth Name'
-where id = '00000000-0000-4000-8000-000000000001';
+insert into public.profiles (id, full_name)
+values ('00000000-0000-4000-8000-000000000001', 'Changed Auth Name')
+on conflict (id) do nothing;
 
 do $$
 declare
@@ -41,10 +43,10 @@ begin
   where id = '00000000-0000-4000-8000-000000000001';
 
   if v_role is distinct from 'manager'::public.app_role then
-    raise exception 'Auth profile sync must not change application roles.';
+    raise exception 'Repeated profile bootstrap must not change application roles.';
   end if;
   if v_name is distinct from 'GTECH Test Client' then
-    raise exception 'Auth profile sync must not silently overwrite the app profile.';
+    raise exception 'Repeated profile bootstrap must not silently overwrite the app profile.';
   end if;
 end
 $$;
