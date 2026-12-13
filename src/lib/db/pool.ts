@@ -4,7 +4,6 @@ import { Pool, type PoolClient, type QueryResult, type QueryResultRow } from "pg
 
 declare global {
   // Reuse a single pool across Next.js hot reloads in development.
-  // eslint-disable-next-line no-var
   var __gtechPostgresPool: Pool | undefined;
 }
 
