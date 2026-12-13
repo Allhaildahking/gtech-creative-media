@@ -1,6 +1,5 @@
--- GTECH on Neon: application identity/profile bridge.
--- Neon Auth owns neon_auth."user"; this migration only creates app-owned records.
--- Run through the versioned migration runner, never manually against production.
+-- GTECH on Neon: application-owned profile records.
+-- Neon Auth owns neon_auth tables; this migration deliberately does not alter them.
 begin;
 
 create schema if not exists app_private;
@@ -14,7 +13,9 @@ end
 $$;
 
 create table if not exists public.profiles (
-  id uuid primary key references neon_auth."user"(id) on delete cascade,
+  -- Identity UUID is copied from the verified Neon Auth session.
+  -- No FK is added to Neon-managed tables: their ownership is provider-controlled.
+  id uuid primary key,
   full_name text,
   phone text,
   role public.app_role not null default 'client',
@@ -40,30 +41,5 @@ drop trigger if exists profiles_set_updated_at on public.profiles;
 create trigger profiles_set_updated_at
 before update on public.profiles
 for each row execute function app_private.set_updated_at();
-
-create or replace function app_private.create_profile_for_neon_auth_user()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $function$
-begin
-  insert into public.profiles (id, full_name)
-  values (new.id, nullif(trim(new.name), ''))
-  on conflict (id) do nothing;
-  return new;
-end;
-$function$;
-
-drop trigger if exists gtech_profile_after_neon_auth_user_insert on neon_auth."user";
-create trigger gtech_profile_after_neon_auth_user_insert
-after insert on neon_auth."user"
-for each row execute function app_private.create_profile_for_neon_auth_user();
-
--- Backfill is idempotent and only creates missing client profiles.
-insert into public.profiles (id, full_name)
-select u.id, nullif(trim(u.name), '')
-from neon_auth."user" u
-on conflict (id) do nothing;
 
 commit;
