@@ -1,8 +1,7 @@
 "use client";
 import Link from "next/link";
-import {FormEvent,useEffect,useMemo,useState} from "react";
+import {FormEvent,useEffect,useState} from "react";
 import {useRouter} from "next/navigation";
-import {createClient} from "@/lib/supabase/client";
 
 type Package={id:string;name:string;price_ngn:number;is_starting_price:boolean;duration_minutes:number|null};
 type Service={id:string;name:string;description:string;starting_price_ngn:number;default_duration_minutes:number;duration_is_configured:boolean;service_packages:Package[]};
@@ -17,15 +16,13 @@ export default function BookingPage(){
  const [loading,setLoading]=useState(true);const [busy,setBusy]=useState(false);const [checkingDay,setCheckingDay]=useState<number|null>(null);const [message,setMessage]=useState("");const [manual,setManual]=useState(false);
  const [name,setName]=useState("");const [email,setEmail]=useState("");const [phone,setPhone]=useState("");
  const [subjectIsMinor,setSubjectIsMinor]=useState(false);const [guardianName,setGuardianName]=useState("");const [guardianRelationship,setGuardianRelationship]=useState("");const [guardianConfirmed,setGuardianConfirmed]=useState(false);const [notes,setNotes]=useState("");
- const supabase=useMemo(()=>createClient(),[]);
-
- useEffect(()=>{let alive=true;(async()=>{const {data,error}=await supabase.from("services").select("id,name,description,starting_price_ngn,default_duration_minutes,duration_is_configured,service_packages(id,name,price_ngn,is_starting_price,duration_minutes)").eq("is_published",true).order("name");if(alive){if(!error)setServices((data??[]) as Service[]);else setMessage("Service catalogue is temporarily unavailable.");setLoading(false);}})();return()=>{alive=false;};},[supabase]);
+ useEffect(()=>{let alive=true;(async()=>{try{const response=await fetch("/api/services",{cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.error||"Catalogue unavailable");if(alive)setServices(data.services as Service[]);}catch{if(alive)setMessage("Service catalogue is temporarily unavailable.");}finally{if(alive)setLoading(false);}})();return()=>{alive=false;};},[]);
 
  function updateItem(index:number,key:keyof BookingItem,value:string){setItems(old=>old.map((item,i)=>i===index?{...item,[key]:value,...(key==="serviceId"?{packageId:""}:{})}:item));setDays(old=>old.map(day=>({...day,availableStarts:undefined,availabilityMessage:undefined,availabilityCheckedAt:undefined,checkedDurationMinutes:undefined})));}
  function updateDay(index:number,key:keyof EventDay,value:string){setDays(old=>old.map((day,i)=>i===index?{...day,[key]:value,availableStarts:undefined,availabilityMessage:undefined,availabilityCheckedAt:undefined}:day));}
  function estimatedDuration(){const durations=items.map(item=>{const service=services.find(entry=>entry.id===item.serviceId);const pkg=service?.service_packages.find(entry=>entry.id===item.packageId);return Number(pkg?.duration_minutes??service?.default_duration_minutes??60);}).filter(value=>Number.isFinite(value)&&value>0);return Math.max(15,...durations);}
  function addMinutes(time:string,minutes:number){const [hours,mins]=time.split(":").map(Number);const total=hours*60+mins+minutes;return String(Math.floor(total/60)%24).padStart(2,"0")+":"+String(total%60).padStart(2,"0");}
- async function checkAvailability(index:number){const day=days[index];if(!day?.date){setMessage("Choose an event date before checking availability.");return;}if(items.some(item=>!item.serviceId||!item.packageId||Number(item.quantity)<1)){setMessage("Choose a service, package and quantity before checking availability.");return;}setCheckingDay(index);setMessage("");try{const {data:{session}}=await supabase.auth.getSession();if(!session){const {error}=await supabase.auth.signInAnonymously({options:{data:{full_name:name,phone}}});if(error)throw new Error("Guest booking is not enabled on this environment yet. Please use the enquiry form while setup is completed.");}const durationMinutes=estimatedDuration();const response=await fetch("/api/bookings/availability",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({date:day.date,items:items.map(item=>({serviceId:item.serviceId,packageId:item.packageId,quantity:Number(item.quantity)}))})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Availability could not be checked.");setDays(old=>old.map((entry,i)=>i===index?{...entry,availableStarts:Array.isArray(data.slots)?data.slots:[],availabilityMessage:data.reason??(data.available?"Select an available start time below.":"No online slots were found."),availabilityCheckedAt:data.checked_at,checkedDurationMinutes:Number(data.duration_minutes??durationMinutes)}:entry));}catch(error){setDays(old=>old.map((entry,i)=>i===index?{...entry,availabilityMessage:error instanceof Error?error.message:"Availability could not be checked."}:entry));}finally{setCheckingDay(null);}}
+ async function checkAvailability(index:number){const day=days[index];if(!day?.date){setMessage("Choose an event date before checking availability.");return;}if(items.some(item=>!item.serviceId||!item.packageId||Number(item.quantity)<1)){setMessage("Choose a service, package and quantity before checking availability.");return;}setCheckingDay(index);setMessage("");try{const durationMinutes=estimatedDuration();const response=await fetch("/api/bookings/availability",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({date:day.date,items:items.map(item=>({serviceId:item.serviceId,packageId:item.packageId,quantity:Number(item.quantity)}))})});const data=await response.json();if(!response.ok)throw new Error(data.error||"Availability could not be checked.");setDays(old=>old.map((entry,i)=>i===index?{...entry,availableStarts:Array.isArray(data.slots)?data.slots:[],availabilityMessage:data.reason??(data.available?"Select an available start time below.":"No online slots were found."),availabilityCheckedAt:data.checked_at,checkedDurationMinutes:Number(data.duration_minutes??durationMinutes)}:entry));}catch(error){setDays(old=>old.map((entry,i)=>i===index?{...entry,availabilityMessage:error instanceof Error?error.message:"Availability could not be checked."}:entry));}finally{setCheckingDay(null);}}
  function chooseAvailableStart(index:number,start:string){setDays(old=>old.map((day,i)=>i===index?{...day,start,end:addMinutes(start,day.checkedDurationMinutes??estimatedDuration())}:day));}
 
  async function submit(event:FormEvent<HTMLFormElement>){
@@ -39,20 +36,13 @@ export default function BookingPage(){
     if(!Number.isFinite(startsAt.getTime())||!Number.isFinite(endsAt.getTime())||startsAt.getTime()<Date.now()+10*60*1000||endsAt<=startsAt)throw new Error("Each event day needs a future start and an end time after the start.");
     return {startsAt:startsAt.toISOString(),endsAt:endsAt.toISOString(),location:day.location.trim()};
    });
-   const {data:{session}}=await supabase.auth.getSession();
-   if(!session){
-    const {error}=await supabase.auth.signInAnonymously({options:{data:{full_name:name,phone}}});
-    if(error)throw new Error("Guest booking is not enabled on this environment yet. Please use the enquiry form while setup is completed.");
-   }else if(session.user.is_anonymous){
-    const {error}=await supabase.auth.updateUser({data:{full_name:name,phone}});
-    if(error)throw error;
-   }
    const response=await fetch("/api/bookings/request",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({
     fullName:name,email,phone,
     items:items.map(item=>({serviceId:item.serviceId,packageId:item.packageId,quantity:Number(item.quantity)})),
     eventDays,notes,subjectIsMinor,guardianName,guardianRelationship,guardianConfirmed
    })});
    const data=await response.json();if(!response.ok)throw new Error(data.error||"Could not create booking request.");
+   if(data.status==="guest_request_received"){setManual(true);setMessage(data.message+" Reference: "+data.reference+".");return;}
    if(data.status==="manual_review"){setManual(true);setMessage(data.message);return;}
    setMessage(data.message+" Your project reference is "+data.projectRef+".");
    router.push("/account?booking=created");
