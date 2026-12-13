@@ -24,24 +24,9 @@ jobs:
       - name: Build with inert integration settings
         run: npm run build
         env:
-          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: build-only-placeholder-key
           NEON_AUTH_BASE_URL: https://auth-build-placeholder.invalid
           NEON_AUTH_COOKIE_SECRET: build-only-cookie-secret-not-for-runtime-000000000000
-          NEXT_PUBLIC_NEON_AUTH_URL: https://auth-build-placeholder.invalid
-
-  database-migrations:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
-      - name: Start local Supabase
-        run: supabase start --exclude studio,analytics,vector
-      - name: Apply all migrations from a clean database
-        run: supabase db reset
-      # GitHub-hosted runners are ephemeral; Docker services are discarded when the job exits.
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
 
   neon-schema:
     runs-on: ubuntu-latest
