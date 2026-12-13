@@ -1155,10 +1155,6 @@ create trigger payment_receipt_on_success
   for each row execute function public.issue_payment_receipt();
 
 -- Keep staff/resource skill mappings and approved leave allocations synchronized.
-create trigger payment_allocation_guard
-  before insert or update on public.payment_allocations
-  for each row execute procedure public.guard_payment_allocation();
-
 create trigger staff_skill_resource_sync
   after insert or update or delete on public.staff_skills
   for each row execute procedure public.sync_staff_skill_to_resource();
@@ -1170,10 +1166,6 @@ create trigger staff_profile_resource_skill_sync
 create trigger approved_staff_leave_resource_block
   after insert or update of status, starts_at, ends_at on public.staff_leave_requests
   for each row execute procedure public.sync_approved_staff_leave();
-
-create trigger payment_receipt_on_success
-  after insert or update of status on public.payment_transactions
-  for each row execute procedure public.issue_payment_receipt();
 
 create trigger media_consent_unpublishes_portfolio
   after update of granted, withdrawn_at on public.media_consents
