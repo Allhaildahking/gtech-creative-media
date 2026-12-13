@@ -125,6 +125,7 @@ export async function createPrivateDownloadUrl(input: {
       Bucket: config.bucket,
       Key: key,
       ResponseContentDisposition: `${disposition}; filename="${safeName}"`,
+      ResponseCacheControl: "private, no-store, max-age=0",
     }),
     { expiresIn },
   );
