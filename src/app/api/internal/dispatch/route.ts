@@ -91,13 +91,26 @@ export async function POST(request: Request) {
     }
   }
 
+  // Check provider configuration before claiming outbox rows. Otherwise a missing
+  // Resend key would strand claimed notifications in a processing state.
+  const apiKey = process.env.RESEND_API_KEY;
+  const from = process.env.RESEND_FROM_EMAIL;
+  if (!apiKey || !from) {
+    return NextResponse.json({
+      expiredHolds: expired,
+      waitlistNotified,
+      claimed: 0,
+      sent: 0,
+      failed: 0,
+      emailProviderConfigured: false,
+      warning: "Email provider is not configured; queued notifications were left untouched.",
+    });
+  }
+
   const jobs = await query<{
     id: string; channel: string; recipient_email: string | null; template_key: string;
     payload: Record<string, unknown> | null; attempts: number;
   }>("select * from public.claim_notification_outbox($1)", [50]);
-  const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL;
-  if (!apiKey || !from) return NextResponse.json({ expiredHolds: expired, waitlistNotified, claimed: 0, warning: "Email provider is not configured." }, { status: 503 });
 
   const resend = new Resend(apiKey);
   let sent = 0;
