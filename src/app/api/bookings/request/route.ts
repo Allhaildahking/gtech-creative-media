@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -101,18 +101,22 @@ export async function POST(request: Request) {
   // Guest requests are structured but do not create a project, reserve a slot or request payment.
   if (!context) {
     const id = randomUUID();
+    const accessToken = randomBytes(32).toString("hex");
+    const accessTokenHash = createHash("sha256").update(accessToken).digest("hex");
+    const accessTokenExpiresAt = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000);
     const reference = "GUEST-" + id.slice(0, 8).toUpperCase();
     try {
       await withTransaction(async (client) => {
         await client.query(
           `insert into public.guest_booking_requests
             (id,reference,full_name,email,phone,service_lines,event_days,notes,
-             subject_is_minor,guardian_name,guardian_relationship,guardian_confirmed)
-           values ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8,$9,$10,$11,$12)`,
+             subject_is_minor,guardian_name,guardian_relationship,guardian_confirmed,access_token_hash,access_token_expires_at)
+           values ($1,$2,$3,$4,$5,$6::jsonb,$7::jsonb,$8,$9,$10,$11,$12,$13,$14)`,
           [id, reference, input.fullName, email, input.phone, JSON.stringify(serviceLines),
            JSON.stringify(eventDays.map((day) => ({ startsAt: day.startsAt.toISOString(), endsAt: day.endsAt.toISOString(), location: day.location }))),
            input.notes, input.subjectIsMinor, input.subjectIsMinor ? input.guardianName : null,
-           input.subjectIsMinor ? input.guardianRelationship : null, input.subjectIsMinor && input.guardianConfirmed],
+           input.subjectIsMinor ? input.guardianRelationship : null, input.subjectIsMinor && input.guardianConfirmed,
+           accessTokenHash, accessTokenExpiresAt],
         );
         const notices = [
           { recipient_email: email, template_key: "guest_booking_received", payload: { title: "GTECH received your booking request", message: `Your reference is ${reference}. This is a request only; no date is reserved and no payment is due. The team will contact you after reviewing the schedule.` } },
@@ -122,7 +126,8 @@ export async function POST(request: Request) {
           await client.query("insert into public.notification_outbox (recipient_email,template_key,payload) values ($1,$2,$3::jsonb)", [notice.recipient_email, notice.template_key, JSON.stringify(notice.payload)]);
         }
       });
-      return NextResponse.json({ status: "guest_request_received", reference, message: "Your request is with GTECH. No date is reserved and no payment is due yet. The team will contact you to confirm the details." }, { status: 202 });
+      const accessUrl = `${process.env.NEXT_PUBLIC_SITE_URL || new URL(request.url).origin}/booking/status?token=${accessToken}`;
+      return NextResponse.json({ status: "guest_request_received", reference, accessUrl, message: "Your request is with GTECH. No date is reserved and no payment is due yet. The team will contact you to confirm the details." }, { status: 202 });
     } catch {
       return NextResponse.json({ error: "Could not register your booking request. Please try again." }, { status: 503 });
     }
