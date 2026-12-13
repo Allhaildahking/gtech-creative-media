@@ -2,18 +2,20 @@
 
 import {FormEvent,useState} from "react";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
 import {neonAuthClient} from "@/lib/neon-auth/client";
 
 type Step="signup"|"verify"|"verified";
 
 export default function RegisterPage(){
+ const router=useRouter();
  const [name,setName]=useState("");const [email,setEmail]=useState("");const [phone,setPhone]=useState("");const [password,setPassword]=useState("");const [otp,setOtp]=useState("");const [step,setStep]=useState<Step>("signup");const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
 
  async function finishRegistration(){
   const response=await fetch("/api/account/profile",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone:phone.trim()})});
   if(response.status===401){setStep("verified");setMessage("Email verified. Sign in to continue.");return;}
   if(!response.ok)throw new Error("Your account is ready, but we couldn't save your phone number. Sign in and update your profile.");
-  window.location.assign("/account");
+  router.push("/account");
  }
 
  async function submit(event:FormEvent<HTMLFormElement>){
