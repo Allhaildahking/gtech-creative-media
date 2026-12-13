@@ -29,25 +29,26 @@ export async function POST(request: Request) {
   let body: unknown;
   try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
   const kind = (body as { kind?: string })?.kind;
-  const parsed = kind === "staff" ? staffSchema.safeParse(body) : equipmentSchema.safeParse(body);
+  const parsed = z.discriminatedUnion("kind", [staffSchema, equipmentSchema]).safeParse(body);
   if (!parsed.success) return NextResponse.json({ error: "Check the resource details and required skills." }, { status: 400 });
+  const input = parsed.data;
 
-  if (parsed.data.kind === "equipment") {
+  if (input.kind === "equipment") {
     try {
       const resource = await withTransaction(async (client) => {
         const inserted = await client.query<{ id: string }>(
           "insert into public.resources (kind,name,description,metadata) values ('equipment',$1,$2,'{}'::jsonb) returning id",
-          [parsed.data.name, parsed.data.description],
+          [input.name, input.description],
         );
         const row = inserted.rows[0];
         if (!row) throw new Error("RESOURCE_INSERT_FAILED");
-        for (const skill of parsed.data.skills) {
+        for (const skill of input.skills) {
           await client.query("insert into public.resource_skills (resource_id,skill) values ($1,$2)", [row.id, skill]);
         }
         await client.query(
           `insert into public.audit_log (actor_id,action,entity_type,entity_id,after_data)
            values ($1,'resource.equipment_created','resource',$2,$3::jsonb)`,
-          [context.user.id, row.id, JSON.stringify({ name: parsed.data.name, skills: parsed.data.skills })],
+          [context.user.id, row.id, JSON.stringify({ name: input.name, skills: input.skills })],
         );
         return row;
       });
@@ -59,16 +60,22 @@ export async function POST(request: Request) {
 
   // Neon Managed Better Auth Admin APIs require the initiating auth user to hold
   // the Managed Better Auth admin role, in addition to the application profile role.
-  const email = parsed.data.email.toLowerCase();
+  const email = input.email.toLowerCase();
   const temporaryPassword = randomBytes(32).toString("base64url");
   let userId: string;
   try {
-    const created = await neonAuth.admin.createUser({
+    const adminApi = neonAuth.admin as unknown as {
+      createUser: (input: { email: string; password: string; name: string; role: string; data: { phone: string } }) => Promise<{
+        data?: { user?: { id: string } };
+        error?: { message?: string };
+      }>;
+    };
+    const created = await adminApi.createUser({
       email,
       password: temporaryPassword,
-      name: parsed.data.name,
+      name: input.name,
       role: "user",
-      data: { phone: parsed.data.phone },
+      data: { phone: input.phone },
     });
     const createdUser = created.data?.user;
     if (!createdUser?.id) throw new Error(created.error?.message || "User creation did not return an id.");
@@ -83,11 +90,11 @@ export async function POST(request: Request) {
     const resource = await withTransaction(async (client) => {
       await client.query(
         "update public.profiles set full_name=$1,phone=$2,role='staff' where id=$3",
-        [parsed.data.name, parsed.data.phone, userId],
+        [input.name, input.phone, userId],
       );
       const inserted = await client.query<{ id: string }>(
         "insert into public.resources (kind,name,description,metadata) values ('staff',$1,$2,$3::jsonb) returning id",
-        [parsed.data.name, parsed.data.title, JSON.stringify({ staff_user_id: userId })],
+        [input.name, input.title, JSON.stringify({ staff_user_id: userId })],
       );
       const row = inserted.rows[0];
       if (!row) throw new Error("STAFF_RESOURCE_INSERT_FAILED");
@@ -96,16 +103,16 @@ export async function POST(request: Request) {
         `insert into public.staff_profiles (user_id,title,bio,is_active,resource_id)
          values ($1,$2,$3,true,$4)
          on conflict (user_id) do update set title=excluded.title,bio=excluded.bio,is_active=true,resource_id=excluded.resource_id`,
-        [userId, parsed.data.title, parsed.data.bio, row.id],
+        [userId, input.title, input.bio, row.id],
       );
-      for (const skill of parsed.data.skills) {
+      for (const skill of input.skills) {
         await client.query("insert into public.staff_skills (staff_user_id,skill) values ($1,$2)", [userId, skill]);
         await client.query("insert into public.resource_skills (resource_id,skill) values ($1,$2)", [row.id, skill]);
       }
       await client.query(
         `insert into public.audit_log (actor_id,action,entity_type,entity_id,after_data)
          values ($1,'resource.staff_created','resource',$2,$3::jsonb)`,
-        [context.user.id, row.id, JSON.stringify({ staff_user_id: userId, name: parsed.data.name, title: parsed.data.title, skills: parsed.data.skills })],
+        [context.user.id, row.id, JSON.stringify({ staff_user_id: userId, name: input.name, title: input.title, skills: input.skills })],
       );
       await client.query(
         `insert into public.notification_outbox (recipient_email,template_key,payload)

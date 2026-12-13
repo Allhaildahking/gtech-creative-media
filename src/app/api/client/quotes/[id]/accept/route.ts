@@ -57,7 +57,12 @@ export async function POST(_request: Request, { params }: { params: Promise<{ id
       await client.query("update public.project_quotes set status='accepted',accepted_at=now() where id=$1", [quote.id]);
       await client.query("update public.projects set status='quoted' where id=$1", [project.id]);
 
-      const notifications = [{
+      const notifications: Array<{
+        recipient_email: string;
+        recipient_user_id: string | null;
+        template_key: string;
+        payload: { title: string; message: string };
+      }> = [{
         recipient_email: project.client_email ?? context.user.email,
         recipient_user_id: context.user.id,
         template_key: "quote_accepted",
