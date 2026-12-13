@@ -2,9 +2,11 @@
 
 import {FormEvent,useState} from "react";
 import Link from "next/link";
+import {useRouter} from "next/navigation";
 import {neonAuthClient} from "@/lib/neon-auth/client";
 
 export default function LoginPage(){
+ const router=useRouter();
  const [email,setEmail]=useState("");const [password,setPassword]=useState("");const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
  async function submit(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setBusy(true);setMessage("");
@@ -15,7 +17,7 @@ export default function LoginPage(){
    if(!response.ok)throw new Error("Signed in, but we couldn't load your account role.");
    const profile=await response.json() as {role?:string};
    const destination=profile.role==="staff"?"/staff":["admin","manager","finance"].includes(profile.role??"")?"/admin":"/account";
-   window.location.assign(destination);
+   router.push(destination);
   }catch(error){setMessage(error instanceof Error?error.message:"Unable to sign in.");}
   finally{setBusy(false);}
  }
