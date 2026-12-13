@@ -103,10 +103,8 @@ try {
 
   console.log("PASS: two client identities remain isolated and concurrent overlapping resource allocations cannot both commit.");
 } finally {
-  if (connectedA) {
-    await clientA.query("ROLLBACK").catch(() => undefined);
-    await cleanup(clientA).catch(() => undefined);
-  }
+  if (connectedA) await clientA.query("ROLLBACK").catch(() => undefined);
   if (connectedB) await clientB.query("ROLLBACK").catch(() => undefined);
+  if (connectedA) await cleanup(clientA).catch(() => undefined);
   await Promise.all([clientA.end().catch(() => undefined), clientB.end().catch(() => undefined)]);
 }
