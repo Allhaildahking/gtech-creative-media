@@ -1,117 +1,128 @@
-# Stage 1 deployment and launch runbook
+# GTECH Creative Media — Neon / R2 / Render preview runbook
 
-This is the handoff checklist for moving the Stage 1 code from GitHub into a real GTECH environment. The repository and CI are ready for deployment preparation; no production infrastructure or credentials have been provisioned by this work.
+**Current state:** isolated migration branch and draft PR. Main is untouched. No production data has been migrated and no production SQL has been executed.
 
-## 1. Required accounts and secrets
+## 1. Required environment
 
-Create or confirm:
-- A Supabase production project.
-- A hosting project that supports the Next.js 15 Node runtime.
-- A verified Resend sending domain and sender address.
-- A GTECH-owned domain and official business email.
-- A payment-provider merchant account before enabling card payments.
+The preview uses:
 
-Set the variables in .env.example using the hosting environment:
-- NEXT_PUBLIC_SUPABASE_URL
-- NEXT_PUBLIC_SUPABASE_ANON_KEY
-- SUPABASE_SERVICE_ROLE_KEY — server-only secret; never expose to browser code.
-- NEXT_PUBLIC_SITE_URL — canonical deployed site URL, including HTTPS.
-- RESEND_API_KEY
-- RESEND_FROM_EMAIL
-- GTECH_ADMIN_EMAIL
-- CRON_SECRET
+- Neon PostgreSQL for business records and transactional booking/finance operations.
+- Neon Managed Auth for email/password, OTP email verification, password recovery and sessions.
+- Cloudflare R2 for private project galleries, original media, portfolio media and payment evidence.
+- Render for a separate Next.js 16 Node.js preview service.
+- Resend for transactional notifications.
+- GitHub Actions for typecheck, lint, build and database migration tests.
 
-Do not add real credentials to Git or commit them to .env.example.
+No paid plan upgrade is authorised. Render's free service can spin down; do not describe it as always-on.
 
-## 2. Supabase setup
+## 2. Render environment variables
 
-1. Create the production project in a region selected for the business and its customers.
-2. Enable anonymous sign-in and email/password authentication.
-3. Configure the site URL and redirect allowlist for:
-   - the production domain;
-   - the password-reset route /update-password;
-   - the staff invitation/login flow;
-   - the local development URL.
-4. Link the repository to the project from a trusted environment and apply the checked-in migrations in order.
-5. Confirm that all 34 migrations have been applied and that the required extensions, RLS policies, storage buckets, triggers and functions exist.
-6. Verify that the portfolio and client-delivery buckets are private. Public portfolio pages use short-lived signed URLs; do not make those buckets public.
-7. Create the first director/admin profile through a controlled bootstrap procedure. Never allow users to self-assign management roles.
-8. Test client, staff, finance, manager and admin access separately.
+Set these in the Render preview service's secret environment settings. Never commit real values or paste them into chat.
 
-The clean local Supabase reset in CI has successfully applied the full migration set. Production application still needs a separate backup and verification step.
+| Variable | Purpose |
+|---|---|
+| DATABASE_URL | Neon PostgreSQL connection string for the preview branch/database |
+| NEON_AUTH_BASE_URL | Neon Auth API base URL |
+| NEON_AUTH_COOKIE_SECRET | Random secret of at least 32 characters |
+| NEXT_PUBLIC_SITE_URL | Exact HTTPS Render preview origin |
+| R2_ACCOUNT_ID | Cloudflare account identifier |
+| R2_ACCESS_KEY_ID | R2 scoped access key |
+| R2_SECRET_ACCESS_KEY | R2 secret key |
+| R2_BUCKET_NAME | gtech-creative-media-private |
+| R2_ENDPOINT | https://ACCOUNT_ID.r2.cloudflarestorage.com |
+| RESEND_API_KEY | Transactional email API key |
+| RESEND_FROM_EMAIL | Verified sender address |
+| GTECH_ADMIN_EMAIL | Management notification recipient |
+| CRON_SECRET | Long random secret for internal dispatch |
+| PAYMENT_PROVIDER_SECRET | Leave unset until a gateway is selected |
+| PAYMENT_WEBHOOK_SECRET | Leave unset until a gateway is selected |
 
-## 3. Business configuration before accepting live bookings
+Use a Neon preview branch for the Render preview, not the production/default branch. Use a dedicated database role with only the privileges the app needs before production; do not leave the deployed app on a Neon owner credential.
 
-Golden or an authorised manager must configure:
-- Staff accounts, roles, skills, working hours and leave.
-- Real equipment resources and any service-specific equipment requirements.
-- Service durations, buffers, package inclusions, add-ons and starting prices.
-- The official business contact details and service-area wording.
-- The first approved portfolio items and their usage permissions.
-- The official invoice identity and any applicable statutory/tax configuration.
+## 3. Neon Auth configuration
 
-The availability preview intentionally routes requests to manual review when required staff or equipment resources are missing. Do not remove that safeguard to make the calendar appear available.
+The GTECH Neon branch is configured for:
 
-## 4. Email and scheduled work
+- Email/password sign-in.
+- Required email verification using one-time codes (the shared Neon email provider does not support verification links).
+- Verification email on sign-up and sign-in.
+- Automatic sign-in after successful verification.
+- Session revocation after password reset.
 
-1. Verify the Resend domain and sender address.
-2. Configure the Resend and GTECH admin email variables.
-3. Add GitHub Actions repository secrets:
-   - GTECH_APP_URL — the deployed HTTPS origin;
-   - CRON_SECRET — a long random secret matching the deployed app's environment variable.
-4. Enable the GTECH scheduled maintenance workflow. It runs every five minutes and calls /api/internal/dispatch to expire holds, retry notifications and recheck the availability waitlist.
-5. Confirm a test notification is delivered and that failed messages remain retryable.
+Add the exact Render preview origin to Neon Auth trusted origins before testing. Do not use wildcard origins.
 
-Do not open the internal dispatch endpoint to unauthenticated callers.
+The first management account requires controlled provisioning. New sign-ups receive the client application role; never allow users to assign themselves staff, finance, manager or admin privileges. Neon Managed Auth's admin plugin also has its own auth-admin role, separate from the GTECH application profile role.
 
-## 5. Payments
+## 4. Database migrations
 
-The current release supports:
-- bank-transfer proof submission and manual verification;
-- cash payments recorded by authorised staff;
-- invoice, payment allocation and receipt records;
-- the 60% deposit rule and outstanding-balance delivery lock.
+The migration runner applies sorted SQL files in db/migrations, records applied versions in app_private.schema_migrations, and uses an advisory lock.
 
-**Debit-card gateway processing is not yet connected.** Before enabling it, choose and onboard the merchant account, implement and test the provider-specific checkout and signed webhook verification, reconcile duplicate/out-of-order callbacks, and verify refund handling. Do not set placeholder payment secrets and assume card payments are live.
+For the preview:
 
-## 6. Required business and media inputs
+1. Confirm DATABASE_URL points to the Neon preview branch.
+2. Run npm run db:migrate.
+3. Run the database assertions and two-client/concurrent-allocation tests.
+4. Verify the resulting schema and function signatures before deploying.
+5. Never run preview migrations against the production/default branch by mistake.
 
-These items are not available in the repository and must come from GTECH:
-- Official logo files and approved logo variants.
-- Approved portfolio photographs/videos and any graphic-design samples.
-- Active portfolio-purpose consent for any client-owned work.
-- Official WhatsApp/phone number, business email and domain.
-- Public address or service-area wording, if GTECH wants one displayed.
-- Business registration and tax/VAT status.
-- Approved privacy notice, data-retention schedule and final terms.
+The current CI job tests migrations against an isolated PostgreSQL 17 service. It does not prove that a production data migration has happened.
 
-The public portfolio is intentionally empty until approved media is uploaded. Client work cannot be published without an active portfolio consent record; withdrawing consent automatically unpublishes linked items.
+## 5. Cloudflare R2
 
-## 7. Pre-launch acceptance tests
+The bucket gtech-creative-media-private must remain private. Public access and r2.dev access stay disabled.
 
-Do not open public bookings until these tests pass in a production-like environment:
+The app stores separate objects for full-resolution project originals, watermarked/reduced client previews, portfolio assets and payment evidence.
 
-- New client registration, guest booking, guest account claim, email confirmation, sign-in and password reset.
-- Multi-service booking and multiple event-day windows with different locations.
-- Availability preview for available, blocked, on-leave, under-resourced and concurrently-booked windows.
-- Quote issue, client acceptance, atomic 15-minute hold, hold expiry and rebooking.
-- Partial payments, bank-transfer verification, 60% deposit threshold, cash payment, receipt creation and outstanding balance.
-- Golden approval/rejection and alternative scheduling.
-- Final delivery blocked before full payment and available after settlement.
-- Portfolio upload, private storage, publish/hide/delete, client-consent withdrawal and signed-URL expiry.
-- Staff invitation, skill matching, weekly availability, leave approval and leave/booking conflict.
-- Waitlist notification after resources become available, with no automatic reservation.
-- RLS checks for client, staff, finance, manager and admin roles.
-- Mobile browser checks on common Android devices and low-bandwidth connections.
+Signed URLs are short-lived. Original delivery links are issued only after project ownership, admin release and fully-paid invoice checks. Payment evidence is never treated as a verified payment.
 
-## 8. Known product gaps before public launch
+Project delivery uploads are performed directly from the browser using short-lived signed PUT URLs. After the Render preview URL exists, configure the bucket's CORS policy with that exact origin only:
 
-- The booking form now offers server-checked 30-minute start-time suggestions for a selected date. It checks configured staff/equipment, weekly availability, existing allocations, manual blocks and approved leave. Suggestions are advisory; the final 15-minute hold rechecks resources atomically. If no online slot is available, clients can still submit a preferred time for manual review.
-- Selected service/package lines currently apply to all event days in a multi-day request. Per-day service assignment is not yet modeled; Golden must review and adjust service coverage per day in the quote and schedule.
-- Debit-card checkout is not connected. Bank-transfer proof and cash workflows are implemented.
-- CI verifies typecheck, lint, production build and a clean migration reset. Full browser-based end-to-end tests, role-by-role RLS tests and production-like payment/notification tests remain launch gates.
-- Production Supabase, hosting, Resend, domain, scheduled worker secrets and payment provider accounts have not been provisioned.
+- Allowed origin: exact Render preview origin.
+- Allowed methods: PUT, GET, HEAD.
+- Allowed headers: Content-Type.
+- Expose headers: ETag.
+- Keep public bucket access disabled.
 
-## 9. Current release boundary
+Portfolio and payment-proof uploads use server-side R2 operations and do not require browser CORS.
 
-Priority 1 is the public business platform and core studio operations. Advanced finance, full equipment maintenance UI, payroll/commissions, promotions/loyalty, advanced analytics and WhatsApp automation remain Priority 2. The creative community remains Stage 2.
+## 6. Render preview service
+
+Create a separate free-tier web service from the GitHub repository:
+
+- Branch: migration/neon-r2-foundation.
+- Runtime: Node.js.
+- Build command: npm install && npm run build.
+- Start command: npm start.
+- Do not connect the service to main.
+- Do not configure production secrets or a production custom domain on this preview.
+
+Only deploy after the current branch's CI is green and the required Neon/R2 variables are set. After deployment, configure the exact preview origin in Neon Auth trusted origins and R2 CORS.
+
+## 7. Email and scheduled dispatch
+
+1. Verify the Resend sender domain and sender address.
+2. Configure RESEND_API_KEY, RESEND_FROM_EMAIL and GTECH_ADMIN_EMAIL.
+3. Configure a scheduled external invocation of POST /api/internal/dispatch with Authorization: Bearer CRON_SECRET.
+4. Confirm expired holds are released, waitlist checks are recorded and failed email jobs remain retryable.
+
+Do not expose the internal dispatch endpoint without the secret.
+
+## 8. Payments
+
+The preview supports bank-transfer evidence submission, manual verification, cash records, invoice allocations and receipts. Card gateway processing is not connected. Do not enable live card payments until a provider is selected, signed webhooks are implemented and replay/underpayment/overpayment/refund tests pass.
+
+## 9. Acceptance gates before merge or production
+
+- [ ] CI green on the latest PR head.
+- [ ] Neon Auth sign-up, OTP verification, sign-in, sign-out and password recovery tested with a real mailbox.
+- [ ] Two separate client accounts cannot access one another's projects, invoices, receipts, galleries or payment proofs.
+- [ ] Staff, finance, manager and admin permissions tested separately.
+- [ ] Two concurrent booking requests for the same staff/equipment/time cannot both reserve the resource.
+- [ ] Guest booking request is accepted without an account; no slot or payment is created until a verified account is matched and management converts it.
+- [ ] Quote acceptance, 15-minute hold, deposit verification and booking approval tested.
+- [ ] Original media stays locked until the invoice is fully paid; watermarked previews remain separate.
+- [ ] R2 CORS and private signed URLs tested on the deployed preview origin.
+- [ ] Render preview deployment and environment configuration verified.
+- [ ] Backup, rollback and production data-migration plan reviewed.
+
+Do not merge this draft PR or accept live bookings/payments until the above gates pass.

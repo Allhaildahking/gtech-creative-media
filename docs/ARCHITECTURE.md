@@ -12,18 +12,18 @@ Priorities:
 - A modular codebase that one developer can build and maintain.
 - Avoid premature microservices and unnecessary infrastructure.
 
-## 2. Recommended stack
+## 2. Current migration stack
 
 | Layer | Technology | Responsibility |
 |---|---|---|
 | Web application | Next.js + TypeScript | Public website, booking flow, client dashboard, GTECH Studio |
 | UI | React + accessible component system | Responsive interface and reusable interactions |
 | Main application backend | Next.js server-side routes and services, TypeScript | Business rules, integrations, privileged operations |
-| Database | Supabase PostgreSQL | Bookings, clients, payments, packages, reports, notifications, audit records |
-| Authentication | Supabase Auth | Client and staff sign-in, password recovery, sessions |
-| Authorisation | PostgreSQL Row Level Security plus server-side permission checks | Enforce access to client, staff, financial, and media records |
+| Database | Neon PostgreSQL | Bookings, clients, payments, packages, reports, notifications, audit records |
+| Authentication | Neon Managed Auth | Client and staff sign-in, password recovery, sessions |
+| Authorisation | Server-side role and ownership checks, PostgreSQL constraints and transactional functions | Enforce access to client, staff, financial, and media records |
 | Media object storage | Cloudflare R2 | Private original files, watermarked previews, archives |
-| Edge / hosting | Cloudflare Workers with the supported Next.js OpenNext adapter, subject to compatibility testing | Application hosting and edge delivery |
+| Edge / hosting | Render Node.js web service (separate preview; free-tier spin-down limits apply) | Application hosting and edge delivery |
 | Email | Resend | Transactional email and configurable operational alerts |
 | Payments | Provider selected after evaluation of Flutterwave and KoraPay | Card checkout, payment verification, refunds |
 | Source control and CI | GitHub | Version history, reviews, automated checks and deployment workflow |
@@ -48,7 +48,7 @@ Suggested application modules:
 - Support: issue reports, attachments, replies, status tracking.
 - Audit: protected records of sensitive administrative actions.
 
-Keep business logic in server-side domain services rather than scattering it across UI components or database access code.
+Keep business logic in server-side domain services rather than scattering it across UI components or database access code. Neon Auth is the identity provider; all business data access goes through a server-only pg pool. The browser never receives a database credential. R2 buckets remain private; the application signs upload/download requests only after checking project ownership and payment permissions.
 
 ## 4. Core data and booking integrity
 
@@ -78,7 +78,7 @@ Golden may move a confirmed booking through a privileged server-side operation. 
 
 - Enable Row Level Security on exposed application tables and write policies for each access pattern.
 - Treat role and permission data as trusted server-managed data; never authorise access from user-editable profile metadata.
-- Keep service-role credentials, payment secrets, email API keys, and storage credentials server-side only.
+- Keep database and storage credentials, payment secrets, email API keys, and storage credentials server-side only.
 - Use least-privilege staff roles. Golden retains full control; staff see only records and actions required by their role and assignments.
 - Enforce gallery view/download permissions on the server for individual files and ZIP downloads.
 - Keep R2 buckets private. Issue short-lived, scoped access links only after authorisation.
@@ -136,7 +136,7 @@ Maintain separate development, preview/staging, and production environments.
 - Test booking concurrency, payment webhook replay, permission boundaries, private media access, and expiry jobs before launch.
 - Configure database backups and test restoration before production.
 - Monitor application errors, failed emails, payment webhook failures, storage usage, and scheduled-job execution.
-- Confirm Cloudflare Workers/OpenNext compatibility for the chosen Next.js features before committing to production hosting.
+- Confirm Render Node.js compatibility for the chosen Next.js features before committing to production hosting.
 - Free tiers are suitable for development and evaluation, not a guarantee of production reliability. Upgrade services as needed before accepting real customer bookings.
 
 ## 10. Integrations still to evaluate
@@ -145,7 +145,7 @@ These choices are not final until tested against GTECH's Nigerian business requi
 
 - Payment gateway: Flutterwave versus KoraPay, including NGN settlement, fees, refunds, webhook reliability, and onboarding requirements.
 - Email: Resend account limits, sender-domain verification, and deliverability.
-- Hosting: Cloudflare Workers/OpenNext compatibility with the selected Next.js version and required runtime features.
+- Hosting: Render Node.js compatibility with the selected Next.js version and required runtime features.
 - Storage: current R2 pricing, free allowances, request costs, and expected media bandwidth.
 
 ## 11. Delivery sequence

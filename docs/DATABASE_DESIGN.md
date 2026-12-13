@@ -1,8 +1,8 @@
 # GTECH Creative Media — Database Design Plan
 
-**Status:** Proposed logical schema; not yet a migration  
+**Status:** Logical target design; current Neon implementation is tracked in db/migrations/0001–0007 on the migration branch  
 **Updated:** 9 December 2026  
-**Database candidate:** Supabase PostgreSQL
+**Database:** Neon PostgreSQL
 
 This is a logical design to review before writing migrations. It deliberately separates business entities and immutable financial records instead of putting the whole application into a few JSON columns.
 
@@ -16,13 +16,13 @@ This is a logical design to review before writing migrations. It deliberately se
 - `jsonb` only for genuinely variable provider payloads, optional metadata, or versioned snapshots—not as a substitute for relational tables.
 - Soft-archive business catalogue/project records where history must remain; immutable ledger/audit rows are not edited to represent corrections.
 - Every mutable business row includes `created_at`, `updated_at`, and where useful `created_by`/actor references.
-- All exposed tables have RLS enabled and tested.
+- All business access is performed through server-side repositories. Ownership predicates, role checks, transactions and exclusion constraints are mandatory. Do not expose the Neon connection string or direct database access to browsers.
 
 ## 2. Identity and access
 
 | Table | Purpose |
 |---|---|
-| `profiles` | User-facing profile linked 1:1 to Supabase Auth user |
+| `profiles` | User-facing profile linked 1:1 to Neon Auth user |
 | `staff_profiles` | Staff employment/contractor profile and availability metadata |
 | `roles` | Named roles such as client, booking manager, production manager, finance |
 | `permissions` | Atomic permissions |
@@ -173,7 +173,7 @@ This is conceptual; exact foreign keys and cardinalities will be finalised in mi
 11. Client/staff data access is constrained by ownership, assignment, role, and explicit permission.
 12. Ledger and audit corrections use compensating entries/events rather than destructive edits.
 
-## 11. RLS policy design
+## 11. Authorization design
 
 - Client: read/update their own permitted profile fields; read their own projects, bookings, quotes, invoices, payment history, complaints, reviews, and galleries; create enquiries/booking requests/revision requests subject to validation.
 - Staff: read only projects/tasks/segments assigned to them and only the client/media details necessary for that assignment; no finance access unless separately authorised.
@@ -182,15 +182,15 @@ This is conceptual; exact foreign keys and cardinalities will be finalised in mi
 - Golden: full business administration through protected role assignment and server-verified permissions.
 - Anonymous visitor: read only published catalogue/portfolio/reviews and create rate-limited enquiries; never read client or operational records.
 
-RLS policies must use trusted role assignments and ownership/assignment predicates. Do not rely on `TO authenticated` alone. Never use user-editable auth metadata for access control.
+server-side role and ownership checks must use trusted role assignments and ownership/assignment predicates. Do not rely on `TO authenticated` alone. Never use user-editable auth metadata for access control.
 
 ## 12. Migration and verification plan
 
-1. Create a local Supabase project/configuration and migration workflow before touching production.
+1. Create a local Neon project/configuration and migration workflow before touching production.
 2. Create extensions only after verifying availability and necessity (including `btree_gist` for range exclusion constraints).
 3. Implement schema in small ordered migrations: identity/roles; catalogue; projects/segments/resources; booking constraints/functions; quotes/invoices/payments; operations; media/consent; notifications/audit.
-4. Add RLS policies with positive and negative tests for every role.
+4. Add server-side role and ownership checks with positive and negative tests for every role.
 5. Add concurrent booking tests that race two requests for the same resource interval and prove only one succeeds.
 6. Add idempotency tests for repeated webhooks and retries.
-7. Run Supabase security/performance advisors and review query plans/indexes.
+7. Run Neon security/performance advisors and review query plans/indexes.
 8. Only then create production migrations and apply them after backup/approval.
