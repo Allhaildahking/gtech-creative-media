@@ -41,9 +41,7 @@ jobs:
         run: supabase start --exclude studio,analytics,vector
       - name: Apply all migrations from a clean database
         run: supabase db reset
-      - name: Stop local Supabase
-        if: always()
-        run: timeout 30s supabase stop --no-backup || true
+      # GitHub-hosted runners are ephemeral; Docker services are discarded when the job exits.
 
   neon-schema:
     runs-on: ubuntu-latest
