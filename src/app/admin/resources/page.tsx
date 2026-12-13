@@ -13,7 +13,7 @@ export default async function ResourcesPage(){
   query<{id:string;name:string;kind:string;description:string|null;is_active:boolean}>("select id,name,kind,description,is_active from public.resources order by kind,name"),
   query<{user_id:string;title:string;is_active:boolean;full_name:string|null}>("select sp.user_id,sp.title,sp.is_active,p.full_name from public.staff_profiles sp left join public.profiles p on p.id=sp.user_id order by sp.title"),
   query<{id:string;resource_id:string;day_of_week:number;starts_at:string;ends_at:string}>("select id,resource_id,day_of_week,starts_at::text,ends_at::text from public.resource_weekly_availability order by day_of_week"),
-  query<{id:string;resource_id:string;label:string;allocation_kind:string;starts_at:Date;ends_at:Date}>("select id,resource_id,label,allocation_kind,starts_at,ends_at from public.resource_allocations where allocation_kind=any($1::text[]) and released_at is null order by starts_at",[["manual_block","maintenance"]]),
+  query<{id:string;resource_id:string;label:string;allocation_kind:string;starts_at:Date;ends_at:Date}>("select id,resource_id,label,allocation_kind,starts_at,ends_at from public.resource_allocations where allocation_kind::text=any($1::text[]) and released_at is null order by starts_at",[["manual_block","maintenance"]]),
   query<{id:string;staff_user_id:string;starts_at:Date;ends_at:Date;reason:string;status:string;full_name:string|null}>("select l.id,l.staff_user_id,l.starts_at,l.ends_at,l.reason,l.status,p.full_name from public.staff_leave_requests l left join public.profiles p on p.id=l.staff_user_id where l.status='pending' order by l.created_at")
  ]);
  const resourceIds=resources.rows.map(r=>r.id);

@@ -15,6 +15,11 @@ export default async function PortfolioPage() {
     `select id,title,description,category,storage_path,media_type,alt_text
        from public.portfolio_items
       where is_published=true
+        and (source_type <> 'client_consent' or exists (
+          select 1 from public.media_consents c
+           where c.id=portfolio_items.consent_id
+             and c.purpose='portfolio' and c.granted=true and c.withdrawn_at is null
+        ))
       order by sort_order,created_at desc`,
   );
   const itemsWithUrls = await Promise.all(result.rows.map(async item => {
