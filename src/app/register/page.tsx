@@ -26,11 +26,9 @@ export default function RegisterPage(){
  async function verify(event:FormEvent<HTMLFormElement>){
   event.preventDefault();setBusy(true);setMessage("");
   try{
-   const {data,error}=await neonAuthClient.emailOtp.verifyEmail({email:email.trim().toLowerCase(),otp:otp.trim()});
+   const {error}=await neonAuthClient.emailOtp.verifyEmail({email:email.trim().toLowerCase(),otp:otp.trim()});
    if(error)throw error;
-   if(data?.session){await savePhoneAndContinue();return;}
-   setMessage("Email verified. Sign in to continue.");
-   setStep("signup");
+   await savePhoneAndContinue();
   }catch(error){setMessage(error instanceof Error?error.message:"That verification code could not be accepted.");}
   finally{setBusy(false);}
  }
