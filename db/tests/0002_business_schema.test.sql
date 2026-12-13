@@ -12,7 +12,7 @@ declare
     'resource_availability_exceptions','staff_leave_requests','payment_webhook_events',
     'notification_outbox','service_resource_requirements','enquiries','service_price_history',
     'media_consents','client_change_requests','project_complaints','payment_receipts',
-    'business_expenses','portfolio_items','booking_waitlist'
+    'business_expenses','portfolio_items','booking_waitlist','guest_booking_requests'
   ];
   missing text[];
 begin
