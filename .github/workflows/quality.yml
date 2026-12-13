@@ -21,11 +21,14 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run lint
-      - name: Build with inert Supabase settings
+      - name: Build with inert integration settings
         run: npm run build
         env:
           NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
           NEXT_PUBLIC_SUPABASE_ANON_KEY: build-only-placeholder-key
+          NEON_AUTH_BASE_URL: https://auth-build-placeholder.invalid
+          NEON_AUTH_COOKIE_SECRET: build-only-cookie-secret-not-for-runtime-000000000000
+          NEXT_PUBLIC_NEON_AUTH_URL: https://auth-build-placeholder.invalid
 
   database-migrations:
     runs-on: ubuntu-latest
