@@ -161,3 +161,27 @@ export async function privateObjectExists(key: string): Promise<boolean> {
     throw error;
   }
 }
+
+export async function uploadPrivateObject(input: {
+  key: string;
+  body: Uint8Array;
+  contentType: string;
+}): Promise<{ bucket: string; key: string }> {
+  const config = getR2Config();
+  const key = assertSafeObjectKey(input.key);
+  if (!ALLOWED_CONTENT_TYPES.has(input.contentType)) {
+    throw new Error("This file type is not allowed.");
+  }
+  if (!input.body.byteLength || input.body.byteLength > MAX_UPLOAD_BYTES) {
+    throw new Error("File size is outside the allowed upload limit.");
+  }
+  await getR2Client().send(new PutObjectCommand({
+    Bucket: config.bucket,
+    Key: key,
+    Body: input.body,
+    ContentType: input.contentType,
+    ContentLength: input.body.byteLength,
+    CacheControl: "private, no-store, max-age=0",
+  }));
+  return { bucket: config.bucket, key };
+}
