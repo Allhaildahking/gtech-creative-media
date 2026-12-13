@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { createClient } from "@/lib/supabase/server";
+
+import { getNeonAppContext } from "@/lib/auth/neon-context";
+import { query } from "@/lib/db/pool";
 
 const requestSchema = z.object({
   projectId: z.string().uuid(),
@@ -9,68 +10,37 @@ const requestSchema = z.object({
 }).strict();
 
 export async function POST(request: Request) {
-  const supabase = await createClient();
-  const { data: { user }, error: authError } = await supabase.auth.getUser();
-  if (authError || !user) {
-    return NextResponse.json({ error: "Sign in before requesting a booking hold." }, { status: 401 });
-  }
+  const context = await getNeonAppContext();
+  if (!context) return NextResponse.json({ error: "Sign in before requesting a booking hold." }, { status: 401 });
 
   let payload: unknown;
-  try {
-    payload = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 });
-  }
+  try { payload = await request.json(); } catch { return NextResponse.json({ error: "Request body must be valid JSON." }, { status: 400 }); }
   const parsed = requestSchema.safeParse(payload);
-  if (!parsed.success) {
-    return NextResponse.json({ error: "A valid projectId and invoiceId are required." }, { status: 400 });
-  }
+  if (!parsed.success) return NextResponse.json({ error: "A valid projectId and invoiceId are required." }, { status: 400 });
 
   const { projectId, invoiceId } = parsed.data;
-  const { data: project, error: projectError } = await supabase
-    .from("projects")
-    .select("id")
-    .eq("id", projectId)
-    .eq("client_id", user.id)
-    .maybeSingle();
-
-  if (projectError || !project) {
-    return NextResponse.json({ error: "Project not found." }, { status: 404 });
-  }
-
-  const { data: invoice, error: invoiceError } = await supabase
-    .from("invoices")
-    .select("id, project_id, deposit_required_ngn, status")
-    .eq("id", invoiceId)
-    .eq("project_id", projectId)
-    .maybeSingle();
-
-  if (invoiceError || !invoice || !["issued", "part_paid"].includes(invoice.status)) {
-    return NextResponse.json({ error: "A current invoice is required before reserving a slot." }, { status: 409 });
+  const invoice = await query<{ id: string; deposit_required_ngn: string; status: string }>(
+    `select i.id,i.deposit_required_ngn,i.status
+       from public.invoices i
+       join public.projects p on p.id=i.project_id
+      where i.id=$1 and i.project_id=$2 and p.client_id=$3
+      limit 1`,
+    [invoiceId, projectId, context.user.id],
+  );
+  const row = invoice.rows[0];
+  if (!row || !["issued", "part_paid"].includes(row.status)) {
+    return NextResponse.json({ error: "A current invoice for your project is required before reserving a slot." }, { status: 409 });
   }
 
   try {
-    const admin = createAdminClient();
-    const { data, error } = await admin.rpc("create_booking_hold_auto", {
-      p_client_id: user.id,
-      p_project_id: projectId,
-      p_invoice_id: invoiceId,
-      p_deposit_required_ngn: invoice.deposit_required_ngn,
-    });
-
-    if (error) {
-      const conflict = error.code === "23P01";
-      return NextResponse.json(
-        { error: conflict ? "The requested resources are no longer available. Refresh availability and try again." : error.message },
-        { status: conflict ? 409 : 400 },
-      );
-    }
-
-    const hold = Array.isArray(data) ? data[0] : data;
+    const result = await query<{ booking_request_id: string; hold_expires_at: Date }>(
+      "select * from public.create_booking_hold_auto($1,$2,$3,$4)",
+      [context.user.id, projectId, invoiceId, Number(row.deposit_required_ngn)],
+    );
+    const hold = result.rows[0];
     if (!hold?.booking_request_id || !hold?.hold_expires_at) {
       return NextResponse.json({ error: "The booking hold could not be created." }, { status: 500 });
     }
-
     return NextResponse.json({
       bookingRequestId: hold.booking_request_id,
       expiresAt: hold.hold_expires_at,
@@ -78,7 +48,8 @@ export async function POST(request: Request) {
       message: "Your requested resources are held for 15 minutes. Payment and management approval are still required.",
     }, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Booking service is not configured.";
-    return NextResponse.json({ error: message }, { status: 503 });
+    const code = (error as { code?: string })?.code;
+    if (code === "23P01") return NextResponse.json({ error: "The requested resources are no longer available. Refresh availability and try again." }, { status: 409 });
+    return NextResponse.json({ error: "The booking hold could not be created." }, { status: 409 });
   }
 }
