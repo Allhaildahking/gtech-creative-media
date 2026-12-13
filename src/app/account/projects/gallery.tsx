@@ -1,7 +1,6 @@
 "use client";
 import {useEffect,useState} from "react";
 import Image from "next/image";
-import Image from "next/image";
 
 type GalleryItem={id:string;title:string;previewUrl:string;previewContentType:string;downloadEnabled:boolean;downloadUrl:string|null};
 type GalleryResponse={galleries?:GalleryItem[];error?:string};
