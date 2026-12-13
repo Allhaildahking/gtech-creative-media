@@ -12,7 +12,7 @@ import EventSegmentEditor from "../event-segment-editor";
 export const dynamic="force-dynamic";
 export default async function AdminProjectPage({params}:{params:Promise<{id:string}>}){
  const {id}=await params;const context=await getNeonAdminContext();if(!context)redirect("/admin");
- const projectResult=await query<{id:string;project_ref:string;title:string;status:string;client_id:string;client_email:string|null;client_phone:string|null;client_notes:string|null;internal_notes:string|null;subject_is_minor:boolean;guardian_name:string|null;guardian_relationship:string|null;guardian_confirmed:boolean;created_at:Date}>(
+ const projectResult=await query<{id:string;project_ref:string;title:string;status:string;client_id:string|null;client_email:string|null;client_phone:string|null;client_notes:string|null;internal_notes:string|null;subject_is_minor:boolean;guardian_name:string|null;guardian_relationship:string|null;guardian_confirmed:boolean;created_at:Date}>(
   "select id,project_ref,title,status,client_id,client_email,client_phone,client_notes,internal_notes,subject_is_minor,guardian_name,guardian_relationship,guardian_confirmed,created_at from public.projects where id=$1 limit 1",[id]);
  const project=projectResult.rows[0];if(!project)notFound();
  const [services,segments,invoices,quotes,tasks,staff,deliveries,requests,complaints,payments,consents]=await Promise.all([

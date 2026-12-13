@@ -44,8 +44,8 @@ export async function POST(_request:Request,{params}:{params:Promise<{id:string}
    const title=(serviceNames.join(" + ")+" · "+new Date(days[0].startsAt).toLocaleDateString("en-NG",{timeZone:"Africa/Lagos"})).slice(0,180);
    await client.query(
     `insert into public.projects (id,project_ref,client_id,title,status,client_email,client_phone,client_notes,subject_is_minor,guardian_name,guardian_relationship,guardian_confirmed)
-     values ($1,$2,null,$4,'enquiry',$5,$6,$7,$8,$9,$10,$11)`,
-    [projectId,projectRef,null,title,guest.email,guest.phone,guest.notes,guest.subject_is_minor,guest.guardian_name,guest.guardian_relationship,guest.guardian_confirmed]
+     values ($1,$2,null,$3,'enquiry',$4,$5,$6,$7,$8,$9,$10)`,
+    [projectId,projectRef,title,guest.email,guest.phone,guest.notes,guest.subject_is_minor,guest.guardian_name,guest.guardian_relationship,guest.guardian_confirmed]
    );
    for(const line of lines){
     await client.query(
