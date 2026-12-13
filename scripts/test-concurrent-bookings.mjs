@@ -7,8 +7,8 @@ if (!connectionString) throw new Error("DATABASE_URL is required for the concurr
 
 const clientA = new Client({ connectionString, application_name: "gtech-booking-race-test-a" });
 const clientB = new Client({ connectionString, application_name: "gtech-booking-race-test-b" });
-const clientIdA = "00000000-0000-4000-8000-000000000001";
-const clientIdB = "00000000-0000-4000-8000-000000000003";
+const clientIdA = "00000000-0000-4000-8000-000000000003";
+const clientIdB = "00000000-0000-4000-8000-000000000004";
 const resourceId = randomUUID();
 const projectA = randomUUID();
 const projectB = randomUUID();
@@ -24,7 +24,7 @@ let connectedB = false;
 async function cleanup(client) {
   await client.query("DELETE FROM public.projects WHERE id = ANY($1::uuid[])", [[projectA, projectB]]);
   await client.query("DELETE FROM public.resources WHERE id = $1", [resourceId]);
-  await client.query('DELETE FROM neon_auth."user" WHERE id = $1', [clientIdB]);
+  await client.query('DELETE FROM neon_auth."user" WHERE id = ANY($1::uuid[])', [[clientIdA, clientIdB]]);
 }
 
 try {
@@ -32,10 +32,10 @@ try {
   connectedA = true;
   connectedB = true;
 
-  // Two distinct auth identities must receive ordinary client profiles.
+  // Two distinct auth identities must each receive an ordinary client profile.
   await clientA.query(
-    'INSERT INTO neon_auth."user" (id, name, email, "emailVerified") VALUES ($1,$2,$3,true) ON CONFLICT (id) DO NOTHING',
-    [clientIdB, "Concurrency Client B", "race-client-b@example.invalid"],
+    'INSERT INTO neon_auth."user" (id, name, email, "emailVerified") VALUES ($1,$2,$3,true),($4,$5,$6,true) ON CONFLICT (id) DO NOTHING',
+    [clientIdA, "Concurrency Client A", "race-client-a@example.invalid", clientIdB, "Concurrency Client B", "race-client-b@example.invalid"],
   );
   const profiles = await clientA.query(
     "SELECT id, role FROM public.profiles WHERE id = ANY($1::uuid[]) ORDER BY id",
