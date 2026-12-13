@@ -9,7 +9,8 @@ type DeliveryRow = {
   id: string;
   title: string;
   storage_bucket: string;
-  storage_prefix: string;
+  preview_object_key: string;
+  preview_content_type: string;
   expires_at: Date | null;
   download_enabled: boolean;
 };
@@ -36,9 +37,10 @@ export async function GET(
   if (!bucket) return NextResponse.json({ error: "Private gallery storage is unavailable." }, { status: 503 });
 
   const result = await query<DeliveryRow>(
-    `select id, title, storage_bucket, storage_prefix, expires_at, download_enabled
+    `select id, title, storage_bucket, preview_object_key, preview_content_type, expires_at, download_enabled
        from public.project_deliveries
       where project_id = $1
+        and preview_object_key is not null
         and available_at is not null
         and (expires_at is null or expires_at > now())
       order by available_at desc, created_at desc`,
@@ -48,11 +50,11 @@ export async function GET(
   try {
     const galleries = await Promise.all(result.rows.map(async (delivery) => {
       if (delivery.storage_bucket !== bucket) return null;
-      assertSafeObjectKey(delivery.storage_prefix);
-      if (!delivery.storage_prefix.startsWith(`projects/${projectId}/deliveries/`)) return null;
+      assertSafeObjectKey(delivery.preview_object_key);
+      if (!delivery.preview_object_key.startsWith(`projects/${projectId}/previews/`)) return null;
 
       const preview = await createPrivateDownloadUrl({
-        key: delivery.storage_prefix,
+        key: delivery.preview_object_key,
         fileName: delivery.title,
         inline: true,
       });
@@ -61,6 +63,7 @@ export async function GET(
         id: delivery.id,
         title: delivery.title,
         previewUrl: preview.url,
+        previewContentType: delivery.preview_content_type,
         previewExpiresIn: preview.expiresIn,
         downloadEnabled: delivery.download_enabled,
         downloadUrl: delivery.download_enabled ? `/api/deliveries/${delivery.id}/download` : null,
