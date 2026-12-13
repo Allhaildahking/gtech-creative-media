@@ -32,10 +32,12 @@ try {
   connectedA = true;
   connectedB = true;
 
-  // Two distinct auth identities must each receive an ordinary client profile.
+  // Two distinct verified-session identities must have separate app-owned profiles.
+  // The application bootstraps these from Neon Auth sessions; the schema must not
+  // install triggers or write into Neon-managed auth tables.
   await clientA.query(
-    'INSERT INTO neon_auth."user" (id, name, email, "emailVerified") VALUES ($1,$2,$3,true),($4,$5,$6,true) ON CONFLICT (id) DO NOTHING',
-    [clientIdA, "Concurrency Client A", "race-client-a@example.invalid", clientIdB, "Concurrency Client B", "race-client-b@example.invalid"],
+    "INSERT INTO public.profiles (id, full_name) VALUES ($1,$2),($3,$4) ON CONFLICT (id) DO NOTHING",
+    [clientIdA, "Concurrency Client A", clientIdB, "Concurrency Client B"],
   );
   const profiles = await clientA.query(
     "SELECT id, role FROM public.profiles WHERE id = ANY($1::uuid[]) ORDER BY id",
