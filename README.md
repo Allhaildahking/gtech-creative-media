@@ -1,12 +1,12 @@
 # GTECH Creative Media Platform
 
-A digital home and business operating platform for GTECH Creative Media. Stage 1 covers the public brand, client portal, bookings, finance, projects and studio operations. The creative community remains a later Stage 2 feature.
+A mobile-first digital home and lightweight booking desk for GTECH Creative Media. Stage 1 focuses on the public website, service packages, portfolio, account-free guest bookings and a simple admin workflow. Customer accounts, private media delivery and the creative community are deferred.
 
 ## Product scope
 
 - Public experience: brand discovery, service catalogue, package pricing, portfolio, enquiries and guest booking requests.
-- Client experience: verified accounts, quotes, invoices, payment evidence, project progress, consent, reviews and private delivery access.
-- GTECH Studio: management of enquiries, bookings, quotes, payments, projects, staff tasks, resource availability, service catalogue, complaints and basic expenses.
+- Guest experience: private booking link, quote review, 15-minute resource hold, 60% deposit submission by amount and bank reference, and booking status.
+- Admin experience: Golden can review guest requests, create quotes, manage services/packages, block dates/resources, verify deposits, approve/reject bookings and track balances.
 - Stage 2: creative profiles, social feed, likes, comments, discovery, collaboration and community moderation.
 
 ## Visual direction
@@ -26,7 +26,7 @@ Implemented on the migration branch:
 - Server-only PostgreSQL pool, transaction helper and advisory-lock migration runner.
 - Private Cloudflare R2 integration for project originals/previews, portfolio assets and payment evidence. Original delivery downloads are gated by ownership, admin release and full invoice settlement.
 - Neon-backed API routes and management/client/staff screens.
-- Guest booking requests without account creation; no slot is reserved and no payment is due until a verified account is matched and management converts the request.
+- Account-free guest booking requests with secure private status links; no slot is reserved until the quote is accepted and a 15-minute resource hold is created.
 - CI tests for migration idempotency, schema assertions, two client identities and concurrent overlapping resource allocations.
 
 The earlier successful CI run verified the schema and app foundation. Subsequent UI/API changes are being re-tested on the current branch. This inventory is not a claim that all end-to-end acceptance tests or the Render preview have passed.
@@ -77,6 +77,6 @@ GTECH still needs to approve official phone/WhatsApp number, business email, dom
 
 ## Release priorities
 
-- Priority 1: public website, editable services/prices, portfolio, resource-aware booking, Golden approval, 60% deposit and balance tracking, invoices/receipts, client accounts, project tracking, admin dashboard, basic staff management and email.
+- Priority 1: public website, editable services/prices, portfolio, account-free booking, resource-aware 15-minute holds, 60% manual deposit verification, Golden approval, balance tracking and simple admin.
 - Priority 2: advanced finance, full equipment inventory/maintenance UI, payroll/commissions, promotions/loyalty, advanced analytics, WhatsApp automation and advanced gallery/client communication.
 - Stage 2: the full creative community.

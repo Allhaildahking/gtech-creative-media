@@ -15,6 +15,7 @@ function getToken(request: Request) {
 }
 
 export async function GET(request: Request) {
+  try { await query("select public.expire_booking_holds(500)"); } catch { /* migration may still be deploying */ }
   const token = getToken(request);
   if (!token) return NextResponse.json({ error: "A valid private booking link is required." }, { status: 400, headers });
   try {
