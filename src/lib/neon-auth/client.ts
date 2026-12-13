@@ -2,8 +2,5 @@
 
 import { createAuthClient } from "@neon/auth/next";
 
-// Neon Auth browser client. Existing pages remain on Supabase until their
-// database calls are migrated and the complete auth lifecycle is tested.
-export const neonAuthClient = createAuthClient(
-  process.env.NEXT_PUBLIC_NEON_AUTH_URL,
-);
+// Neon Auth uses the same-origin /api/auth handler mounted by this application.
+export const neonAuthClient = createAuthClient();
