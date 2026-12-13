@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
     <section className="glass" style={{ width: "min(440px,100%)", borderRadius: 22, padding: 32 }}>
       <Link href="/" className="gold" style={{ fontSize: 12, letterSpacing: ".16em" }}>GTECH CREATIVE MEDIA</Link>
       <h1 style={{ fontSize: 34, margin: "28px 0 8px" }}>Reset your password.</h1>
-      <p style={{ color: "var(--muted)", lineHeight: 1.6 }}>Enter the email linked to your GTECH account. We'll send a secure reset link.</p>
+      <p style={{ color: "var(--muted)", lineHeight: 1.6 }}>Enter the email linked to your GTECH account. We&apos;ll send a secure reset link.</p>
       <form onSubmit={submit} style={{ display: "grid", gap: 14, marginTop: 24 }}>
         <label className="form-label">Email<input className="field" required type="email" autoComplete="email" value={email} onChange={e => setEmail(e.target.value)} /></label>
         <button className="primary" disabled={busy}>{busy ? "Sending…" : "Send reset link"}</button>
