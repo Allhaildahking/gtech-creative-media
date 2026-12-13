@@ -15,9 +15,9 @@ function getToken(request: Request) {
 }
 
 export async function GET(request: Request) {
-  try { await query("select public.expire_booking_holds(500)"); } catch { /* migration may still be deploying */ }
   const token = getToken(request);
   if (!token) return NextResponse.json({ error: "A valid private booking link is required." }, { status: 400, headers });
+  try { await query("select public.expire_booking_holds(500)"); } catch { /* migration may still be deploying */ }
   try {
     const result = await query(
       `select g.reference,g.full_name,g.status,g.created_at,
@@ -105,11 +105,13 @@ export async function POST(request: Request) {
 
       const payment = parsed.data;
       const invoiceResult = await client.query<{
-        id: string; project_id: string; total_ngn: string; deposit_required_ngn: string;
+        id: string; project_id: string; total_ngn: string; deposit_required_ngn: string; paid_ngn: string; pending_payment_count: number;
         booking_request_id: string; booking_status: string; hold_expires_at: Date | null;
       }>(
-        `select i.id,i.project_id,i.total_ngn,i.deposit_required_ngn,b.id as booking_request_id,
-           b.status as booking_status,h.expires_at as hold_expires_at
+        `select i.id,i.project_id,i.total_ngn,i.deposit_required_ngn,
+           coalesce((select sum(pa.amount_ngn) from public.payment_allocations pa join public.payment_transactions paid on paid.id=pa.payment_id where pa.invoice_id=i.id and paid.status='succeeded'),0) as paid_ngn,
+           (select count(*)::int from public.payment_transactions pending where pending.invoice_id=i.id and pending.status='pending') as pending_payment_count,
+           b.id as booking_request_id,b.status as booking_status,h.expires_at as hold_expires_at
           from public.invoices i
           join public.booking_requests b on b.invoice_id=i.id
           join public.booking_holds h on h.booking_request_id=b.id and h.released_at is null
@@ -118,8 +120,9 @@ export async function POST(request: Request) {
       );
       const invoice = invoiceResult.rows[0];
       if (!invoice || invoice.booking_status !== "slot_held" || !invoice.hold_expires_at || new Date(invoice.hold_expires_at) <= new Date()) throw new Error("HOLD_EXPIRED");
-      if (payment.amountNgn < Number(invoice.deposit_required_ngn)) throw new Error("DEPOSIT_TOO_SMALL");
-      if (payment.amountNgn > Number(invoice.total_ngn)) throw new Error("PAYMENT_TOO_LARGE");
+      if (Number(invoice.pending_payment_count) > 0) throw new Error("PAYMENT_PENDING");
+      if (payment.amountNgn < Math.max(0, Number(invoice.deposit_required_ngn) - Number(invoice.paid_ngn))) throw new Error("DEPOSIT_TOO_SMALL");
+      if (payment.amountNgn > Number(invoice.total_ngn) - Number(invoice.paid_ngn)) throw new Error("PAYMENT_TOO_LARGE");
       const inserted = await client.query<{ id: string }>(
         `insert into public.payment_transactions
           (project_id,invoice_id,provider,provider_reference,amount_ngn,status,is_manual,provider_payload)
@@ -143,7 +146,8 @@ export async function POST(request: Request) {
       QUOTE_UNAVAILABLE: ["This quote is no longer available.", 409],
       QUOTE_EXPIRED: ["This quote has expired. Contact GTECH for an updated quote.", 409],
       HOLD_EXPIRED: ["The 15-minute hold has expired. Contact GTECH to recheck availability before paying.", 409],
-      DEPOSIT_TOO_SMALL: ["The amount must be at least the deposit shown on your invoice.", 400],
+      DEPOSIT_TOO_SMALL: ["The amount must cover the remaining deposit shown on your invoice.", 400],
+      PAYMENT_PENDING: ["A transfer is already awaiting verification. Please wait for GTECH to review it before submitting another.", 409],
       PAYMENT_TOO_LARGE: ["The amount cannot exceed the invoice total.", 400],
     };
     const [message, status] = errors[reason] ?? ["Could not complete that booking step. Contact GTECH if you have already transferred.", 409];
