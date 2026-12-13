@@ -52,6 +52,14 @@ begin
 
   if not exists (
     select 1 from information_schema.columns
+    where table_schema='public' and table_name='project_deliveries'
+      and column_name='preview_object_key'
+  ) then
+    raise exception 'Separate private gallery previews are missing.';
+  end if;
+
+  if not exists (
+    select 1 from information_schema.columns
     where table_schema='public' and table_name='projects'
       and column_name='client_email'
   ) then
