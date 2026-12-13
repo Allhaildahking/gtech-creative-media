@@ -92,6 +92,9 @@ export async function POST(request: Request) {
 
   const context = await getNeonAppContext();
   const email = input.email.toLowerCase();
+  if (context && email !== context.user.email.toLowerCase()) {
+    return NextResponse.json({ error: "Use the verified email address on your GTECH account, or sign out to submit a guest request." }, { status: 400 });
+  }
   const serviceNames = [...new Set(serviceLines.map((line) => line.serviceName))];
   const daySummary = eventDays.map((day, index) => `Day ${index + 1}: ${day.startsAt.toLocaleString("en-NG", { timeZone: "Africa/Lagos" })} at ${day.location}`).join("; ");
 
