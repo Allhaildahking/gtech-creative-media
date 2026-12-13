@@ -1,6 +1,6 @@
 # Neon + Cloudflare R2 migration
 
-**Status:** Foundation plan — implementation in progress  
+**Status:** Core migration implemented on the isolated branch; Render preview is waiting for secret configuration and live acceptance  
 **Target:** Neon PostgreSQL + Neon Auth (Better Auth) + private Cloudflare R2  
 **Application:** Next.js 15 App Router, Node.js runtime on Render  
 **Production data:** None migrated; keep the current Supabase-backed main branch unchanged until acceptance tests pass.
@@ -85,11 +85,21 @@ Changing environment variables or pointing the existing migrations at Neon will 
 - Confirm backups/restore procedure, health checks, error monitoring and rollback.
 - Only then propose merging and production cutover.
 
+## Current implementation checkpoint
+
+- The application schema is represented by migrations `0001`–`0007` and passes the clean PostgreSQL 17 migration/idempotency tests.
+- Active application paths use Neon Auth and server-side PostgreSQL; Supabase runtime packages/adapters have been removed.
+- Private R2 gallery, preview, payment-proof and final-delivery paths are implemented with ownership and payment checks.
+- Preview branch: `gtech-preview-20261213`. Runtime role `gtech_app` is scoped to read/write access on the `gtech` database and `public` schema; owner role `gtech_owner` is reserved for migrations.
+- Render free preview service exists in Frankfurt with auto-deploy disabled. The production build succeeded; the first start attempt stopped because database secrets were not yet configured. No application migrations have been applied to the preview branch.
+- Neon Auth allows the preview origin; R2 CORS allows only the preview origin and localhost. R2 access keys still need to be entered in Render.
+
 ## Environment variable contract
 
 The migration environment will use these names (values belong only in the hosting provider's secret store):
 
-- `DATABASE_URL` — Neon pooled or direct connection string, selected and documented for the runtime.
+- `DATABASE_URL` — Neon connection string for the restricted `gtech_app` runtime role. The application uses this URL only.
+- `MIGRATIONS_DATABASE_URL` — Neon owner connection string used only by `npm run db:migrate`. The Render start command removes this variable from the application process after migrations complete.
 - `NEON_AUTH_BASE_URL` — Neon Auth base URL.
 - `NEON_AUTH_COOKIE_SECRET` — random secret of at least 32 bytes for signed session cache cookies.
 - `NEXT_PUBLIC_SITE_URL` — canonical site origin.
