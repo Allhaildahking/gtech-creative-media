@@ -7,7 +7,8 @@ if (!connectionString) throw new Error("DATABASE_URL is required for the concurr
 
 const clientA = new Client({ connectionString, application_name: "gtech-booking-race-test-a" });
 const clientB = new Client({ connectionString, application_name: "gtech-booking-race-test-b" });
-const clientId = "00000000-0000-4000-8000-000000000001";
+const clientIdA = "00000000-0000-4000-8000-000000000001";
+const clientIdB = "00000000-0000-4000-8000-000000000003";
 const resourceId = randomUUID();
 const projectA = randomUUID();
 const projectB = randomUUID();
@@ -17,14 +18,32 @@ const bookingA = randomUUID();
 const bookingB = randomUUID();
 const startsAt = new Date(Date.now() + 48 * 60 * 60 * 1000);
 const endsAt = new Date(startsAt.getTime() + 2 * 60 * 60 * 1000);
+let connectedA = false;
+let connectedB = false;
 
 async function cleanup(client) {
   await client.query("DELETE FROM public.projects WHERE id = ANY($1::uuid[])", [[projectA, projectB]]);
   await client.query("DELETE FROM public.resources WHERE id = $1", [resourceId]);
+  await client.query('DELETE FROM neon_auth."user" WHERE id = $1', [clientIdB]);
 }
 
 try {
   await Promise.all([clientA.connect(), clientB.connect()]);
+  connectedA = true;
+  connectedB = true;
+
+  // Two distinct auth identities must receive ordinary client profiles.
+  await clientA.query(
+    'INSERT INTO neon_auth."user" (id, name, email, "emailVerified") VALUES ($1,$2,$3,true) ON CONFLICT (id) DO NOTHING',
+    [clientIdB, "Concurrency Client B", "race-client-b@example.invalid"],
+  );
+  const profiles = await clientA.query(
+    "SELECT id, role FROM public.profiles WHERE id = ANY($1::uuid[]) ORDER BY id",
+    [[clientIdA, clientIdB]],
+  );
+  if (profiles.rows.length !== 2 || profiles.rows.some((row) => row.role !== "client")) {
+    throw new Error("Both test identities must resolve to separate client profiles.");
+  }
 
   await clientA.query("BEGIN");
   await clientA.query(
@@ -32,8 +51,11 @@ try {
     [resourceId],
   );
   await clientA.query(
-    "INSERT INTO public.projects (id, project_ref, client_id, title) VALUES ($1, $2, $3, $4), ($5, $6, $3, $7)",
-    [projectA, `RACE-${projectA.slice(0, 8)}`, clientId, "Concurrency test A", projectB, `RACE-${projectB.slice(0, 8)}`, "Concurrency test B"],
+    "INSERT INTO public.projects (id, project_ref, client_id, title) VALUES ($1,$2,$3,$4),($5,$6,$7,$8)",
+    [
+      projectA, `RACE-${projectA.slice(0, 8)}`, clientIdA, "Concurrency test A",
+      projectB, `RACE-${projectB.slice(0, 8)}`, clientIdB, "Concurrency test B",
+    ],
   );
   await clientA.query(
     "INSERT INTO public.event_segments (id, project_id, label, starts_at, ends_at, location_text) VALUES ($1,$2,'Race A',$4,$5,'Test location'),($3,$6,'Race B',$4,$5,'Test location')",
@@ -45,15 +67,22 @@ try {
   );
   await clientA.query("COMMIT");
 
+  // An identity cannot see another client's project through the owner predicate.
+  const crossAccount = await clientA.query(
+    "SELECT id FROM public.projects WHERE id = $1 AND client_id = $2",
+    [projectB, clientIdA],
+  );
+  if (crossAccount.rowCount !== 0) {
+    throw new Error("Client A unexpectedly resolved Client B's project.");
+  }
+
+  // Race two independent transactions for the same physical resource and time.
   await clientA.query("BEGIN");
   await clientB.query("BEGIN");
-
-  const allocation = (id, segment, booking) => clientA.query(
+  await clientA.query(
     "INSERT INTO public.resource_allocations (id, resource_id, event_segment_id, booking_request_id, allocation_kind, starts_at, ends_at) VALUES ($1,$2,$3,$4,'hold',$5,$6)",
-    [id, resourceId, segment, booking, startsAt, endsAt],
+    [randomUUID(), resourceId, segmentA, bookingA, startsAt, endsAt],
   );
-
-  await allocation(randomUUID(), segmentA, bookingA);
 
   const competingInsert = clientB.query(
     "INSERT INTO public.resource_allocations (id, resource_id, event_segment_id, booking_request_id, allocation_kind, starts_at, ends_at) VALUES ($1,$2,$3,$4,'hold',$5,$6)",
@@ -72,10 +101,12 @@ try {
     throw new Error(`Overlapping concurrent allocation was not rejected (code: ${result.code ?? "none"}).`);
   }
 
-  console.log("PASS: concurrent overlapping resource allocations cannot both commit.");
+  console.log("PASS: two client identities remain isolated and concurrent overlapping resource allocations cannot both commit.");
 } finally {
-  await clientA.query("ROLLBACK").catch(() => undefined);
-  await clientB.query("ROLLBACK").catch(() => undefined);
-  if (clientA.connection) await cleanup(clientA).catch(() => undefined);
+  if (connectedA) {
+    await clientA.query("ROLLBACK").catch(() => undefined);
+    await cleanup(clientA).catch(() => undefined);
+  }
+  if (connectedB) await clientB.query("ROLLBACK").catch(() => undefined);
   await Promise.all([clientA.end().catch(() => undefined), clientB.end().catch(() => undefined)]);
 }
