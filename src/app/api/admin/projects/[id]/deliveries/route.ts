@@ -5,9 +5,14 @@ import { getNeonAdminContext } from "@/lib/auth/neon-context";
 import { query, withTransaction } from "@/lib/db/pool";
 import { assertSafeObjectKey, privateObjectExists } from "@/lib/storage/r2";
 
+const allowedPreviewTypes = ["image/jpeg","image/png","image/webp","image/heic","video/mp4","video/quicktime"] as const;
 const schema = z.object({
   title: z.string().trim().min(2).max(150),
   objectKey: z.string().min(20).max(700),
+  previewObjectKey: z.string().min(20).max(700),
+  contentType: z.enum(["image/jpeg","image/png","image/webp","image/heic","video/mp4","video/quicktime","application/pdf"]),
+  previewContentType: z.enum(allowedPreviewTypes),
+  fileSizeBytes: z.number().int().positive().max(500 * 1024 * 1024),
   expiryDays: z.number().int().min(1).max(365).default(30),
 }).strict();
 
@@ -30,16 +35,20 @@ export async function POST(
     return NextResponse.json({ error: "Invalid delivery details." }, { status: 400 });
   }
   const parsed = schema.safeParse(body);
-  if (!parsed.success) return NextResponse.json({ error: "Invalid delivery file or title." }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "Invalid delivery file, preview or title." }, { status: 400 });
 
-  const objectKey = parsed.data.objectKey;
+  const { objectKey, previewObjectKey } = parsed.data;
   try {
     assertSafeObjectKey(objectKey);
+    assertSafeObjectKey(previewObjectKey);
   } catch {
     return NextResponse.json({ error: "Invalid media object key." }, { status: 400 });
   }
-  if (!objectKey.startsWith(`projects/${projectId}/deliveries/`)) {
-    return NextResponse.json({ error: "The media object does not belong to this project." }, { status: 403 });
+  if (
+    !objectKey.startsWith(`projects/${projectId}/deliveries/`) ||
+    !previewObjectKey.startsWith(`projects/${projectId}/previews/`)
+  ) {
+    return NextResponse.json({ error: "The media objects do not belong to this project." }, { status: 403 });
   }
 
   const project = await query<{ id: string }>(
@@ -49,11 +58,15 @@ export async function POST(
   if (!project.rows[0]) return NextResponse.json({ error: "Project not found." }, { status: 404 });
 
   try {
-    if (!(await privateObjectExists(objectKey))) {
-      return NextResponse.json({ error: "Upload not found. Upload the file before registering delivery." }, { status: 409 });
+    const [originalExists, previewExists] = await Promise.all([
+      privateObjectExists(objectKey),
+      privateObjectExists(previewObjectKey),
+    ]);
+    if (!originalExists || !previewExists) {
+      return NextResponse.json({ error: "Upload both the final file and its gallery preview before registering delivery." }, { status: 409 });
     }
   } catch {
-    return NextResponse.json({ error: "Could not verify the private upload." }, { status: 503 });
+    return NextResponse.json({ error: "Could not verify the private uploads." }, { status: 503 });
   }
 
   const bucket = process.env.R2_BUCKET_NAME;
@@ -64,10 +77,23 @@ export async function POST(
     const delivery = await withTransaction(async (client) => {
       const inserted = await client.query<{ id: string }>(
         `insert into public.project_deliveries
-          (project_id, title, storage_bucket, storage_prefix, available_at, expires_at, download_enabled, created_by)
-         values ($1, $2, $3, $4, now(), $5, false, $6)
+          (project_id, title, storage_bucket, storage_prefix, preview_object_key,
+           content_type, preview_content_type, file_size_bytes, available_at,
+           expires_at, download_enabled, created_by)
+         values ($1,$2,$3,$4,$5,$6,$7,$8,now(),$9,false,$10)
          returning id`,
-        [projectId, parsed.data.title, bucket, objectKey, expiresAt, context.user.id],
+        [
+          projectId,
+          parsed.data.title,
+          bucket,
+          objectKey,
+          previewObjectKey,
+          parsed.data.contentType,
+          parsed.data.previewContentType,
+          parsed.data.fileSizeBytes,
+          expiresAt,
+          context.user.id,
+        ],
       );
       const row = inserted.rows[0];
       if (!row) throw new Error("Delivery insert returned no row.");
@@ -79,6 +105,7 @@ export async function POST(
           title: parsed.data.title,
           storage_bucket: bucket,
           storage_prefix: objectKey,
+          preview_object_key: previewObjectKey,
           expires_at: expiresAt.toISOString(),
         })],
       );
