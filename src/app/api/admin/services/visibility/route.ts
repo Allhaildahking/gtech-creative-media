@@ -1,14 +1,36 @@
-import {NextResponse} from "next/server";
-import {z} from "zod";
-import {getAdminContext} from "@/lib/auth/management";
-import {createAdminClient} from "@/lib/supabase/admin";
-const schema=z.object({serviceId:z.string().uuid(),isPublished:z.boolean()}).strict();
-export async function PATCH(request:Request){
- const context=await getAdminContext();if(!context)return NextResponse.json({error:"Director/manager access required."},{status:403});
- let body:unknown;try{body=await request.json()}catch{return NextResponse.json({error:"Invalid request."},{status:400})}
- const parsed=schema.safeParse(body);if(!parsed.success)return NextResponse.json({error:"Invalid visibility setting."},{status:400});
- const admin=createAdminClient();const {data:before}=await admin.from("services").select("is_published").eq("id",parsed.data.serviceId).maybeSingle();if(!before)return NextResponse.json({error:"Service not found."},{status:404});
- const {error}=await admin.from("services").update({is_published:parsed.data.isPublished}).eq("id",parsed.data.serviceId);if(error)return NextResponse.json({error:"Could not update service visibility."},{status:500});
- await admin.from("audit_log").insert({actor_id:context.user.id,action:"service.visibility_changed",entity_type:"service",entity_id:parsed.data.serviceId,before_data:before,after_data:parsed.data});
- return NextResponse.json({ok:true});
+import { NextResponse } from "next/server";
+import { z } from "zod";
+
+import { getNeonAdminContext } from "@/lib/auth/neon-context";
+import { withTransaction } from "@/lib/db/pool";
+
+const schema = z.object({ serviceId: z.string().uuid(), isPublished: z.boolean() }).strict();
+
+export async function PATCH(request: Request) {
+  const context = await getNeonAdminContext();
+  if (!context) return NextResponse.json({ error: "Director/manager access required." }, { status: 403 });
+  let body: unknown;
+  try { body = await request.json(); } catch { return NextResponse.json({ error: "Invalid request." }, { status: 400 }); }
+  const parsed = schema.safeParse(body);
+  if (!parsed.success) return NextResponse.json({ error: "Invalid visibility setting." }, { status: 400 });
+
+  try {
+    await withTransaction(async (client) => {
+      const before = await client.query<{ is_published: boolean }>(
+        "select is_published from public.services where id=$1 for update",
+        [parsed.data.serviceId],
+      );
+      if (!before.rows[0]) throw new Error("NOT_FOUND");
+      await client.query("update public.services set is_published=$1 where id=$2", [parsed.data.isPublished, parsed.data.serviceId]);
+      await client.query(
+        `insert into public.audit_log (actor_id,action,entity_type,entity_id,before_data,after_data)
+         values ($1,'service.visibility_changed','service',$2,$3::jsonb,$4::jsonb)`,
+        [context.user.id, parsed.data.serviceId, JSON.stringify(before.rows[0]), JSON.stringify(parsed.data)],
+      );
+    });
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    if (error instanceof Error && error.message === "NOT_FOUND") return NextResponse.json({ error: "Service not found." }, { status: 404 });
+    return NextResponse.json({ error: "Could not update service visibility." }, { status: 500 });
+  }
 }
