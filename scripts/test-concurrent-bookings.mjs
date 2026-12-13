@@ -24,6 +24,7 @@ let connectedB = false;
 async function cleanup(client) {
   await client.query("DELETE FROM public.projects WHERE id = ANY($1::uuid[])", [[projectA, projectB]]);
   await client.query("DELETE FROM public.resources WHERE id = $1", [resourceId]);
+  await client.query("DELETE FROM public.profiles WHERE id = ANY($1::uuid[])", [[clientIdA, clientIdB]]);
   await client.query('DELETE FROM neon_auth."user" WHERE id = ANY($1::uuid[])', [[clientIdA, clientIdB]]);
 }
 
@@ -43,6 +44,7 @@ try {
     "SELECT id, role FROM public.profiles WHERE id = ANY($1::uuid[]) ORDER BY id",
     [[clientIdA, clientIdB]],
   );
+  console.log("Concurrency test profile rows:", JSON.stringify(profiles.rows));
   if (profiles.rows.length !== 2 || profiles.rows.some((row) => row.role !== "client")) {
     throw new Error("Both test identities must resolve to separate client profiles.");
   }
