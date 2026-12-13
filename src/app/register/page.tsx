@@ -1,61 +1,63 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import {FormEvent,useState} from "react";
 import Link from "next/link";
-import { neonAuthClient } from "@/lib/neon-auth/client";
+import {neonAuthClient} from "@/lib/neon-auth/client";
 
-export default function RegisterPage() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [password, setPassword] = useState("");
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
+type Step="signup"|"verify";
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setBusy(true);
-    setMessage("");
-    try {
-      const { error } = await neonAuthClient.signUp.email({
-        name: name.trim(),
-        email: email.trim().toLowerCase(),
-        password,
-      });
-      if (error) throw error;
-
-      // The auth trigger creates a client profile. Persist the contact phone
-      // through an authenticated server endpoint, never from browser SQL.
-      const profileResponse = await fetch("/api/account/profile", {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ phone: phone.trim() }),
-      });
-      if (!profileResponse.ok) {
-        throw new Error("Your account was created, but we couldn't save your phone number. Sign in and update your profile.");
-      }
-      setMessage("Account created. You can now sign in.");
-    } catch (error) {
-      setMessage(error instanceof Error ? error.message : "Unable to create your account.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return <main className="shell" style={{ minHeight: "100vh", display: "grid", placeItems: "center", padding: 24 }}>
-    <section className="glass" style={{ width: "min(460px,100%)", borderRadius: 22, padding: 32 }}>
-      <Link href="/" className="gold" style={{ fontSize: 12, letterSpacing: ".16em" }}>GTECH CREATIVE MEDIA</Link>
-      <h1 style={{ fontSize: 36, margin: "28px 0 8px" }}>Create your account.</h1>
-      <p style={{ color: "var(--muted)", lineHeight: 1.6 }}>Keep your bookings, payments and project updates in one place.</p>
-      <form onSubmit={submit} style={{ display: "grid", gap: 13, marginTop: 24 }}>
-        <label className="form-label">Full name<input required value={name} onChange={e => setName(e.target.value)} className="field" autoComplete="name" /></label>
-        <label className="form-label">Email<input required type="email" value={email} onChange={e => setEmail(e.target.value)} className="field" autoComplete="email" /></label>
-        <label className="form-label">Phone<input required type="tel" value={phone} onChange={e => setPhone(e.target.value)} className="field" autoComplete="tel" /></label>
-        <label className="form-label">Password<input required type="password" minLength={8} value={password} onChange={e => setPassword(e.target.value)} className="field" autoComplete="new-password" /></label>
-        {message && <p role="status" style={{ color: "var(--gold)", fontSize: 13 }}>{message}</p>}
-        <button disabled={busy} className="primary" type="submit">{busy ? "Creating account…" : "Create account"}</button>
-      </form>
-      <p style={{ color: "var(--muted)", fontSize: 13, marginTop: 22 }}>Already registered? <Link className="gold" href="/login">Sign in</Link></p>
-    </section>
-  </main>;
+export default function RegisterPage(){
+ const [name,setName]=useState("");const [email,setEmail]=useState("");const [phone,setPhone]=useState("");const [password,setPassword]=useState("");const [otp,setOtp]=useState("");const [step,setStep]=useState<Step>("signup");const [message,setMessage]=useState("");const [busy,setBusy]=useState(false);
+ async function submit(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();setBusy(true);setMessage("");
+  try{
+   const {data,error}=await neonAuthClient.signUp.email({name:name.trim(),email:email.trim().toLowerCase(),password});
+   if(error)throw error;
+   if(data?.user&&!data.user.emailVerified){setStep("verify");setMessage("A verification code has been sent to your email. It expires after 15 minutes.");return;}
+   await savePhoneAndContinue();
+  }catch(error){setMessage(error instanceof Error?error.message:"Unable to create your account.");}
+  finally{setBusy(false);}
+ }
+ async function savePhoneAndContinue(){
+  const response=await fetch("/api/account/profile",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({phone:phone.trim()})});
+  if(!response.ok)throw new Error("Your account is ready, but we couldn't save your phone number. Sign in and update your profile.");
+  window.location.assign("/account");
+ }
+ async function verify(event:FormEvent<HTMLFormElement>){
+  event.preventDefault();setBusy(true);setMessage("");
+  try{
+   const {data,error}=await neonAuthClient.emailOtp.verifyEmail({email:email.trim().toLowerCase(),otp:otp.trim()});
+   if(error)throw error;
+   if(data?.session){await savePhoneAndContinue();return;}
+   setMessage("Email verified. Sign in to continue.");
+   setStep("signup");
+  }catch(error){setMessage(error instanceof Error?error.message:"That verification code could not be accepted.");}
+  finally{setBusy(false);}
+ }
+ async function resend(){
+  setBusy(true);setMessage("");
+  try{
+   const {error}=await neonAuthClient.sendVerificationEmail({email:email.trim().toLowerCase(),callbackURL:window.location.origin+"/login"});
+   if(error)throw error;
+   setMessage("A fresh verification code has been sent. Check your inbox.");
+  }catch(error){setMessage(error instanceof Error?error.message:"Could not resend the verification code.");}
+  finally{setBusy(false);}
+ }
+ return <main className="shell" style={{minHeight:"100vh",display:"grid",placeItems:"center",padding:24}}><section className="glass" style={{width:"min(460px,100%)",borderRadius:22,padding:32}}><Link href="/" className="gold" style={{fontSize:12,letterSpacing:".16em"}}>GTECH CREATIVE MEDIA</Link>
+ <h1 style={{fontSize:36,margin:"28px 0 8px"}}>{step==="verify"?"Verify your email.":"Create your account."}</h1>
+ <p style={{color:"var(--muted)",lineHeight:1.6}}>{step==="verify"?"Enter the one-time code sent to "+email+".":"Keep your bookings, payments and project updates in one place."}</p>
+ {step==="signup"?<form onSubmit={submit} style={{display:"grid",gap:13,marginTop:24}}>
+  <label className="form-label">Full name<input required value={name} onChange={e=>setName(e.target.value)} className="field" autoComplete="name"/></label>
+  <label className="form-label">Email<input required type="email" value={email} onChange={e=>setEmail(e.target.value)} className="field" autoComplete="email"/></label>
+  <label className="form-label">Phone<input required type="tel" value={phone} onChange={e=>setPhone(e.target.value)} className="field" autoComplete="tel"/></label>
+  <label className="form-label">Password<input required type="password" minLength={8} value={password} onChange={e=>setPassword(e.target.value)} className="field" autoComplete="new-password"/></label>
+  <button disabled={busy} className="primary">{busy?"Creating account…":"Create account"}</button>
+ </form>:<form onSubmit={verify} style={{display:"grid",gap:13,marginTop:24}}>
+  <label className="form-label">6-digit verification code<input required inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={otp} onChange={e=>setOtp(e.target.value)} className="field"/></label>
+  <button disabled={busy||otp.trim().length<4} className="primary">{busy?"Verifying…":"Verify email"}</button>
+  <button disabled={busy} type="button" className="quiet" onClick={resend}>Resend code</button>
+ </form>}
+ {message&&<p role="status" style={{color:"var(--gold)",fontSize:13,marginTop:14}}>{message}</p>}
+ <p style={{color:"var(--muted)",fontSize:13,marginTop:22}}>Already registered? <Link className="gold" href="/login">Sign in</Link></p>
+ </section></main>;
 }
