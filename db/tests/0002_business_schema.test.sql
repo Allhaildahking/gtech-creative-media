@@ -15,7 +15,6 @@ declare
     'business_expenses','portfolio_items','booking_waitlist'
   ];
   missing text[];
-  table_name text;
 begin
   select array_agg(t) into missing
   from unnest(required_tables) as t
