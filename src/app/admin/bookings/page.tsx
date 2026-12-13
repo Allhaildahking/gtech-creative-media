@@ -14,7 +14,7 @@ export default async function BookingsPage(){
  const projectIds=[...new Set([...bookings.map(b=>b.project_id),...waitlist.map(w=>w.project_id)])];
  const bookingIds=bookings.map(b=>b.id);
  const [projects,segments,holds]=await Promise.all([
-  projectIds.length?query<{id:string;title:string;project_ref:string;client_id:string}>("select id,title,project_ref,client_id from public.projects where id=any($1::uuid[])",[projectIds]):Promise.resolve({rows:[]}),
+  projectIds.length?query<{id:string;title:string;project_ref:string;client_id:string|null}>("select id,title,project_ref,client_id from public.projects where id=any($1::uuid[])",[projectIds]):Promise.resolve({rows:[]}),
   projectIds.length?query<{project_id:string;label:string;starts_at:Date;ends_at:Date;location_text:string}>("select project_id,label,starts_at,ends_at,location_text from public.event_segments where project_id=any($1::uuid[]) order by starts_at",[projectIds]):Promise.resolve({rows:[]}),
   bookingIds.length?query<{booking_request_id:string;expires_at:Date;released_at:Date|null}>("select booking_request_id,expires_at,released_at from public.booking_holds where booking_request_id=any($1::uuid[])",[bookingIds]):Promise.resolve({rows:[]})
  ]);
