@@ -5,7 +5,7 @@ A mobile-first digital home and lightweight booking desk for GTECH Creative Medi
 ## Product scope
 
 - Public experience: brand discovery, service catalogue, package pricing, portfolio, enquiries and guest booking requests.
-- Guest experience: private booking link, quote review, 15-minute resource hold, 60% deposit submission by amount and bank reference, and booking status.
+- Guest experience: private booking link, six seeded service types, four editable quote tiers per service, quote review, 15-minute resource hold, 60% deposit submission by amount and bank reference, and booking status. Prices and durations remain unconfigured until Golden confirms them.
 - Admin experience: Golden can review guest requests, create quotes, manage services/packages, block dates/resources, verify deposits, approve/reject bookings and track balances.
 - Stage 2: creative profiles, social feed, likes, comments, discovery, collaboration and community moderation.
 
