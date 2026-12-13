@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { createClient } from "@/lib/supabase/client";
+import { neonAuthClient } from "@/lib/neon-auth/client";
 
 export default function LoginPage() {
   const [email, setEmail] = useState("");
@@ -15,12 +15,12 @@ export default function LoginPage() {
     setBusy(true);
     setMessage("");
     try {
-      const supabase = createClient();
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await neonAuthClient.signIn.email({
+        email: email.trim().toLowerCase(),
+        password,
+      });
       if (error) throw error;
-      const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).maybeSingle();
-      const destination = profile?.role === "staff" ? "/staff" : ["admin","manager","finance"].includes(profile?.role ?? "") ? "/admin" : "/account";
-      window.location.assign(destination);
+      window.location.assign("/account");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Unable to sign in.");
     } finally {
