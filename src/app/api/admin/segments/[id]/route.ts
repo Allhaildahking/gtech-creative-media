@@ -9,6 +9,7 @@ const schema = z.object({
   endsAt: z.string().datetime({ offset: true }),
   location: z.string().trim().min(3).max(300),
   label: z.string().trim().min(2).max(120),
+  bufferAfterMinutes: z.number().int().min(0).max(720),
 }).strict();
 
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -26,8 +27,8 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
   try {
     await withTransaction(async (client) => {
-      const segment = await client.query<{ id: string; project_id: string; starts_at: Date; ends_at: Date; location_text: string; label: string }>(
-        "select id,project_id,starts_at,ends_at,location_text,label from public.event_segments where id=$1 for update",
+      const segment = await client.query<{ id: string; project_id: string; starts_at: Date; ends_at: Date; location_text: string; label: string; buffer_after_minutes: number }>(
+        "select id,project_id,starts_at,ends_at,location_text,label,buffer_after_minutes from public.event_segments where id=$1 for update",
         [id],
       );
       const row = segment.rows[0];
@@ -43,9 +44,9 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
 
       await client.query(
         `update public.event_segments
-            set starts_at=$1,ends_at=$2,location_text=$3,label=$4,duration_pending=false
+            set starts_at=$1,ends_at=$2,location_text=$3,label=$4,buffer_after_minutes=$5,duration_pending=false
           where id=$5`,
-        [new Date(parsed.data.startsAt), new Date(parsed.data.endsAt), parsed.data.location, parsed.data.label, id],
+        [new Date(parsed.data.startsAt), new Date(parsed.data.endsAt), parsed.data.location, parsed.data.label, parsed.data.bufferAfterMinutes, id],
       );
       await client.query(
         `insert into public.audit_log (actor_id,action,entity_type,entity_id,before_data,after_data)
