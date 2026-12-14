@@ -46,7 +46,7 @@ export default function ContactPage() {
           <h1 style={{ fontSize: "clamp(42px,7vw,76px)", lineHeight: 1, letterSpacing: "-.055em", margin: "18px 0" }}>Tell us what<br/>you&apos;re imagining.</h1>
           <p style={{ color: "var(--muted)", lineHeight: 1.8, maxWidth: 420 }}>Share a few details about your event, brand or creative project. The team will review your brief and follow up with the next steps.</p>
           <div className="glass" style={{ borderRadius: 16, padding: 20, marginTop: 32 }}>
-            <p style={{ margin: 0, fontSize: 13 }}>Prefer social?</p>
+            <p style={{ margin: 0, fontSize: 13 }}>Talk to GTECH directly</p><p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.7 }}>WhatsApp: +234 916 507 9930</p><a className="gold" href="https://wa.me/2349165079930" target="_blank" rel="noreferrer">Chat on WhatsApp ↗</a><p style={{ margin: "18px 0 0", fontSize: 13 }}>Prefer social?</p>
             <p style={{ color: "var(--muted)", fontSize: 13, lineHeight: 1.7 }}>Find GTECH on Instagram and TikTok for recent work and updates.</p>
             <a className="gold" href="https://www.instagram.com/gtech_creatives1/" target="_blank" rel="noreferrer">Instagram ↗</a>
             <span style={{ color: "var(--muted)", paddingInline: 12 }}>·</span>
