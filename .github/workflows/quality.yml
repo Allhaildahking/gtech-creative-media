@@ -105,6 +105,8 @@ jobs:
         env:
           PGPASSWORD: gtech-test-only
         run: psql -h localhost -U gtech -d gtech_test -v ON_ERROR_STOP=1 -f db/tests/0007_confirmed_shoot_gap.test.sql
+      - name: Test admin schedule save parameter mapping
+        run: node scripts/test-admin-segment-save.mjs
 
   preview-smoke:
     runs-on: ubuntu-latest
