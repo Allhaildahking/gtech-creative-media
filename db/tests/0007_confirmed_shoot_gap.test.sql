@@ -19,9 +19,9 @@ begin
   insert into public.booking_requests(id,project_id,status)
    values(v_booking_a,v_project_a,'pending_request'),
          (v_booking_b,v_project_b,'pending_request');
-  insert into public.event_segments(id,project_id,label,starts_at,ends_at,duration_pending,buffer_after_minutes)
-   values(v_segment_a,v_project_a,'Earlier shoot','2026-12-15 08:00:00+01','2026-12-15 11:00:00+01',false,150),
-         (v_segment_b,v_project_b,'Later shoot','2026-12-15 13:29:00+01','2026-12-15 14:29:00+01',false,150);
+  insert into public.event_segments(id,project_id,label,starts_at,ends_at,location_text,duration_pending,buffer_after_minutes)
+   values(v_segment_a,v_project_a,'Earlier shoot','2026-12-15 08:00:00+01','2026-12-15 11:00:00+01','Test location',false,150),
+         (v_segment_b,v_project_b,'Later shoot','2026-12-15 13:29:00+01','2026-12-15 14:29:00+01','Test location',false,150);
   insert into public.resource_allocations(resource_id,event_segment_id,booking_request_id,allocation_kind,starts_at,ends_at)
    values(v_resource,v_segment_a,v_booking_a,'booking','2026-12-15 08:00:00+01','2026-12-15 13:30:00+01');
   begin
