@@ -48,8 +48,8 @@ begin
   select booking_request_id into v_b1 from public.create_booking_hold_auto(null,v_p1,v_i1,6000);
   select starts_at,ends_at into v_a_start,v_a_end from public.resource_allocations
    where booking_request_id=v_b1 and resource_id=v_slot and released_at is null;
-  if v_a_start<>v_start or v_a_end<>v_end then
-    raise exception 'Actual event window was not fully allocated: % - %',v_a_start,v_a_end;
+  if v_a_start<>v_start or v_a_end<>v_end + interval '150 minutes' then
+    raise exception 'Actual event window plus one 150-minute post-shoot gap was not allocated: % - %',v_a_start,v_a_end;
   end if;
 
   begin
