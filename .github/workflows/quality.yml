@@ -21,23 +21,112 @@ jobs:
       - run: npm install --no-audit --no-fund
       - run: npm run typecheck
       - run: npm run lint
-      - name: Build with inert Supabase settings
+      - name: Build with inert integration settings
         run: npm run build
         env:
-          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: build-only-placeholder-key
+          NEON_AUTH_BASE_URL: https://auth-build-placeholder.invalid
+          NEON_AUTH_COOKIE_SECRET: build-only-cookie-secret-not-for-runtime-000000000000
+          NEXT_PUBLIC_SITE_URL: http://localhost:3000
 
-  database-migrations:
+  neon-schema:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: gtech
+          POSTGRES_PASSWORD: gtech-test-only
+          POSTGRES_DB: gtech_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U gtech -d gtech_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: actions/setup-node@v4
         with:
-          version: latest
-      - name: Start local Supabase
-        run: supabase start --exclude studio,analytics,vector
-      - name: Apply all migrations from a clean database
-        run: supabase db reset
-      - name: Stop local Supabase
-        if: always()
-        run: supabase stop
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - name: Create a local Neon Auth table contract
+        env:
+          PGPASSWORD: gtech-test-only
+        run: |
+          psql -h localhost -U gtech -d gtech_test -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE SCHEMA neon_auth;
+          CREATE TABLE neon_auth."user" (
+            id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+            name text NOT NULL,
+            email text NOT NULL UNIQUE,
+            "emailVerified" boolean NOT NULL DEFAULT false
+          );
+          INSERT INTO neon_auth."user" (id, name, email, "emailVerified")
+          VALUES ('00000000-0000-4000-8000-000000000002', 'Existing Auth User', 'existing@example.invalid', false);
+          SQL
+      - name: Apply app migrations using the production migration runner
+        env:
+          DATABASE_URL: postgresql://gtech:gtech-test-only@localhost:5432/gtech_test
+        run: npm run db:migrate
+      - name: Verify migration runner is idempotent
+        env:
+          DATABASE_URL: postgresql://gtech:gtech-test-only@localhost:5432/gtech_test
+        run: npm run db:migrate
+      - name: Verify identity bridge and role isolation
+        env:
+          PGPASSWORD: gtech-test-only
+        run: psql -h localhost -U gtech -d gtech_test -v ON_ERROR_STOP=1 -f db/tests/0001_identity_profile_bridge.test.sql
+      - name: Verify complete business schema and critical constraints
+        env:
+          PGPASSWORD: gtech-test-only
+        run: psql -h localhost -U gtech -d gtech_test -v ON_ERROR_STOP=1 -f db/tests/0002_business_schema.test.sql
+      - name: Test account-free guest holds and expiry
+        env:
+          PGPASSWORD: gtech-test-only
+        run: psql -h localhost -U gtech -d gtech_test -v ON_ERROR_STOP=1 -f db/tests/0003_account_free_guest_booking.test.sql
+      - name: Test Stage One service catalogue
+        env:
+          PGPASSWORD: gtech-test-only
+        run: psql -h localhost -U gtech -d gtech_test -v ON_ERROR_STOP=1 -f db/tests/0004_stage_one_catalogue.test.sql
+      - name: Test concurrent resource allocations
+        env:
+          DATABASE_URL: postgresql://gtech:gtech-test-only@localhost:5432/gtech_test
+        run: node scripts/test-concurrent-bookings.mjs
+      - name: Test full event duration and under-18 guardian persistence
+        env:
+          PGPASSWORD: gtech-test-only
+        run: psql -h localhost -U gtech -d gtech_test -v ON_ERROR_STOP=1 -f db/tests/0005_event_duration_and_minor_guardian.test.sql
+      - name: Test shared shoot capacity and full event-time blocking
+        env:
+          PGPASSWORD: gtech-test-only
+        run: psql -h localhost -U gtech -d gtech_test -v ON_ERROR_STOP=1 -f db/tests/0006_shared_shoot_capacity.test.sql
+      - name: Test confirmed 150-minute shoot recovery gap
+        env:
+          PGPASSWORD: gtech-test-only
+        run: psql -h localhost -U gtech -d gtech_test -v ON_ERROR_STOP=1 -f db/tests/0007_confirmed_shoot_gap.test.sql
+      - name: Test admin schedule save parameter mapping
+        run: node scripts/test-admin-segment-save.mjs
+
+  preview-smoke:
+    runs-on: ubuntu-latest
+    needs: [validate, neon-schema]
+    steps:
+      - name: Check deployed preview pages and public catalogue
+        env:
+          PREVIEW_URL: https://gtech-creative-media-preview.onrender.com
+        run: |
+          set -euo pipefail
+          for path in / /login /register /book; do
+            status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' "$PREVIEW_URL$path")"
+            test "$status" = "200" || { echo "Expected 200 for $path, got $status"; exit 1; }
+          done
+          status="$(curl --silent --show-error --output /tmp/services.json --write-out '%{http_code}' "$PREVIEW_URL/api/services")"
+          test "$status" = "200" || { cat /tmp/services.json; echo "Public catalogue returned $status"; exit 1; }
+          node -e 'const data=require("/tmp/services.json"); if (!Array.isArray(data.services)) process.exit(1); console.log("Public catalogue returned", data.services.length, "services")'
+      - name: Verify internal dispatch rejects unauthenticated requests
+        env:
+          PREVIEW_URL: https://gtech-creative-media-preview.onrender.com
+        run: |
+          status="$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' -X POST "$PREVIEW_URL/api/internal/dispatch")"
+          test "$status" = "401" || { echo "Expected unauthenticated dispatch to return 401, got $status"; exit 1; }
