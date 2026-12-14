@@ -54,7 +54,7 @@ begin
       jsonb_build_object('serviceId',v_video,'quantity',3)
     ),
     (v_start at time zone 'Africa/Lagos')::date,
-    169,30,'00:00','23:59'
+    169,30,'06:00','20:00'
   ) into v_available;
   if coalesce((v_available->>'available')::boolean,false) is not true
      or jsonb_array_length(coalesce(v_available->'slots','[]'::jsonb))=0 then
