@@ -45,7 +45,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       await client.query(
         `update public.event_segments
             set starts_at=$1,ends_at=$2,location_text=$3,label=$4,buffer_after_minutes=$5,duration_pending=false
-          where id=$5`,
+          where id=$6`,
         [new Date(parsed.data.startsAt), new Date(parsed.data.endsAt), parsed.data.location, parsed.data.label, parsed.data.bufferAfterMinutes, id],
       );
       await client.query(
