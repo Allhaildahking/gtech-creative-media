@@ -50,8 +50,8 @@ begin
   perform * from public.create_booking_hold_auto(null,v_project_one,v_invoice_one,6000);
   select starts_at,ends_at into v_alloc_start,v_alloc_end
     from public.resource_allocations where booking_request_id=v_booking_one and released_at is null;
-  if v_alloc_start <> v_start or v_alloc_end <> v_end then
-    raise exception 'Event allocation % to % did not preserve full 08:11-11:00 event % to %',v_alloc_start,v_alloc_end,v_start,v_end;
+  if v_alloc_start <> v_start or v_alloc_end <> v_end + interval '150 minutes' then
+    raise exception 'Event allocation % to % did not preserve 08:11 start plus one 150-minute post-shoot gap for event % to %',v_alloc_start,v_alloc_end,v_start,v_end;
   end if;
   if (select duration_minutes from public.service_packages where id=v_package) <> 60 then
     raise exception 'Fixture package estimate must remain 60 minutes.';
@@ -83,7 +83,7 @@ begin
       and guardian_name='Test Guardian' and guardian_relationship='Parent' and guardian_confirmed) then
     raise exception 'Converted project did not preserve minor and guardian details.';
   end if;
-  raise notice 'PASS: full event window allocated, 10:00 overlap rejected, 60-minute package estimate ignored for scheduling, under-18 guardian fields persisted.';
+  raise notice 'PASS: full event plus one 150-minute post-shoot gap allocated, 10:00 overlap rejected, package estimate ignored for scheduling, under-18 guardian fields persisted.';
 end
 $$;
 
