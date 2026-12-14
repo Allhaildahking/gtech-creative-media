@@ -9,6 +9,8 @@ declare
   v_i1 uuid := gen_random_uuid();
   v_i2 uuid := gen_random_uuid();
   v_b1 uuid;
+  v_available jsonb;
+  v_slot_allocations integer;
   v_start timestamptz := (date_trunc('day', now() at time zone 'Africa/Lagos') + interval '7 days 8 hours 11 minutes') at time zone 'Africa/Lagos';
   v_end timestamptz;
   v_a_start timestamptz;
@@ -37,7 +39,8 @@ begin
   values(v_p1,'SLOT-TEST-'||upper(substr(replace(v_p1::text,'-',''),1,8)),null,'TEST shared slot 08:11-11:00','quoted'),
         (v_p2,'SLOT-TEST-'||upper(substr(replace(v_p2::text,'-',''),1,8)),null,'TEST cross-service overlap at 10:00','quoted');
   insert into public.project_services(project_id,service_id,service_name_snapshot,quoted_price_ngn,quantity)
-  values(v_p1,v_photo,'Photography',10000,1),(v_p2,v_video,'Videography',10000,1);
+  values(v_p1,v_photo,'Photography',10000,2),(v_p1,v_video,'Videography',10000,3),
+        (v_p2,v_video,'Videography',10000,1);
   insert into public.event_segments(project_id,label,starts_at,ends_at,duration_pending,timezone,location_text)
   values(v_p1,'TEST shoot',v_start,v_end,false,'Africa/Lagos','TEST only'),
         (v_p2,'TEST overlapping shoot',v_start+interval '1 hour 49 minutes',v_end+interval '1 hour',false,'Africa/Lagos','TEST only');
@@ -45,7 +48,25 @@ begin
   values(v_i1,v_p1,'SLOT-INV-'||upper(substr(replace(v_i1::text,'-',''),1,8)),'issued',10000,10000,6000,'[]'::jsonb),
         (v_i2,v_p2,'SLOT-INV-'||upper(substr(replace(v_i2::text,'-',''),1,8)),'issued',10000,10000,6000,'[]'::jsonb);
 
+  select public.preview_booking_slots(
+    jsonb_build_array(
+      jsonb_build_object('serviceId',v_photo,'quantity',2),
+      jsonb_build_object('serviceId',v_video,'quantity',3)
+    ),
+    (v_start at time zone 'Africa/Lagos')::date,
+    169,30,'00:00','23:59'
+  ) into v_available;
+  if coalesce((v_available->>'available')::boolean,false) is not true
+     or jsonb_array_length(coalesce(v_available->'slots','[]'::jsonb))=0 then
+    raise exception 'Availability must accept two services with quantities 2 and 3 using one shared shoot slot: %',v_available;
+  end if;
+
   select booking_request_id into v_b1 from public.create_booking_hold_auto(null,v_p1,v_i1,6000);
+  select count(*) into v_slot_allocations from public.resource_allocations
+   where booking_request_id=v_b1 and resource_id=v_slot and released_at is null;
+  if v_slot_allocations <> 1 then
+    raise exception 'A combined shoot with service quantities 2 and 3 must reserve the shared shoot slot once, found % allocations.',v_slot_allocations;
+  end if;
   select starts_at,ends_at into v_a_start,v_a_end from public.resource_allocations
    where booking_request_id=v_b1 and resource_id=v_slot and released_at is null;
   if v_a_start<>v_start or v_a_end<>v_end + interval '150 minutes' then
