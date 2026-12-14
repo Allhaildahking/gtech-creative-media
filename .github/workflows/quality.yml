@@ -101,6 +101,10 @@ jobs:
         env:
           PGPASSWORD: gtech-test-only
         run: psql -h localhost -U gtech -d gtech_test -v ON_ERROR_STOP=1 -f db/tests/0006_shared_shoot_capacity.test.sql
+      - name: Test confirmed 150-minute shoot recovery gap
+        env:
+          PGPASSWORD: gtech-test-only
+        run: psql -h localhost -U gtech -d gtech_test -v ON_ERROR_STOP=1 -f db/tests/0007_confirmed_shoot_gap.test.sql
 
   preview-smoke:
     runs-on: ubuntu-latest
