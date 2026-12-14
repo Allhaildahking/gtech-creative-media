@@ -33,7 +33,7 @@ begin
   if not v_rejected then raise exception '13:29 was incorrectly accepted; 150-minute gap is not enforced.'; end if;
   update public.event_segments set starts_at='2026-12-15 13:30:00+01',ends_at='2026-12-15 14:30:00+01' where id=v_segment_b;
   insert into public.resource_allocations(resource_id,event_segment_id,booking_request_id,allocation_kind,starts_at,ends_at)
-   values(v_resource,v_segment_b,v_booking_b,'booking','2026-12-15 13:30:00+01','2026-12-15 16:00:00+01');
+   values(v_resource,v_segment_b,v_booking_b,'booking','2026-12-15 13:30:00+01','2026-12-15 17:00:00+01');
   if (select buffer_after_minutes from public.event_segments where id=v_segment_a) <> 150 then
     raise exception 'Post-shoot buffer was not stored as 150 minutes.';
   end if;
