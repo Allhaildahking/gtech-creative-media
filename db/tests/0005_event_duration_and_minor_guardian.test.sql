@@ -1,3 +1,4 @@
+-- Regression coverage for complete event windows and guardian consent persistence.
 begin;
 
 do $$
