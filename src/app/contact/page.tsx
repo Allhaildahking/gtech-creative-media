@@ -12,6 +12,7 @@ export default function ContactPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setBusy(true); setResult(""); setSuccess(false);
     const form = new FormData(event.currentTarget);
     const payload = {
@@ -30,7 +31,7 @@ export default function ContactPage() {
       if (!response.ok) throw new Error(data.error || "Unable to send your enquiry.");
       setSuccess(true);
       setResult(data.message || "Your enquiry has been received.");
-      event.currentTarget.reset();
+      formElement.reset();
     } catch (error) {
       setResult(error instanceof Error ? error.message : "Unable to send your enquiry.");
     } finally { setBusy(false); }
